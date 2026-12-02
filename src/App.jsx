@@ -63,7 +63,6 @@ function App() {
           <Route path="/book-inspection" element={<BookInspection />} />
           <Route path="/bookings" element={<MyBookings />} />
           <Route path="/booking/:id" element={<BookingDetails />} />
-          <Route path="/payment" element={<Payment />} />
           <Route path="/payment/:id" element={<Payment />} />
           <Route path="/report/:id" element={<InspectionReport />} />
         </Route>
@@ -100,7 +99,6 @@ function App() {
         <Route element={<RequireRole roles={['Engineer']} />}>
           <Route element={<EngineerLayout />}>
             <Route path="/engineer/inspections" element={<EngineerInspections />} />
-            <Route path="/engineer/write-report" element={<WriteReport />} />
             <Route path="/engineer/write-report/:id" element={<WriteReport />} />
             <Route path="/engineer/profile" element={<EngineerProfile />} />
           </Route>

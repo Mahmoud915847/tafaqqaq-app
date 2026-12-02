@@ -11,6 +11,19 @@ function priceText(value) {
   return `${propertyTypeLabel(type)}${band ? ` · ${band}` : ''} — ${formatPrice(Number(price))}`;
 }
 
+// Value formats written by the booking and report code. A value that doesn't match is shown as it is.
+// BookingAccepted newValue: "2026-12-05: م. سامر الخطيب, 60 JOD"  (date: engineer, final price)
+function acceptedParts(value) {
+  const match = /^(\d{4}-\d{2}-\d{2}): (.+), ([\d.]+) JOD$/.exec(value ?? '');
+  return match ? { date: match[1], engineer: match[2], price: Number(match[3]) } : null;
+}
+
+// ReportIssued newValue: "RPT-2026-0001: 85/100"
+function reportParts(value) {
+  const match = /^(.+): ([\d.]+)\/100$/.exec(value ?? '');
+  return match ? { reportNo: match[1], score: match[2] } : null;
+}
+
 const SENTENCES = {
   OfficeApproved: () => 'اعتمد الأدمن حساب المكتب',
   // account requests: the value is "REQ-number: text" and there is no office yet
@@ -28,6 +41,22 @@ const SENTENCES = {
   EngineerAdded: (r) => `أضيف المهندس ${r.newValue}`,
   EngineerDeactivated: (r) => `تعطّل حساب المهندس ${r.newValue}`,
   EngineerReactivated: (r) => `أعيد تفعيل حساب المهندس ${r.newValue}`,
+  BookingAccepted: (r) => {
+    const p = acceptedParts(r.newValue);
+    return p
+      ? `قبل المكتب طلب فحص بتاريخ ${p.date} وعيّن ${p.engineer} بسعر ${formatPrice(p.price)}`
+      : `قبل المكتب طلب فحص${r.newValue ? `: ${r.newValue}` : ''}`;
+  },
+  BookingRejected: (r) => {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(r.oldValue ?? '') ? r.oldValue : null;
+    return `رفض المكتب طلب فحص${date ? ` بتاريخ ${date}` : ''}${r.newValue ? `، السبب: ${r.newValue}` : ''}`;
+  },
+  ReportIssued: (r) => {
+    const p = reportParts(r.newValue);
+    return p
+      ? `صدر تقرير الفحص ${p.reportNo} بتقييم ${p.score}/100`
+      : `صدر تقرير فحص${r.newValue ? `: ${r.newValue}` : ''}`;
+  },
 };
 
 // short names for the filter list
@@ -47,6 +76,9 @@ const LABELS = {
   EngineerAdded: 'إضافة مهندس',
   EngineerDeactivated: 'تعطيل مهندس',
   EngineerReactivated: 'إعادة تفعيل مهندس',
+  BookingAccepted: 'قبول طلب فحص',
+  BookingRejected: 'رفض طلب فحص',
+  ReportIssued: 'إصدار تقرير',
 };
 
 export function actionLabel(action) {

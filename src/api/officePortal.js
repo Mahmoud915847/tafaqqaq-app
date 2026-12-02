@@ -109,7 +109,8 @@ export function engineerErrorMessage(err) {
 
 // GET /office/dashboard -> { name, status, isLive, checklist: [{ key, label, done }],
 //   engineers: { active, pendingActivation, deactivated }, priceCount, dailyCapacity, openDays,
-//   ratingAvg, ratingCount, bookings (fixed zeros for now) }
+//   ratingAvg, ratingCount, bookings: { newRequests, inProgress, completedThisMonth } }
+//   (bookings use the same groups as the orders tabs; expired unpaid requests are not counted)
 export function getOfficeDashboard() {
   return api('/office/dashboard');
 }

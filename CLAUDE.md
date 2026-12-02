@@ -38,6 +38,8 @@ My current job: **link the React pages to the backend endpoints that already exi
 - `src/api/client.js` – `api(path, { method, body, form })`, `saveSession`, `getToken`, `getUser`, `clearSession`.
   Errors are thrown as `{ status, code, message, errors, retryAfterSeconds }`; status 0 = server unreachable
   (Arabic message). A 401 clears the session. localStorage keys `tafaqqad_token`, `tafaqqad_user`.
+- `apiBlob(path)` (in `client.js`) and `components/AuthImage.jsx` – images that need the login token, such as report
+  photos (`<AuthImage src="/api/report-photos/{id}" />`). `path` is the server-root path exactly as the API returns it.
 - `src/api/auth.js` – `forgotPassword`, `resetPassword`, `getMe`, `authErrorMessage`.
 - `src/api/offices.js` – public offices calls, `logoSrc`, `PROPERTY_TYPES`, `WEEKDAYS`, `SORT_OPTIONS`,
   `propertyTypeLabel`, `weekdayLabel`, `formatPrice` ("60 د.أ"), `priceRowLabel`, `formatTime`, `memberSinceYear`.
@@ -65,16 +67,40 @@ My current job: **link the React pages to the backend endpoints that already exi
 ForgotPasswordSent, ResetPassword, ResetLinkInvalid, RegisterCompany, RequestSubmitted, Home, Companies,
 CompanyDetails, CompareCompanies, BookInspection, AdminRequests, AdminRequestDetails, AdminOffices, CompanyProfile,
 AddEngineer, CompanyDashboard.
-Since then CompanyProfile was split into `/company/info`, `/prices`, `/schedule`, `/engineers`; the admin log
-has its own page `/admin/audit-log`; engineers got a read-only `/engineer/profile`.
+Since then CompanyProfile was split into `/company/info`, `/company/prices`, `/company/schedule`,
+`/company/engineers`; the admin log has its own page `/admin/audit-log`; engineers got a read-only
+`/engineer/profile`. The office dashboard now shows the real booking numbers (B2).
 
-**Cleanup (F7):** F7a (portals, logo, favicon) and F7b (made-up text, Arabic-only errors, lint) are done on branch
-`cleanup`. F7c is in the backend repo (branch `cleanup` there): removed `WeatherForecast.cs`, renamed
-`AdminAuditLogsController.cs`, README section for `/client/bookings`.
+**Linked on branch `link-booking-flow`:** C1 MyBookings, C2 BookingDetails, C3 Payment, C4 CompanyOrders, C5 EngineerInspections, C6 WriteReport (27 of 28 with them).
 
-**Waiting for Person B – keep the mock:** MyBookings, BookingDetails, Payment (card data must never be sent to
-our API), InspectionReport, CompanyOrders, EngineerInspections, WriteReport.
-The office dashboard shows booking numbers as «— قريباً» (the backend returns fixed zeros).
+**Still mock (1 screen, was 7):** InspectionReport. It waits for Person B's endpoint for the full report view for the
+client and the office (see below).
+
+**Cleanup (F7)** is done and merged (portals, logo, favicon, Arabic-only errors, lint; backend: removed
+`WeatherForecast.cs`, README section for `/client/bookings`).
+
+**Backend fixes A1–A7 (done, merged into backend `master`):**
+- A1 office dashboard returns real `bookings: { newRequests, inProgress, completedThisMonth }` (same groups as the
+  orders tabs).
+- A2 deactivating an engineer is refused with `ENGINEER_HAS_BOOKINGS` while they have open inspections.
+- A3 one completeness rule for the live report and for issuing it (see "Booking rules").
+- A4 pay accepts only `card` / `cliq` (`test-decline` only in Development), else 400 `INVALID_PAYMENT_METHOD`.
+- A5 expired unpaid bookings (client and office side).
+- A6 suspending an office is refused while it has paid work, otherwise its unpaid bookings are cancelled.
+- A7 README documents all of this.
+
+**Frontend fixes (branch `fixes-1`):** A2 and A6 Arabic messages; B1 Arabic sentences for the audit actions
+`BookingAccepted`, `BookingRejected`, `ReportIssued`; B2 dashboard numbers; B3 `apiBlob` and `AuthImage`; B4 this file.
+
+**Person B's endpoints now available (not linked yet):**
+- Client `/api/client/bookings`: list, details, cancel, approve-price, pay.
+- Office `/api/office/orders`: list, details, available-engineers, accept, reject.
+- Engineer `/api/engineer/inspections`: list, details, start.
+- Report `/api/engineer/inspections/{id}/report`: get, create, save, photos (upload and delete), issue.
+- `GET /api/report-photos/{id}`: the photo file; needs the login token (use `AuthImage`).
+
+**Still missing from Person B:** the full report for the client and the office (InspectionReport has no endpoint
+yet), reviews, PDF.
 
 ## Decisions already made
 - Public pages (G4): fields the public API doesn't give (reviews, engineers list, license number, experience) are
@@ -88,6 +114,22 @@ The office dashboard shows booking numbers as «— قريباً» (the backend 
 
 - Home makes no claim about releasing the payment or keeping a property history (not built).
 
+## Booking rules the UI must follow
+- **Expired** = an unpaid booking (`Requested`, `Accepted`, `PriceProposed`, `PriceApproved`) whose date has passed
+  (Jordan calendar). The API sends `isExpired: true` and tab `closed`; no actions are allowed (`canCancel`,
+  `canApprovePrice`, `canPay` are false, `needsDecision` is false) and it does not count as an open request.
+  Show it as closed, never with action buttons.
+- **Suspend** an office: refused with 409 `OFFICE_HAS_ACTIVE_WORK` while Paid / InProgress bookings exist;
+  otherwise its unpaid bookings are cancelled and the clients are emailed.
+- **Deactivate an engineer:** refused with 409 `ENGINEER_HAS_BOOKINGS` (`count`, `nextDate`).
+- **Pay:** the method is `card` or `cliq` (`test-decline` works only in Development). Never send card data.
+- A 409 **without** a `code` on a booking action means someone changed the booking at the same moment (RowVersion):
+  show «تم تحديث الحجز من طرف آخر، حدّث الصفحة» and reload the booking.
+- A report is complete when every section is rated, every section that is not "ok" has a note, and a summary
+  exists. The report's `missing` list says what is left (a section name, `NOTES:<name>`, or `SUMMARY`); issuing
+  while it is not empty returns 409 `REPORT_INCOMPLETE`.
+- Report **section ids** come from `GET …/report` (they are seeded randomly per database). Never hard-code them.
+
 ## Mappings
 - Property type: شقة/فيلا/مكتب أو محل/أرض ↔ `Apartment`/`Villa`/`Commercial`/`Land`.
 - Office status: نشطة/ملفه غير مكتمل/موقوفة ↔ `Active`/`Incomplete`/`Suspended`.
@@ -98,3 +140,8 @@ The office dashboard shows booking numbers as «— قريباً» (the backend 
 ## Test data (made in F0c)
 Admin (User Secrets), office1 + office2 (Active, prices, schedule; capacity and hours get changed during tests),
 engineer1, client1. Emails, OTP codes and set-password / reset links are printed in the API log.
+
+## Next plan
+C1 MyBookings, C2 BookingDetails, C3 Payment (no card data sent; remove the `/payment` route without an id),
+C4 CompanyOrders, C5 EngineerInspections, C6 WriteReport are done (branch `link-booking-flow`).
+Next: D1 InspectionReport after Person B builds its endpoint (the full report for the client and the office), then reviews and PDF.

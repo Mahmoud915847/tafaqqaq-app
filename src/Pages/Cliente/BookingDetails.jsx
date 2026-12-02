@@ -1,26 +1,132 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import OfficeAvatar from '../../components/OfficeAvatar';
+import { propertyTypeLabel, formatPrice } from '../../api/offices';
+import {
+  getMyBooking, approvePrice, cancelBooking, clientStatusBadge, bookingNumber, formatBookingDate,
+  formatUtcDate, formatUtcDateTime, HISTORY_LABELS, ROLE_LABELS, historyNote, paymentStatusLabel,
+  bookingLoadErrorMessage, bookingActionErrorMessage,
+} from '../../api/bookings';
+
+// GET /client/bookings/{id}, POST …/approve-price, POST …/cancel
+
+// The stepper summarises the history: a step is done when the history has a change to one of its statuses
+const STEPS = [
+  { key: 'sent', label: 'أُرسل الطلب', to: ['Requested'], waiting: '' },
+  { key: 'office', label: 'ردّ الشركة', to: ['Accepted', 'PriceProposed', 'Rejected'], waiting: 'بانتظار الشركة' },
+  { key: 'approved', label: 'موافقة السعر', to: ['PriceApproved'], waiting: 'بانتظارك' },
+  { key: 'paid', label: 'الدفع', to: ['Paid'], waiting: 'بانتظارك' },
+  { key: 'inspection', label: 'الفحص', to: ['InProgress'], waiting: 'بانتظار الفحص' },
+  { key: 'report', label: 'التقرير', to: ['Completed'], waiting: 'قيد الإعداد' },
+];
+
+const circle = { width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px', fontSize: '13px', fontWeight: 'bold' };
+const card = { backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '20px 24px' };
+
+function Step({ index, step, entry, active, rejected }) {
+  const done = Boolean(entry);
+  let bubble = { ...circle, border: '1.5px solid #cbd5e1', color: '#94a3b8' };
+  let content = index + 1;
+  if (done) {
+    bubble = { ...circle, backgroundColor: rejected ? '#ef4444' : '#10b981', color: '#ffffff', fontSize: '14px' };
+    content = rejected ? '✕' : '✓';
+  } else if (active) {
+    bubble = { ...circle, backgroundColor: '#0d6e75', color: '#ffffff' };
+  }
+  return (
+    <div style={{ ...card, padding: '16px 10px', textAlign: 'center', borderRadius: '12px', border: active ? '2px solid #0d6e75' : '1px solid #e2e8f0' }}>
+      <div style={bubble}>{content}</div>
+      <div style={{ fontSize: '13px', fontWeight: '700', color: active ? '#0d6e75' : done ? '#0c232f' : '#64748b', marginBottom: '3px' }}>
+        {rejected ? 'رفضت الشركة' : step.label}
+      </div>
+      <div style={{ fontSize: '11px', color: active ? '#b45309' : '#64748b', fontWeight: active ? '700' : '400' }}>
+        {done ? formatUtcDate(entry.changedAt) : active ? step.waiting : '—'}
+      </div>
+    </div>
+  );
+}
+
+function InfoRow({ label, value }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+      <span style={{ color: '#64748b', flexShrink: 0 }}>{label}</span>
+      <span style={{ fontWeight: '600', color: '#0c232f', textAlign: 'left' }}>{value}</span>
+    </div>
+  );
+}
+
+const yesNo = (v) => (v ? 'نعم' : 'لا');
 
 export default function BookingDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const bookingId = id || '1042';
+  const location = useLocation();
 
-  const [isCancelled, setIsCancelled] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [result, setResult] = useState({ key: null, data: null, error: null });
+  const [lastData, setLastData] = useState(null);   // kept while the booking reloads after an action
 
-  const handleApprove = () => {
-    navigate(`/payment/${bookingId}`);
-  };
+  const [busy, setBusy] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [notice, setNotice] = useState('');
 
-  const handleReject = () => {
-    if (window.confirm('هل أنت متأكد من رفض السعر المقترح وإلغاء الحجز؟')) {
-      setIsCancelled(true);
+  const requestKey = JSON.stringify({ id, reloadKey });
+  const loading = result.key !== requestKey;
+
+  useEffect(() => {
+    let ignore = false;
+    getMyBooking(id)
+      .then((data) => {
+        if (ignore) return;
+        setResult({ key: requestKey, data, error: null });
+        setLastData(data);
+      })
+      .catch((err) => {
+        if (ignore) return;
+        // the session expired: log in again and come back here
+        if (err.status === 401) navigate('/login', { replace: true, state: { from: location.pathname } });
+        else setResult({ key: requestKey, data: null, error: err });
+      });
+    return () => { ignore = true; };
+  }, [requestKey, id, navigate, location.pathname]);
+
+  const b = loading ? (lastData?.id === id ? lastData : null) : result.data;
+  const error = loading ? null : result.error;
+
+  // approve / cancel, then reload the booking
+  const run = async (call, successText) => {
+    setBusy(true);
+    setActionError('');
+    setNotice('');
+    try {
+      await call();
+      setNotice(successText);
+      setCancelOpen(false);
+      setReason('');
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      if (err.status === 401) {
+        navigate('/login', { replace: true, state: { from: location.pathname } });
+        return;
+      }
+      setActionError(bookingActionErrorMessage(err));
+      // someone changed or removed the booking: show its real state
+      if (err.status === 409 || err.status === 404) {
+        setCancelOpen(false);
+        setReloadKey((k) => k + 1);
+      }
+    } finally {
+      setBusy(false);
     }
   };
 
-  return (
+  const disabled = busy || loading;
+
+  const shell = (children) => (
     <div style={{
       minHeight: '100vh',
       display: 'flex',
@@ -30,441 +136,357 @@ export default function BookingDetails() {
       fontFamily: 'var(--font-family)'
     }}>
       <Navbar />
-
       <main style={{ maxWidth: '1080px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1 }}>
-        {/* Breadcrumb */}
-        <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '16px' }}>
-          <Link to="/bookings" style={{ color: '#0d6e75', fontWeight: '600' }}>
-            حجوزاتي
-          </Link>
-          <span style={{ margin: '0 8px' }}>/</span>
-          <span style={{ color: '#0c232f', fontWeight: '600' }}>حجز رقم #{bookingId}</span>
-        </div>
-
-        {/* Title & Badge matching 11 Booking Details.png */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '28px' }}>
-          <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
-            شقة، خلدا، عمّان
-          </h1>
-          <span style={{
-            backgroundColor: isCancelled ? '#fee2e2' : '#fef3c7',
-            color: isCancelled ? '#b91c1c' : '#b45309',
-            fontSize: '12px',
-            fontWeight: '700',
-            padding: '4px 12px',
-            borderRadius: '12px'
-          }}>
-            {isCancelled ? 'تم إلغاء الحجز' : 'بانتظار موافقتك على السعر'}
-          </span>
-        </div>
-
-        {/* 6 Step Cards Stepper matching 11 Booking Details.png */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(6, 1fr)',
-          gap: '12px',
-          marginBottom: '28px'
-        }}>
-          {/* Step 1: أُرسل الطلب */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            padding: '16px 10px',
-            textAlign: 'center'
-          }}>
-            <div style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '50%',
-              backgroundColor: '#10b981',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 8px',
-              fontSize: '14px',
-              fontWeight: 'bold'
-            }}>
-              ✓
-            </div>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#0c232f', marginBottom: '3px' }}>
-              أُرسل الطلب
-            </div>
-            <div style={{ fontSize: '11px', color: '#64748b' }}>
-              12 أكتوبر
-            </div>
-          </div>
-
-          {/* Step 2: قبلت الشركة */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            padding: '16px 10px',
-            textAlign: 'center'
-          }}>
-            <div style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '50%',
-              backgroundColor: '#10b981',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 8px',
-              fontSize: '14px',
-              fontWeight: 'bold'
-            }}>
-              ✓
-            </div>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#0c232f', marginBottom: '3px' }}>
-              قبلت الشركة
-            </div>
-            <div style={{ fontSize: '11px', color: '#64748b' }}>
-              12 أكتوبر
-            </div>
-          </div>
-
-          {/* Step 3: عُيّن مهندس */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            padding: '16px 10px',
-            textAlign: 'center'
-          }}>
-            <div style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '50%',
-              backgroundColor: '#10b981',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 8px',
-              fontSize: '14px',
-              fontWeight: 'bold'
-            }}>
-              ✓
-            </div>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#0c232f', marginBottom: '3px' }}>
-              عُيّن مهندس
-            </div>
-            <div style={{ fontSize: '11px', color: '#64748b' }}>
-              13 أكتوبر
-            </div>
-          </div>
-
-          {/* Step 4: موافقة السعر (Active) */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            border: '2px solid #0d6e75',
-            padding: '16px 10px',
-            textAlign: 'center'
-          }}>
-            <div style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '50%',
-              backgroundColor: '#0d6e75',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 8px',
-              fontSize: '13px',
-              fontWeight: 'bold'
-            }}>
-              4
-            </div>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#0d6e75', marginBottom: '3px' }}>
-              موافقة السعر
-            </div>
-            <div style={{ fontSize: '11px', color: '#b45309', fontWeight: '700' }}>
-              بانتظارك
-            </div>
-          </div>
-
-          {/* Step 5: الدفع */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            padding: '16px 10px',
-            textAlign: 'center'
-          }}>
-            <div style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '50%',
-              border: '1.5px solid #cbd5e1',
-              color: '#94a3b8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 8px',
-              fontSize: '13px',
-              fontWeight: 'bold'
-            }}>
-              5
-            </div>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#64748b', marginBottom: '3px' }}>
-              الدفع
-            </div>
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-              —
-            </div>
-          </div>
-
-          {/* Step 6: الفحص والتقرير */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            padding: '16px 10px',
-            textAlign: 'center'
-          }}>
-            <div style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '50%',
-              border: '1.5px solid #cbd5e1',
-              color: '#94a3b8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 8px',
-              fontSize: '13px',
-              fontWeight: 'bold'
-            }}>
-              6
-            </div>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#64748b', marginBottom: '3px' }}>
-              الفحص والتقرير
-            </div>
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-              —
-            </div>
-          </div>
-        </div>
-
-        {/* 2-Column Layout matching 11 Booking Details.png */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '24px', alignItems: 'start' }}>
-          {/* Right Column: السعر النهائي من الشركة Card (Child 1 in RTL) */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '16px',
-            border: '1px solid #e2e8f0',
-            padding: '28px 32px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <span style={{
-                backgroundColor: '#fef3c7',
-                color: '#b45309',
-                fontSize: '12px',
-                fontWeight: '700',
-                padding: '3px 10px',
-                borderRadius: '12px'
-              }}>
-                بانتظار قرارك
-              </span>
-              <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
-                السعر النهائي من الشركة
-              </h2>
-            </div>
-
-            {/* Price Row */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '20px' }}>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>السعر المبدئي</div>
-                <div style={{ fontSize: '20px', fontWeight: '700', color: '#64748b' }}>60 د.أ</div>
-              </div>
-
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>السعر النهائي</div>
-                <div style={{ fontSize: '36px', fontWeight: '900', color: '#0d6e75', lineHeight: 1 }}>
-                  75 د.أ
-                </div>
-              </div>
-            </div>
-
-            {/* Amber Reason Notice Box */}
-            <div style={{
-              backgroundColor: '#fef3c7',
-              borderRadius: '10px',
-              padding: '14px 18px',
-              marginBottom: '24px',
-              fontSize: '13px',
-              color: '#92400e',
-              lineHeight: 1.6
-            }}>
-              سبب التعديل من الشركة: المساحة 140 م² وعمر البناء أكثر من 20 سنة.
-            </div>
-
-            {/* Action Buttons */}
-            <div style={{ display: 'flex', gap: '14px', marginBottom: '16px' }}>
-              <button
-                type="button"
-                onClick={handleReject}
-                style={{
-                  flex: 1,
-                  padding: '11px',
-                  borderRadius: '8px',
-                  border: '1.5px solid #ef4444',
-                  backgroundColor: '#ffffff',
-                  color: '#dc2626',
-                  fontSize: '14px',
-                  fontWeight: '700',
-                  cursor: 'pointer'
-                }}
-              >
-                أرفض وألغي الحجز
-              </button>
-
-              <button
-                type="button"
-                onClick={handleApprove}
-                style={{
-                  flex: 1,
-                  padding: '11px',
-                  borderRadius: '8px',
-                  backgroundColor: '#0d6e75',
-                  color: '#ffffff',
-                  fontSize: '14px',
-                  fontWeight: '700',
-                  cursor: 'pointer'
-                }}
-              >
-                أوافق وأتابع للدفع
-              </button>
-            </div>
-
-            <div style={{ fontSize: '11px', color: '#64748b', textAlign: 'center', lineHeight: 1.5 }}>
-              ما بيتم الدفع إلا بعد موافقتك، والمبلغ بيتحرر للشركة بعد تسليم التقرير.
-            </div>
-          </div>
-
-          {/* Left Column: 3 Cards (Child 2 in RTL) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* Card 1: المهندس المعيّن */}
-            <div style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '14px',
-              border: '1px solid #e2e8f0',
-              padding: '20px 24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{
-                  width: '40px',
-                  height: '40px',
-                  backgroundColor: '#0d6e75',
-                  color: '#ffffff',
-                  borderRadius: '10px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '16px',
-                  fontWeight: '800'
-                }}>
-                  ل
-                </div>
-                <div>
-                  <div style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>
-                    م. لينا
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#64748b' }}>
-                    معماري • 9 سنوات خبرة
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
-                المهندس المعيّن
-              </div>
-            </div>
-
-            {/* Card 2: الشركة */}
-            <div style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '14px',
-              border: '1px solid #e2e8f0',
-              padding: '20px 24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{
-                  width: '40px',
-                  height: '40px',
-                  backgroundColor: '#0d6e75',
-                  color: '#ffffff',
-                  borderRadius: '10px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '16px',
-                  fontWeight: '800'
-                }}>
-                  أ
-                </div>
-                <div>
-                  <div style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>
-                    مكتب الأفق الهندسي
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#64748b' }}>
-                    عمّان • ★ 4.8
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
-                الشركة
-              </div>
-            </div>
-
-            {/* Card 3: بيانات العقار والموعد */}
-            <div style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '14px',
-              border: '1px solid #e2e8f0',
-              padding: '20px 24px'
-            }}>
-              <h3 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', marginBottom: '14px', textAlign: 'right' }}>
-                بيانات العقار والموعد
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ fontWeight: '600', color: '#0c232f' }}>شقة • 140 م² • الطابق 3</span>
-                  <span style={{ color: '#64748b' }}>العقار</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ fontWeight: '600', color: '#0c232f' }}>خلدا، عمّان</span>
-                  <span style={{ color: '#64748b' }}>العنوان</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ fontWeight: '600', color: '#0c232f' }}>أكثر من 20 سنة</span>
-                  <span style={{ color: '#64748b' }}>عمر البناء</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ fontWeight: '600', color: '#0c232f' }}>الأحد 25 أكتوبر</span>
-                  <span style={{ color: '#64748b' }}>الموعد</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        {children}
       </main>
-
       <Footer />
     </div>
+  );
+
+  if (!b) {
+    return shell(
+      <div style={{ ...card, textAlign: 'center', padding: '40px 24px' }}>
+        {error ? (
+          <>
+            <p role="alert" style={{ color: '#b91c1c', fontSize: '14px', margin: '0 0 16px' }}>{bookingLoadErrorMessage(error)}</p>
+            {error.status !== 404 && (
+              <button
+                type="button"
+                onClick={() => setReloadKey((k) => k + 1)}
+                style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer', marginInlineEnd: '12px' }}
+              >
+                إعادة المحاولة
+              </button>
+            )}
+            <Link to="/bookings" style={{ color: '#0d6e75', fontWeight: '700', fontSize: '14px' }}>العودة إلى حجوزاتي</Link>
+          </>
+        ) : (
+          <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>جارٍ تحميل الحجز…</p>
+        )}
+      </div>
+    );
+  }
+
+  const badge = clientStatusBadge(b);
+  const rejected = b.status === 'Rejected';
+  const closed = rejected || b.status === 'Cancelled' || b.status === 'Completed' || b.isExpired;
+  const entryOf = (step) => b.history.find((h) => step.to.includes(h.toStatus));
+  const activeKey = closed ? null : STEPS.find((s) => !entryOf(s))?.key;
+  const pill = b.canApprovePrice ? { text: 'بانتظار قرارك', bg: '#fef3c7', color: '#b45309' } : badge;
+  const showTwoPrices = b.finalPrice != null;
+  const waitingForOffice = !b.isExpired && (b.status === 'Requested' || b.status === 'Accepted');
+
+  return shell(
+    <>
+      {/* Breadcrumb */}
+      <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '16px' }}>
+        <Link to="/bookings" style={{ color: '#0d6e75', fontWeight: '600' }}>
+          حجوزاتي
+        </Link>
+        <span style={{ margin: '0 8px' }}>/</span>
+        <span style={{ color: '#0c232f', fontWeight: '600' }}>حجز رقم #{bookingNumber(b.id)}</span>
+      </div>
+
+      {/* Title & Badge matching 11 Booking Details.png */}
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '28px' }}>
+        <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+          {propertyTypeLabel(b.property.type)} • {b.property.areaM2} م²
+        </h1>
+        <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '12px', fontWeight: '700', padding: '4px 12px', borderRadius: '12px' }}>
+          {badge.text}
+        </span>
+      </div>
+
+      {notice && (
+        <div role="status" style={{ backgroundColor: '#e6f9f0', border: '1px solid #bbf7d0', color: '#15803d', borderRadius: '10px', padding: '12px 18px', fontSize: '14px', fontWeight: '600', marginBottom: '20px' }}>
+          {notice}
+        </div>
+      )}
+
+      {/* 6 Step Cards Stepper matching 11 Booking Details.png */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '12px', marginBottom: '28px' }}>
+        {STEPS.map((step, index) => (
+          <Step
+            key={step.key}
+            index={index}
+            step={step}
+            entry={entryOf(step)}
+            active={activeKey === step.key}
+            rejected={rejected && step.key === 'office'}
+          />
+        ))}
+      </div>
+
+      {/* 2-Column Layout matching 11 Booking Details.png */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '24px', alignItems: 'start' }}>
+        {/* Price and actions */}
+        <div style={{
+          backgroundColor: '#ffffff',
+          borderRadius: '16px',
+          border: '1px solid #e2e8f0',
+          padding: '28px 32px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+            <span style={{ backgroundColor: pill.bg, color: pill.color, fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
+              {pill.text}
+            </span>
+            <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+              {showTwoPrices ? 'السعر النهائي من الشركة' : 'السعر'}
+            </h2>
+          </div>
+
+          {/* Price Row */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '20px' }}>
+            {showTwoPrices ? (
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>السعر المبدئي</div>
+                <div style={{ fontSize: '20px', fontWeight: '700', color: '#64748b' }}>{formatPrice(b.initialPrice)}</div>
+              </div>
+            ) : <span />}
+
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>{showTwoPrices ? 'السعر النهائي' : 'السعر المبدئي'}</div>
+              <div style={{ fontSize: '36px', fontWeight: '900', color: '#0d6e75', lineHeight: 1 }}>
+                {formatPrice(showTwoPrices ? b.finalPrice : b.initialPrice)}
+              </div>
+            </div>
+          </div>
+
+          {b.priceReason && (
+            <div style={{ backgroundColor: '#fef3c7', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: '#92400e', lineHeight: 1.6 }}>
+              سبب تعديل السعر من الشركة: {b.priceReason}
+            </div>
+          )}
+          {b.rejectionReason && (
+            <div style={{ backgroundColor: '#fee2e2', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: '#991b1b', lineHeight: 1.6 }}>
+              سبب رفض الشركة للطلب: {b.rejectionReason}
+            </div>
+          )}
+          {b.isExpired && (
+            <div style={{ backgroundColor: '#f1f5f9', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: '#475569', lineHeight: 1.6 }}>
+              مرّ موعد الفحص قبل إتمام هذا الطلب، لذلك أُغلق ولا يمكن اتخاذ أي إجراء عليه.
+            </div>
+          )}
+          {waitingForOffice && (
+            <div style={{ backgroundColor: '#e0f2fe', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px', fontSize: '13px', color: '#075985', lineHeight: 1.6 }}>
+              الطلب بانتظار الشركة: ستحدد السعر النهائي وتعيّن المهندس.
+            </div>
+          )}
+
+          {actionError && (
+            <div role="alert" style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', fontWeight: '600', marginBottom: '16px' }}>
+              {actionError}
+            </div>
+          )}
+
+          {/* Action Buttons: only what the backend allows */}
+          {(b.canApprovePrice || b.canPay || b.canCancel) && (
+            <div style={{ display: 'flex', gap: '14px', marginBottom: '16px', flexWrap: 'wrap' }}>
+              {b.canCancel && (
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => { setCancelOpen((o) => !o); setActionError(''); }}
+                  style={{
+                    flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', border: '1.5px solid #ef4444',
+                    backgroundColor: '#ffffff', color: '#dc2626', fontSize: '14px', fontWeight: '700',
+                    cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1
+                  }}
+                >
+                  {b.canApprovePrice ? 'أرفض وألغي الحجز' : 'إلغاء الطلب'}
+                </button>
+              )}
+
+              {b.canApprovePrice && (
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => run(() => approvePrice(b.id), 'تمت الموافقة على السعر. يمكنك الآن إتمام الدفع.')}
+                  style={{
+                    flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', backgroundColor: '#0d6e75',
+                    color: '#ffffff', fontSize: '14px', fontWeight: '700',
+                    cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1
+                  }}
+                >
+                  {busy && !cancelOpen ? 'جارٍ الإرسال…' : 'أوافق على السعر'}
+                </button>
+              )}
+
+              {b.canPay && (
+                <Link
+                  to={`/payment/${b.id}`}
+                  style={{
+                    flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', backgroundColor: '#0d6e75',
+                    color: '#ffffff', fontSize: '14px', fontWeight: '700', textAlign: 'center'
+                  }}
+                >
+                  ادفع الآن
+                </Link>
+              )}
+            </div>
+          )}
+
+          {cancelOpen && b.canCancel && (
+            <div style={{ border: '1px solid #fecaca', backgroundColor: '#fff5f5', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+              <label htmlFor="cancel-reason" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#0c232f', marginBottom: '8px' }}>
+                {b.canApprovePrice ? 'سبب رفض السعر (اختياري)' : 'سبب الإلغاء (اختياري)'}
+              </label>
+              <textarea
+                id="cancel-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                maxLength={500}
+                rows={3}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', resize: 'vertical' }}
+              />
+              <div style={{ fontSize: '11px', color: '#64748b', margin: '4px 0 12px' }}>{reason.length} / 500</div>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => run(() => cancelBooking(b.id, reason), 'تم إلغاء الحجز.')}
+                  style={{ padding: '9px 20px', borderRadius: '8px', backgroundColor: '#dc2626', color: '#ffffff', fontSize: '13px', fontWeight: '700', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1 }}
+                >
+                  {busy ? 'جارٍ الإلغاء…' : 'تأكيد الإلغاء'}
+                </button>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => setCancelOpen(false)}
+                  style={{ padding: '9px 20px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  تراجع
+                </button>
+              </div>
+            </div>
+          )}
+
+          {b.canApprovePrice && (
+            <div style={{ fontSize: '11px', color: '#64748b', textAlign: 'center', lineHeight: 1.5 }}>
+              لن يتم الدفع إلا بعد موافقتك على السعر.
+            </div>
+          )}
+        </div>
+
+        {/* Info cards */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Card 1: المهندس المعيّن */}
+          <div style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            {b.engineer ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{
+                  width: '40px', height: '40px', backgroundColor: '#0d6e75', color: '#ffffff', borderRadius: '10px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', fontWeight: '800'
+                }}>
+                  {b.engineer.fullName.replace(/^م\.\s*/, '').charAt(0)}
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>{b.engineer.fullName}</div>
+                  <div style={{ fontSize: '12px', color: '#64748b' }}>
+                    {b.engineer.specialty} • {b.engineer.yearsExperience} سنوات خبرة
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div style={{ fontSize: '13px', color: '#64748b' }}>لم يُعيَّن مهندس بعد</div>
+            )}
+            <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>المهندس المعيّن</div>
+          </div>
+
+          {/* Card 2: الشركة */}
+          <div style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+              <OfficeAvatar office={b.office} size={40} />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>
+                  <Link to={`/company/${b.office.id}`} style={{ color: '#0c232f' }}>{b.office.name}</Link>
+                </div>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  {b.office.city}
+                  {b.office.phone && <> • <span dir="ltr">{b.office.phone}</span></>}
+                </div>
+              </div>
+            </div>
+            <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>الشركة</div>
+          </div>
+
+          {/* Card 3: بيانات العقار والموعد */}
+          <div style={card}>
+            <h3 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', marginBottom: '14px', textAlign: 'right' }}>
+              بيانات العقار والموعد
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+              <InfoRow label="العقار" value={`${propertyTypeLabel(b.property.type)} • ${b.property.areaM2} م²${b.property.floor != null ? ` • الطابق ${b.property.floor}` : ''}`} />
+              <InfoRow label="العنوان" value={b.property.address} />
+              {b.property.buildingAge != null && <InfoRow label="عمر البناء" value={`${b.property.buildingAge} سنة`} />}
+              {b.property.bedrooms != null && <InfoRow label="غرف النوم" value={b.property.bedrooms} />}
+              {b.property.bathrooms != null && <InfoRow label="الحمامات" value={b.property.bathrooms} />}
+              <InfoRow label="موقف سيارات" value={yesNo(b.property.hasParking)} />
+              <InfoRow label="مصعد" value={yesNo(b.property.hasElevator)} />
+              <InfoRow label="الموعد" value={formatBookingDate(b.scheduledDate)} />
+              <InfoRow label="تاريخ الطلب" value={formatUtcDateTime(b.createdAt)} />
+            </div>
+          </div>
+
+          {/* Payment (after paying) */}
+          {b.payment && (
+            <div style={card}>
+              <h3 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', marginBottom: '14px', textAlign: 'right' }}>الدفع</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                <InfoRow label="الحالة" value={paymentStatusLabel(b.payment.status)} />
+                <InfoRow label="المبلغ" value={formatPrice(b.payment.amount)} />
+                {b.payment.paidAt && <InfoRow label="تاريخ الدفع" value={formatUtcDateTime(b.payment.paidAt)} />}
+              </div>
+            </div>
+          )}
+
+          {/* Report (once issued) */}
+          {b.report && (
+            <div style={card}>
+              <h3 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', marginBottom: '14px', textAlign: 'right' }}>تقرير الفحص</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                <InfoRow label="رقم التقرير" value={b.report.reportNo} />
+                {b.report.overallScore != null && <InfoRow label="التقييم العام" value={`${b.report.overallScore} / 100`} />}
+                {b.report.issuedAt && <InfoRow label="تاريخ الإصدار" value={formatUtcDateTime(b.report.issuedAt)} />}
+              </div>
+              <Link
+                to={`/report/${b.id}`}
+                style={{ display: 'block', marginTop: '16px', textAlign: 'center', padding: '10px', borderRadius: '8px', backgroundColor: '#0d6e75', color: '#ffffff', fontSize: '13px', fontWeight: '700' }}
+              >
+                عرض التقرير
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* History timeline */}
+      <div style={{ ...card, marginTop: '24px', padding: '24px 28px' }}>
+        <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: '0 0 16px' }}>سجل الحجز</h2>
+        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
+          {b.history.map((h, index) => {
+            const note = historyNote(h);
+            return (
+              <li
+                key={`${h.changedAt}-${index}`}
+                style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid #f1f5f9' : 'none' }}
+              >
+                <div>
+                  <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
+                    {HISTORY_LABELS[h.toStatus] ?? h.toStatus}
+                    <span style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', marginInlineStart: '10px' }}>
+                      ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
+                    </span>
+                  </div>
+                  {note && <div style={{ fontSize: '12px', color: '#475569', marginTop: '3px' }}>{note}</div>}
+                </div>
+                <span style={{ fontSize: '12px', color: '#64748b' }}>{formatUtcDateTime(h.changedAt)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
   );
 }
