@@ -48,7 +48,14 @@ My current job: **link the React pages to the backend endpoints that already exi
 - `src/api/admin.js` – admin offices (list, suspend, reactivate), audit logs; `adminErrorMessage`.
 - `src/api/activity.js` – audit rows → Arabic (`activityText`, `actionLabel`, `formatActivityTime`).
 - `src/api/bookings.js` – `createBooking`, `bookableDates(workingHours)`, `formatBookingDate`, `bookingNumber`,
-  `bookingErrorMessage`.
+  `bookingErrorMessage`, plus the client-side booking calls (`listMyBookings`, `getMyBooking`, `approvePrice`,
+  `cancelBooking`, `payBooking`), `CLIENT_TABS`, `clientStatusBadge`, `historyNote`, UTC date helpers and the Arabic error
+  messages (`bookingLoadErrorMessage`, `bookingActionErrorMessage`, `paymentErrorMessage`).
+- `src/api/officeOrders.js` – office orders (list, details, available engineers, accept, reject), `OFFICE_TABS`,
+  `officeStatusBadge`, error messages.
+- `src/api/engineerInspections.js` – engineer list and start, `ENGINEER_TABS`, error messages.
+- `src/api/engineerReport.js` – report get / create (`openReport`) / save / photos / issue, `RATINGS`, `missingLabel`,
+  `reportErrorMessage`.
 - `src/api/redirect.js` – `safeFrom(from)`: only internal paths, used to return after login.
 - `src/hooks/useCompare.js` – compare selection in localStorage (`tafaqqad_compare`, 2–4 offices).
 - `src/hooks/useOffice.js` – office name shown in the portal header (`setOfficeName` after a rename).
@@ -63,18 +70,18 @@ My current job: **link the React pages to the backend endpoints that already exi
   429 → "حاولت كثيراً، حاول مجدداً بعد N دقيقة" using `retryAfterSeconds`.
 
 ## Status
-**Linked (21 of the 28 original screens):** Login, Register, VerifyOtp, SetPassword, ForgotPassword,
+**Linked (27 of the 28 original screens, all merged into `main`):** Login, Register, VerifyOtp, SetPassword, ForgotPassword,
 ForgotPasswordSent, ResetPassword, ResetLinkInvalid, RegisterCompany, RequestSubmitted, Home, Companies,
 CompanyDetails, CompareCompanies, BookInspection, AdminRequests, AdminRequestDetails, AdminOffices, CompanyProfile,
-AddEngineer, CompanyDashboard.
+AddEngineer, CompanyDashboard, and the booking flow (C1–C6): MyBookings, BookingDetails, Payment, CompanyOrders,
+EngineerInspections, WriteReport.
 Since then CompanyProfile was split into `/company/info`, `/company/prices`, `/company/schedule`,
 `/company/engineers`; the admin log has its own page `/admin/audit-log`; engineers got a read-only
 `/engineer/profile`. The office dashboard now shows the real booking numbers (B2).
 
-**Linked on branch `link-booking-flow`:** C1 MyBookings, C2 BookingDetails, C3 Payment, C4 CompanyOrders, C5 EngineerInspections, C6 WriteReport (27 of 28 with them).
-
-**Still mock (1 screen, was 7):** InspectionReport. It waits for Person B's endpoint for the full report view for the
-client and the office (see below).
+**Still mock (1 screen):** InspectionReport (`/report/:id`, still shows made-up data). It waits for Person B's endpoint
+for the full report view for the client and the office (see below). The client's booking details already show the
+report number, score and date, and link here.
 
 **Cleanup (F7)** is done and merged (portals, logo, favicon, Arabic-only errors, lint; backend: removed
 `WeatherForecast.cs`, README section for `/client/bookings`).
@@ -89,15 +96,29 @@ client and the office (see below).
 - A6 suspending an office is refused while it has paid work, otherwise its unpaid bookings are cancelled.
 - A7 README documents all of this.
 
-**Frontend fixes (branch `fixes-1`):** A2 and A6 Arabic messages; B1 Arabic sentences for the audit actions
+**Frontend fixes (merged):** A2 and A6 Arabic messages; B1 Arabic sentences for the audit actions
 `BookingAccepted`, `BookingRejected`, `ReportIssued`; B2 dashboard numbers; B3 `apiBlob` and `AuthImage`; B4 this file.
 
-**Person B's endpoints now available (not linked yet):**
+**Person B's endpoints (all linked in C1–C6):**
 - Client `/api/client/bookings`: list, details, cancel, approve-price, pay.
 - Office `/api/office/orders`: list, details, available-engineers, accept, reject.
 - Engineer `/api/engineer/inspections`: list, details, start.
 - Report `/api/engineer/inspections/{id}/report`: get, create, save, photos (upload and delete), issue.
 - `GET /api/report-photos/{id}`: the photo file; needs the login token (use `AuthImage`).
+
+**What the booking-flow screens do (C1–C6), for later changes:**
+- MyBookings: tabs with counts from the API, 10 per page. BookingDetails: buttons only from `canCancel`,
+  `canApprovePrice`, `canPay`; declining a price = cancel with a reason; history notes are translated to Arabic.
+- Payment: sends only the method (`card` / `cliq`); a dashed «تجربة رفض الدفع» button (sends `test-decline`) shows only
+  in Vite dev mode (`import.meta.env.DEV`).
+- CompanyOrders: tabs new / awaiting-client / upcoming / in-progress / completed / closed + a day filter; the reason is
+  required only when the final price differs from the initial one; busy engineers are shown but not selectable.
+- EngineerInspections: tabs upcoming / in-progress / completed; «ابدأ الفحص» only when `canStart`. There is no
+  "today" counter (the API has none).
+- WriteReport: the draft is created on the first visit; ratings save at once, notes and the summary save when the
+  field loses focus; the score and the `missing` list come from the API (nothing is calculated in the page); an issued
+  report is read-only; issuing asks for confirmation and cannot be undone (it completes the booking and releases the
+  payment).
 
 **Still missing from Person B:** the full report for the client and the office (InspectionReport has no endpoint
 yet), reviews, PDF.
@@ -139,9 +160,10 @@ yet), reviews, PDF.
 
 ## Test data (made in F0c)
 Admin (User Secrets), office1 + office2 (Active, prices, schedule; capacity and hours get changed during tests),
-engineer1, client1. Emails, OTP codes and set-password / reset links are printed in the API log.
+engineer1, client1 (plus more engineers and bookings created during the C tests; the old test bookings are in all
+states: cancelled, expired, paid, in progress, completed). Emails, OTP codes and set-password / reset links are printed in the API log.
 
 ## Next plan
-C1 MyBookings, C2 BookingDetails, C3 Payment (no card data sent; remove the `/payment` route without an id),
-C4 CompanyOrders, C5 EngineerInspections, C6 WriteReport are done (branch `link-booking-flow`).
-Next: D1 InspectionReport after Person B builds its endpoint (the full report for the client and the office), then reviews and PDF.
+C1–C6 are done and merged (PR #22). Backend `master` has nothing waiting to be merged.
+Next: D1 InspectionReport after Person B builds its endpoint (the full report for the client and the office), then
+reviews and PDF.
