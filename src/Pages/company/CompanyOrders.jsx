@@ -1,58 +1,420 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { propertyTypeLabel, formatPrice } from '../../api/offices';
+import {
+  formatBookingDate, bookingNumber, formatUtcDate, formatUtcDateTime, HISTORY_LABELS, ROLE_LABELS, historyNote,
+  paymentStatusLabel,
+} from '../../api/bookings';
+import {
+  OFFICE_TABS, listOrders, getOrder, getAvailableEngineers, acceptOrder, rejectOrder, officeStatusBadge,
+  ordersLoadErrorMessage, orderActionErrorMessage,
+} from '../../api/officeOrders';
 
-export default function CompanyOrders() {
-  const [activeTab, setActiveTab] = useState('new');
-  const [selectedOrderId, setSelectedOrderId] = useState('1');
-  const [selectedEngineer, setSelectedEngineer] = useState('khaled');
-  const [finalPrice, setFinalPrice] = useState('75');
-  const [reason, setReason] = useState('المساحة 140 م² وعمر البناء أكثر من 20 سنة');
+// GET /office/orders, GET /office/orders/{id}, GET …/available-engineers, POST …/accept, POST …/reject
 
-  const orders = [
-    {
-      id: '1',
-      title: 'شقة، خلدا، عمّان',
-      subtitle: 'عميل · الأحد 25 أكتوبر',
-      size: 'شقة · 140 م²',
-      dateHeading: 'شقة، خلدا · الأحد 25 أكتوبر',
-      initialPrice: '60',
-      statusBadge: 'جديد'
-    },
-    {
-      id: '2',
-      title: 'فيلا، دابوق، عمّان',
-      subtitle: 'عميلة · الثلاثاء 27 أكتوبر',
-      size: 'فيلا · 280 م²',
-      dateHeading: 'فيلا، دابوق · الثلاثاء 27 أكتوبر',
-      initialPrice: '120',
-      statusBadge: 'جديد'
-    },
-    {
-      id: '3',
-      title: 'مكتب، الشميساني',
-      subtitle: 'عميل · الأربعاء 28 أكتوبر',
-      size: 'مكتب · 90 م²',
-      dateHeading: 'مكتب، الشميساني · الأربعاء 28 أكتوبر',
-      initialPrice: '90',
-      statusBadge: 'جديد'
+const PAGE_SIZE = 10;
+
+const card = { backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' };
+const inputStyle = { width: '100%', padding: '11px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', color: '#0c232f', outline: 'none', boxSizing: 'border-box' };
+const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' };
+
+const pagerButton = (disabled) => ({
+  padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
+  color: disabled ? '#94a3b8' : '#0d6e75', fontSize: '12px', fontWeight: '700',
+  cursor: disabled ? 'not-allowed' : 'pointer'
+});
+
+function Badge({ order }) {
+  const badge = officeStatusBadge(order);
+  return (
+    <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: '10px', whiteSpace: 'nowrap' }}>
+      {badge.text}
+    </span>
+  );
+}
+
+function InfoRow({ label, value }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '13px' }}>
+      <span style={{ color: '#64748b', flexShrink: 0 }}>{label}</span>
+      <span style={{ fontWeight: '600', color: '#0c232f', textAlign: 'left' }}>{value}</span>
+    </div>
+  );
+}
+
+const yesNo = (v) => (v ? 'نعم' : 'لا');
+
+// The selected order: accept / reject form when the office has to decide, otherwise its details.
+// It is keyed by order id + reload, so the form starts fresh for every order.
+function OrderPanel({ order, engineers, onDone, onReload }) {
+  const firstFree = engineers?.items.find((e) => e.isAvailable);
+  const [engineerId, setEngineerId] = useState(firstFree?.id ?? '');
+  const [finalPrice, setFinalPrice] = useState(String(order.initialPrice));
+  const [reason, setReason] = useState('');
+  const [rejecting, setRejecting] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const priceNumber = Number(finalPrice);
+  const priceChanged = finalPrice !== '' && priceNumber !== Number(order.initialPrice);
+
+  // runs accept / reject; after a 409 the order is reloaded so the real state shows
+  const run = async (call, successText) => {
+    setBusy(true);
+    setError('');
+    try {
+      await call();
+      onDone(successText);
+    } catch (err) {
+      if (err.status === 401) { onDone(null, true); return; }
+      setError(orderActionErrorMessage(err));
+      if (err.status === 409) onReload();
+      setBusy(false);
     }
-  ];
-
-  const currentOrder = orders.find(o => o.id === selectedOrderId) || orders[0];
-
-  const engineers = [
-    { id: 'khaled', name: 'م. خالد', specialty: 'إنشائي', exp: '12 سنة' },
-    { id: 'lina', name: 'م. لينا', specialty: 'معماري', exp: '9 سنوات' },
-    { id: 'omar', name: 'م. عمر', specialty: 'كهرباء', exp: '15 سنة' }
-  ];
-
-  const handleSendPrice = () => {
-    alert(`تم تعيين المهندس وإرسال السعر المقترح (${finalPrice} د.أ) للعميل بنجاح!`);
   };
 
-  const handleReject = () => {
-    if (window.confirm('هل أنت متأكد من رفض الطلب؟')) {
-      alert('تم رفض الطلب.');
+  const sendPrice = () => {
+    if (!engineerId) { setError('اختر المهندس الذي سيقوم بالفحص.'); return; }
+    if (!Number.isFinite(priceNumber) || priceNumber < 1 || priceNumber > 10000) {
+      setError('السعر النهائي يجب أن يكون بين 1 و10000 د.أ.');
+      return;
     }
+    if (priceChanged && !reason.trim()) { setError('اكتب سبب تعديل السعر، فالسعر النهائي يختلف عن المبدئي.'); return; }
+    const body = { engineerId, finalPrice: priceNumber };
+    if (reason.trim()) body.priceReason = reason.trim();
+    run(() => acceptOrder(order.id, body), 'تم تعيين المهندس وإرسال السعر للعميل للموافقة عليه.');
+  };
+
+  const sendReject = () => {
+    const text = rejectReason.trim();
+    if (text.length < 5) { setError('اكتب سبب الرفض (5 أحرف على الأقل).'); return; }
+    run(() => rejectOrder(order.id, text), 'تم رفض الطلب وإبلاغ العميل.');
+  };
+
+  const heading = `${propertyTypeLabel(order.property.type)}، ${order.property.address} · ${formatBookingDate(order.scheduledDate)}`;
+
+  return (
+    <div style={{ ...card, padding: '28px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+        <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: 0 }}>{heading}</h2>
+        <Badge order={order} />
+      </div>
+      <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '16px' }}>
+        طلب #{bookingNumber(order.id)} · وصل {formatUtcDateTime(order.createdAt)}
+      </div>
+
+      {/* what the office needs to know about the job */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px', padding: '14px 16px', backgroundColor: '#f8fafc', borderRadius: '10px' }}>
+        <InfoRow label="العميل" value={`${order.client.fullName}${order.client.phone ? ` · ${order.client.phone}` : ''}`} />
+        <InfoRow label="العقار" value={`${propertyTypeLabel(order.property.type)} · ${order.property.areaM2} م²`} />
+        {order.property.floor != null && <InfoRow label="الطابق" value={order.property.floor} />}
+        {order.property.bedrooms != null && <InfoRow label="الغرف / الحمامات" value={`${order.property.bedrooms} / ${order.property.bathrooms ?? 0}`} />}
+        {order.property.buildingAge != null && <InfoRow label="عمر البناء" value={`${order.property.buildingAge} سنة`} />}
+        <InfoRow label="مصعد / موقف" value={`${yesNo(order.property.hasElevator)} / ${yesNo(order.property.hasParking)}`} />
+        <InfoRow label="العنوان" value={order.property.address} />
+      </div>
+
+      {order.needsDecision ? (
+        <>
+          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600', marginBottom: '14px' }}>
+            المهندسون المتاحون بهذا اليوم
+          </div>
+
+          {(engineers?.items.length ?? 0) === 0 ? (
+            <div style={{ marginBottom: '24px', fontSize: '13px', color: '#b45309', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', padding: '12px 14px' }}>
+              لا يوجد مهندسون فعّالون في مكتبك. <Link to="/company/engineers" style={{ color: '#0d6e75', fontWeight: '700' }}>أضف مهندساً</Link> ثم عد إلى هنا.
+            </div>
+          ) : (
+            <div role="radiogroup" aria-label="المهندس" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+              {engineers.items.map((eng) => {
+                const isSelected = engineerId === eng.id;
+                return (
+                  <div
+                    key={eng.id}
+                    role="radio"
+                    aria-checked={isSelected}
+                    aria-disabled={!eng.isAvailable}
+                    onClick={() => { if (eng.isAvailable && !busy) setEngineerId(eng.id); }}
+                    style={{
+                      border: isSelected ? '1.5px solid #0d6e75' : '1px solid #e2e8f0',
+                      backgroundColor: isSelected ? '#f0f9fa' : '#ffffff',
+                      borderRadius: '10px',
+                      padding: '12px 16px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                      cursor: eng.isAvailable ? 'pointer' : 'not-allowed',
+                      opacity: eng.isAvailable ? 1 : 0.55,
+                    }}
+                  >
+                    <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: isSelected ? '5px solid #0d6e75' : '2px solid #cbd5e1', backgroundColor: '#ffffff', flexShrink: 0 }} />
+                    <span style={{ fontWeight: '700', color: '#0c232f', fontSize: '14px' }}>{eng.fullName}</span>
+                    <span style={{ color: '#64748b', fontSize: '13px' }}>
+                      · {eng.specialty} · {eng.yearsExperience} سنة خبرة
+                    </span>
+                    {!eng.isAvailable && (
+                      <span style={{ marginInlineStart: 'auto', fontSize: '11px', fontWeight: '700', color: '#b45309', backgroundColor: '#fef3c7', padding: '2px 8px', borderRadius: '10px' }}>
+                        مشغول في هذا اليوم
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Price Adjustment */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', paddingTop: '16px', borderTop: '1px solid #f1f5f9' }}>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>السعر المبدئي</div>
+              <div style={{ fontSize: '22px', fontWeight: '800', color: '#0c232f' }}>{formatPrice(order.initialPrice)}</div>
+            </div>
+            <div style={{ width: '150px' }}>
+              <label htmlFor="final-price" style={labelStyle}>السعر النهائي (د.أ)</label>
+              <input
+                id="final-price"
+                type="number"
+                min="1"
+                max="10000"
+                step="any"
+                value={finalPrice}
+                disabled={busy}
+                onChange={(e) => setFinalPrice(e.target.value)}
+                style={{ ...inputStyle, padding: '10px', fontSize: '16px', fontWeight: '700', textAlign: 'center' }}
+              />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '24px' }}>
+            <label htmlFor="price-reason" style={labelStyle}>
+              سبب التعديل (يظهر للعميل){priceChanged ? ' — مطلوب لأن السعر تغيّر' : ' — اختياري'}
+            </label>
+            <input
+              id="price-reason"
+              type="text"
+              maxLength={500}
+              value={reason}
+              disabled={busy}
+              onChange={(e) => setReason(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
+
+          {error && (
+            <div role="alert" style={{ marginBottom: '14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
+              {error}
+            </div>
+          )}
+
+          {rejecting && (
+            <div style={{ marginBottom: '14px', border: '1px solid #fecaca', borderRadius: '10px', padding: '14px', backgroundColor: '#fffafa' }}>
+              <label htmlFor="reject-reason" style={labelStyle}>سبب الرفض (يظهر للعميل، 5 أحرف على الأقل)</label>
+              <textarea
+                id="reject-reason"
+                rows={3}
+                maxLength={500}
+                value={rejectReason}
+                disabled={busy}
+                onChange={(e) => setRejectReason(e.target.value)}
+                style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
+                <span style={{ fontSize: '11px', color: '#94a3b8' }}>{rejectReason.length} / 500</span>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => { setRejecting(false); setError(''); }}
+                    style={{ border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
+                  >
+                    تراجع
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={sendReject}
+                    style={{ border: 'none', backgroundColor: '#dc2626', color: '#ffffff', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
+                  >
+                    {busy ? 'جارٍ الإرسال…' : 'تأكيد الرفض'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div style={{ display: 'flex', gap: '12px', marginBottom: '14px' }}>
+            <button
+              type="button"
+              disabled={busy || (engineers?.items.length ?? 0) === 0}
+              onClick={sendPrice}
+              style={{
+                backgroundColor: busy ? '#7fb3b7' : '#0d6e75', color: '#ffffff', border: 'none', padding: '12px 24px',
+                borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer'
+              }}
+            >
+              {busy && !rejecting ? 'جارٍ الإرسال…' : 'أرسل السعر للعميل'}
+            </button>
+            {!rejecting && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => { setRejecting(true); setError(''); }}
+                style={{
+                  backgroundColor: '#ffffff', color: '#dc2626', border: '1px solid #ef4444', padding: '12px 20px',
+                  borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer'
+                }}
+              >
+                رفض الطلب
+              </button>
+            )}
+          </div>
+
+          <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
+            بعد الإرسال، يصل العميل إشعار للموافقة على السعر قبل الدفع.
+          </p>
+        </>
+      ) : (
+        <>
+          {/* not waiting for the office: the situation and the history */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
+            <InfoRow label="السعر المبدئي" value={formatPrice(order.initialPrice)} />
+            {order.finalPrice != null && <InfoRow label="السعر النهائي" value={formatPrice(order.finalPrice)} />}
+            {order.priceReason && <InfoRow label="سبب تعديل السعر" value={order.priceReason} />}
+            {order.rejectionReason && <InfoRow label="سبب الرفض" value={order.rejectionReason} />}
+            {order.engineer && <InfoRow label="المهندس" value={`${order.engineer.fullName} · ${order.engineer.specialty}`} />}
+            {order.payment && (
+              <InfoRow
+                label="الدفع"
+                value={`${paymentStatusLabel(order.payment.status)} · ${formatPrice(order.payment.amount)}${order.payment.paidAt ? ` · ${formatUtcDate(order.payment.paidAt)}` : ''}`}
+              />
+            )}
+            {order.report && (
+              <InfoRow
+                label="التقرير"
+                value={`${order.report.reportNo} · ${order.report.status === 'Issued' ? 'صدر' : 'مسودة'}${order.report.overallScore != null ? ` · ${order.report.overallScore}/100` : ''}`}
+              />
+            )}
+          </div>
+
+          {order.isExpired && (
+            <div style={{ backgroundColor: '#f1f5f9', color: '#475569', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '20px' }}>
+              انتهى موعد هذا الطلب قبل إتمامه، ولا يمكن اتخاذ أي إجراء عليه.
+            </div>
+          )}
+
+          <div style={{ fontSize: '13px', fontWeight: '800', color: '#0c232f', marginBottom: '10px' }}>سجل الطلب</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {order.history.map((h, i) => {
+              const note = historyNote(h);
+              return (
+                <div key={`${h.toStatus}-${h.changedAt}-${i}`} style={{ fontSize: '12px', color: '#475569', borderInlineStart: '3px solid #cbd5e1', paddingInlineStart: '10px' }}>
+                  <div style={{ fontWeight: '700', color: '#0c232f' }}>
+                    {HISTORY_LABELS[h.toStatus] ?? h.toStatus} ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
+                  </div>
+                  <div style={{ color: '#94a3b8' }}>{formatUtcDateTime(h.changedAt)}</div>
+                  {note && <div>{note}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function CompanyOrders() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [tab, setTab] = useState('new');
+  const [date, setDate] = useState('');
+  const [page, setPage] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [selectedId, setSelectedId] = useState(null);
+  const [notice, setNotice] = useState('');
+
+  const [listResult, setListResult] = useState({ key: null, data: null, error: null });
+  const [lastList, setLastList] = useState(null);
+
+  const listKey = JSON.stringify({ tab, date, page, reloadKey });
+  const listLoading = listResult.key !== listKey;
+
+  const goLogin = () => navigate('/login', { replace: true, state: { from: location.pathname } });
+
+  useEffect(() => {
+    let ignore = false;
+    const { tab: t, date: d, page: p } = JSON.parse(listKey);
+    listOrders({ tab: t, date: d, page: p, pageSize: PAGE_SIZE })
+      .then((res) => {
+        if (ignore) return;
+        setListResult({ key: listKey, data: res, error: null });
+        setLastList(res);
+      })
+      .catch((err) => {
+        if (ignore) return;
+        if (err.status === 401) navigate('/login', { replace: true, state: { from: '/company/orders' } });
+        else setListResult({ key: listKey, data: null, error: err });
+      });
+    return () => { ignore = true; };
+  }, [listKey, navigate]);
+
+  const list = listLoading ? lastList : listResult.data;
+  const listError = listLoading ? null : listResult.error;
+  const items = list?.items ?? [];
+  const totalPages = list ? Math.max(1, Math.ceil(list.total / list.pageSize)) : 1;
+
+  // the selected order: the clicked one if it is on this page, otherwise the first
+  const activeId = items.some((o) => o.id === selectedId) ? selectedId : (items[0]?.id ?? null);
+
+  const [detailResult, setDetailResult] = useState({ key: null, data: null, error: null });
+  const detailKey = activeId ? JSON.stringify({ activeId, reloadKey }) : null;
+  const detailLoading = detailKey !== null && detailResult.key !== detailKey;
+
+  useEffect(() => {
+    if (!activeId) return undefined;
+    let ignore = false;
+    getOrder(activeId)
+      .then((order) => (order.needsDecision
+        ? getAvailableEngineers(activeId).then((engineers) => ({ order, engineers }))
+        : { order, engineers: null }))
+      .then((data) => {
+        if (!ignore) setDetailResult({ key: detailKey, data, error: null });
+      })
+      .catch((err) => {
+        if (ignore) return;
+        if (err.status === 401) navigate('/login', { replace: true, state: { from: '/company/orders' } });
+        else setDetailResult({ key: detailKey, data: null, error: err });
+      });
+    return () => { ignore = true; };
+  }, [activeId, detailKey, navigate]);
+
+  const detail = detailLoading ? null : detailResult.data;
+  const detailError = detailLoading || !activeId ? null : detailResult.error;
+
+  const chooseTab = (key) => {
+    setTab(key);
+    setPage(1);
+    setSelectedId(null);
+    setNotice('');
+  };
+
+  const changeDate = (value) => {
+    setDate(value);
+    setPage(1);
+    setSelectedId(null);
+  };
+
+  const reload = () => setReloadKey((k) => k + 1);
+
+  // after a successful accept / reject (or a 401 from them)
+  const onDone = (text, expired) => {
+    if (expired) { goLogin(); return; }
+    setNotice(text);
+    setSelectedId(null);
+    reload();
   };
 
   return (
@@ -67,20 +429,22 @@ export default function CompanyOrders() {
         </p>
       </div>
 
-      {/* Filter Tabs / Pills */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '24px' }}>
-        {[
-          { key: 'new', label: 'جديدة (3)', active: true },
-          { key: 'awaiting', label: 'بانتظار العميل (2)' },
-          { key: 'progress', label: 'قيد التنفيذ (5)' },
-          { key: 'completed', label: 'مكتملة' }
-        ].map((tab) => {
-          const isSelected = activeTab === tab.key;
+      {notice && (
+        <div role="status" style={{ backgroundColor: '#e6f9f0', border: '1px solid #a7f3d0', color: '#15803d', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>
+          {notice}
+        </div>
+      )}
+
+      {/* Filter Tabs / Pills (the numbers come from the API) + day filter */}
+      <div style={{ display: 'flex', gap: '10px', marginBottom: '24px', flexWrap: 'wrap', alignItems: 'center' }}>
+        {OFFICE_TABS.map((t) => {
+          const isSelected = tab === t.key;
+          const count = list?.counts?.[t.key];
           return (
             <button
-              key={tab.key}
+              key={t.key}
               type="button"
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => chooseTab(t.key)}
               style={{
                 padding: '6px 16px',
                 borderRadius: '20px',
@@ -93,230 +457,140 @@ export default function CompanyOrders() {
                 transition: 'all 0.2s'
               }}
             >
-              {tab.label}
+              {t.label}{count !== undefined ? ` (${count})` : ''}
             </button>
           );
         })}
+
+        <div style={{ marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <label htmlFor="orders-date" style={{ fontSize: '12px', fontWeight: '600', color: '#64748b' }}>يوم الفحص</label>
+          <input
+            id="orders-date"
+            type="date"
+            value={date}
+            onChange={(e) => changeDate(e.target.value)}
+            style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', color: '#0c232f' }}
+          />
+          {date && (
+            <button
+              type="button"
+              onClick={() => changeDate('')}
+              style={{ color: '#0d6e75', fontSize: '12px', fontWeight: '700', cursor: 'pointer', backgroundColor: 'transparent' }}
+            >
+              مسح
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* 2-Column Grid: In RTL, Item 1 is Right Column (Orders List), Item 2 is Left Column (Details) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '24px', alignItems: 'start' }}>
-        {/* Right Column in RTL: Orders List Cards */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {orders.map((o) => {
-            const isSelected = selectedOrderId === o.id;
-            return (
-              <div
-                key={o.id}
-                onClick={() => setSelectedOrderId(o.id)}
-                style={{
-                  backgroundColor: '#ffffff',
-                  borderRadius: '12px',
-                  border: isSelected ? '2px solid #0d6e75' : '1px solid #e2e8f0',
-                  padding: '18px 20px',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
-                    {o.title}
-                  </h3>
-                  <span style={{
-                    backgroundColor: '#fef3c7',
-                    color: '#b45309',
-                    fontSize: '11px',
-                    fontWeight: '700',
-                    padding: '2px 8px',
-                    borderRadius: '10px'
-                  }}>
-                    {o.statusBadge}
-                  </span>
-                </div>
-                <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '4px' }}>
-                  {o.subtitle}
-                </div>
-                <div style={{ fontSize: '12px', color: '#94a3b8' }}>
-                  {o.size}
-                </div>
-              </div>
-            );
-          })}
+      {listError && (
+        <div role="alert" style={{ ...card, border: '1px solid #fecaca', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+          <p style={{ margin: '0 0 12px' }}>{ordersLoadErrorMessage(listError)}</p>
+          <button
+            type="button"
+            onClick={reload}
+            style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
+          >
+            إعادة المحاولة
+          </button>
         </div>
+      )}
 
-        {/* Left Column in RTL: Selected Order Assignment Details */}
-        <div style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '12px',
-          border: '1px solid #e2e8f0',
-          padding: '28px',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
-              {currentOrder.dateHeading}
-            </h2>
-            <span style={{
-              backgroundColor: '#fef3c7',
-              color: '#b45309',
-              fontSize: '11px',
-              fontWeight: '700',
-              padding: '2px 8px',
-              borderRadius: '10px'
-            }}>
-              جديد
-            </span>
-          </div>
+      {!listError && !list && (
+        <div style={{ ...card, padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+          جارٍ تحميل الطلبات…
+        </div>
+      )}
 
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600', marginBottom: '14px' }}>
-            المهندسون المتاحون بهذا اليوم
-          </div>
+      {!listError && list && items.length === 0 && (
+        <div style={{ ...card, padding: '40px 24px', textAlign: 'center', color: '#475569', fontSize: '15px', opacity: listLoading ? 0.6 : 1 }}>
+          {date ? 'لا توجد طلبات في هذا التصنيف بهذا اليوم.' : 'لا توجد طلبات في هذا التصنيف.'}
+        </div>
+      )}
 
-          {/* Engineers Radio List */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
-            {engineers.map((eng) => {
-              const isSelected = selectedEngineer === eng.id;
+      {/* 2-Column Grid: In RTL, Item 1 is Right Column (Orders List), Item 2 is Left Column (Details) */}
+      {!listError && items.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '24px', alignItems: 'start' }}>
+          {/* Right Column in RTL: Orders List Cards */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', opacity: listLoading ? 0.6 : 1, transition: 'opacity 0.15s' }}>
+            {items.map((o) => {
+              const isSelected = activeId === o.id;
               return (
                 <div
-                  key={eng.id}
-                  onClick={() => setSelectedEngineer(eng.id)}
+                  key={o.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => { setSelectedId(o.id); setNotice(''); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { setSelectedId(o.id); setNotice(''); } }}
                   style={{
-                    border: isSelected ? '1.5px solid #0d6e75' : '1px solid #e2e8f0',
-                    backgroundColor: isSelected ? '#f0f9fa' : '#ffffff',
-                    borderRadius: '10px',
-                    padding: '12px 16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
+                    ...card,
+                    border: isSelected ? '2px solid #0d6e75' : '1px solid #e2e8f0',
+                    padding: '18px 20px',
                     cursor: 'pointer',
                     transition: 'all 0.2s'
                   }}
                 >
-                  <div style={{
-                    width: '18px',
-                    height: '18px',
-                    borderRadius: '50%',
-                    border: isSelected ? '5px solid #0d6e75' : '2px solid #cbd5e1',
-                    backgroundColor: '#ffffff'
-                  }} />
-                  <span style={{ fontWeight: '700', color: '#0c232f', fontSize: '14px' }}>
-                    {eng.name}
-                  </span>
-                  <span style={{ color: '#64748b', fontSize: '13px' }}>
-                    · {eng.specialty} · {eng.exp}
-                  </span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                    <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+                      {propertyTypeLabel(o.propertyType)}، {o.address}
+                    </h3>
+                    <Badge order={o} />
+                  </div>
+                  <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '4px' }}>
+                    {o.clientName} · {formatBookingDate(o.scheduledDate)}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#94a3b8' }}>
+                    {propertyTypeLabel(o.propertyType)} · {o.areaM2} م² · {formatPrice(o.finalPrice ?? o.initialPrice)}
+                    {o.engineerName ? ` · ${o.engineerName}` : ''}
+                  </div>
                 </div>
               );
             })}
+
+            {totalPages > 1 && (
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
+                <button type="button" disabled={page <= 1 || listLoading} onClick={() => { setPage((p) => p - 1); setSelectedId(null); }} style={pagerButton(page <= 1 || listLoading)}>
+                  السابق
+                </button>
+                <span style={{ fontSize: '12px', color: '#475569', fontWeight: '600' }}>{page} / {totalPages}</span>
+                <button type="button" disabled={page >= totalPages || listLoading} onClick={() => { setPage((p) => p + 1); setSelectedId(null); }} style={pagerButton(page >= totalPages || listLoading)}>
+                  التالي
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Price Adjustment */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '18px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f1f5f9'
-          }}>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>
-                السعر المبدئي
+          {/* Left Column in RTL: Selected Order Assignment Details */}
+          <div>
+            {detailError && (
+              <div role="alert" style={{ ...card, border: '1px solid #fecaca', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+                <p style={{ margin: '0 0 12px' }}>{ordersLoadErrorMessage(detailError)}</p>
+                <button
+                  type="button"
+                  onClick={reload}
+                  style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  إعادة المحاولة
+                </button>
               </div>
-              <div style={{ fontSize: '22px', fontWeight: '800', color: '#0c232f' }}>
-                {currentOrder.initialPrice} د.أ
+            )}
+            {!detailError && !detail && (
+              <div style={{ ...card, padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+                جارٍ تحميل تفاصيل الطلب…
               </div>
-            </div>
-
-            <div style={{ width: '150px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' }}>
-                السعر النهائي (د.أ)
-              </label>
-              <input
-                type="number"
-                value={finalPrice}
-                onChange={(e) => setFinalPrice(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  fontSize: '16px',
-                  fontWeight: '700',
-                  color: '#0c232f',
-                  outline: 'none',
-                  textAlign: 'center',
-                  boxSizing: 'border-box'
-                }}
+            )}
+            {!detailError && detail && (
+              <OrderPanel
+                key={detailKey}
+                order={detail.order}
+                engineers={detail.engineers}
+                onDone={onDone}
+                onReload={reload}
               />
-            </div>
+            )}
           </div>
-
-          {/* Reason Input */}
-          <div style={{ marginBottom: '24px' }}>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' }}>
-              سبب التعديل (يظهر للعميل)
-            </label>
-            <input
-              type="text"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '11px 14px',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '13px',
-                color: '#0c232f',
-                outline: 'none',
-                boxSizing: 'border-box'
-              }}
-            />
-          </div>
-
-          {/* Action Buttons */}
-          <div style={{ display: 'flex', gap: '12px', marginBottom: '14px' }}>
-            <button
-              type="button"
-              onClick={handleSendPrice}
-              style={{
-                backgroundColor: '#0d6e75',
-                color: '#ffffff',
-                border: 'none',
-                padding: '12px 24px',
-                borderRadius: '8px',
-                fontSize: '14px',
-                fontWeight: '700',
-                cursor: 'pointer'
-              }}
-            >
-              أرسل السعر للعميل
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReject}
-              style={{
-                backgroundColor: '#ffffff',
-                color: '#dc2626',
-                border: '1px solid #ef4444',
-                padding: '12px 20px',
-                borderRadius: '8px',
-                fontSize: '14px',
-                fontWeight: '700',
-                cursor: 'pointer'
-              }}
-            >
-              رفض الطلب
-            </button>
-          </div>
-
-          <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
-            بعد الإرسال، بيوصل العميل إشعار للموافقة على السعر قبل الدفع.
-          </p>
         </div>
-      </div>
+      )}
     </div>
   );
 }

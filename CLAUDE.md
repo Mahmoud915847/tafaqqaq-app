@@ -71,9 +71,9 @@ Since then CompanyProfile was split into `/company/info`, `/company/prices`, `/c
 `/company/engineers`; the admin log has its own page `/admin/audit-log`; engineers got a read-only
 `/engineer/profile`. The office dashboard now shows the real booking numbers (B2).
 
-**Linked on branch `link-booking-flow`:** C1 MyBookings, C2 BookingDetails, C3 Payment (24 of 28 with them).
+**Linked on branch `link-booking-flow`:** C1 MyBookings, C2 BookingDetails, C3 Payment, C4 CompanyOrders (25 of 28 with them).
 
-**Still mock (4 screens, was 7):** InspectionReport, CompanyOrders, EngineerInspections, WriteReport. Person B's endpoints for all of them exist now,
+**Still mock (3 screens, was 7):** InspectionReport, EngineerInspections, WriteReport. Person B's endpoints for all of them exist now,
 except the full report view for the client and the office (see below).
 
 **Cleanup (F7)** is done and merged (portals, logo, favicon, Arabic-only errors, lint; backend: removed

@@ -1,0 +1,108 @@
+import { api } from './client';
+import { BOOKING_CHANGED_MESSAGE } from './bookings';
+
+// ---------- office orders (Office role only) ----------
+
+// The office's tabs, in the order of the screen (the keys are the API's)
+export const OFFICE_TABS = [
+  { key: 'new', label: 'جديدة' },
+  { key: 'awaiting-client', label: 'بانتظار العميل' },
+  { key: 'upcoming', label: 'قادمة' },
+  { key: 'in-progress', label: 'قيد التنفيذ' },
+  { key: 'completed', label: 'مكتملة' },
+  { key: 'closed', label: 'مغلقة' },
+];
+
+// GET /office/orders?tab=&date=yyyy-MM-dd&page=&pageSize=
+// -> { total, page, pageSize, counts: { all, new, 'awaiting-client', ... }, items: [{ id, status, tab, isExpired,
+//      needsDecision, scheduledDate, createdAt, initialPrice, finalPrice, clientName, propertyType, areaM2, address,
+//      engineerName }] }
+export function listOrders({ tab = 'all', date = '', page = 1, pageSize = 10 } = {}) {
+  const params = new URLSearchParams({ tab, page, pageSize });
+  if (date) params.set('date', date);
+  return api(`/office/orders?${params}`);
+}
+
+// GET /office/orders/{id} -> { id, status, tab, isExpired, needsDecision, scheduledDate, createdAt, initialPrice,
+//   finalPrice, priceReason, rejectionReason, client: { fullName, phone }, property: {...},
+//   engineer: { id, fullName, specialty, yearsExperience } | null, payment, report: { reportNo, status, overallScore,
+//   issuedAt } | null, history: [{ fromStatus, toStatus, changedBy, changedAt, note }] }
+export function getOrder(id) {
+  return api(`/office/orders/${encodeURIComponent(id)}`);
+}
+
+// GET /office/orders/{id}/available-engineers -> { date, items: [{ id, fullName, specialty, yearsExperience, isAvailable }] }
+export function getAvailableEngineers(id) {
+  return api(`/office/orders/${encodeURIComponent(id)}/available-engineers`);
+}
+
+// POST /office/orders/{id}/accept { engineerId, finalPrice, priceReason? } -> { id, status, engineerName, finalPrice, emailSent }
+export function acceptOrder(id, body) {
+  return api(`/office/orders/${encodeURIComponent(id)}/accept`, { method: 'POST', body });
+}
+
+// POST /office/orders/{id}/reject { reason: 5-500 characters } -> { id, status, emailSent }
+export function rejectOrder(id, reason) {
+  return api(`/office/orders/${encodeURIComponent(id)}/reject`, { method: 'POST', body: { reason } });
+}
+
+// Arabic label + colours of an order for the office
+export function officeStatusBadge({ status, isExpired }) {
+  const grey = { bg: '#f1f5f9', color: '#475569' };
+  const amber = { bg: '#fef3c7', color: '#b45309' };
+  const blue = { bg: '#e0f0f2', color: '#0d6e75' };
+  const green = { bg: '#e6f9f0', color: '#15803d' };
+  const red = { bg: '#fee2e2', color: '#b91c1c' };
+  if (isExpired) return { text: 'منتهي', ...grey };
+  switch (status) {
+    case 'Requested':
+    case 'Accepted': return { text: 'جديد', ...amber };
+    case 'PriceProposed': return { text: 'بانتظار موافقة العميل', ...blue };
+    case 'PriceApproved': return { text: 'بانتظار الدفع', ...blue };
+    case 'Paid': return { text: 'مدفوع · قادم', ...green };
+    case 'InProgress': return { text: 'قيد التنفيذ', ...blue };
+    case 'Completed': return { text: 'مكتمل', ...green };
+    case 'Rejected': return { text: 'مرفوض', ...red };
+    case 'Cancelled': return { text: 'ملغي', ...grey };
+    default: return { text: status, ...grey };
+  }
+}
+
+function commonMessage(err) {
+  if (err?.status === 0) return err.message;
+  if (err?.status === 403) {
+    return /suspended/i.test(err.message ?? '')
+      ? 'حساب مكتبك موقوف حالياً. تواصل مع إدارة المنصة.'
+      : 'هذه الصفحة لمكاتب الفحص فقط.';
+  }
+  if (err?.status === 429) {
+    const minutes = Math.max(1, Math.ceil((err.retryAfterSeconds ?? 60) / 60));
+    return `حاولت كثيراً، حاول مجدداً بعد ${minutes} دقيقة.`;
+  }
+  return null;
+}
+
+// Arabic message for the two GET calls (list, details, available engineers)
+export function ordersLoadErrorMessage(err) {
+  if (err?.code === 'UNKNOWN_TAB') return 'هذا التصنيف غير موجود. حدّث الصفحة.';
+  if (err?.status === 404) return 'هذا الطلب غير موجود.';
+  return commonMessage(err) ?? 'تعذّر تحميل الطلبات. حاول مرة أخرى.';
+}
+
+// Arabic message for accept and reject. A 409 without a code means the booking changed at the same moment.
+export function orderActionErrorMessage(err) {
+  switch (err?.code) {
+    case 'NOT_AWAITING_DECISION': return 'لم يعد هذا الطلب بانتظار قرارك. حدّثنا الصفحة.';
+    case 'BOOKING_DATE_PASSED': return 'مرّ موعد الفحص، ولم يعد بالإمكان قبول هذا الطلب.';
+    case 'PRICE_REASON_REQUIRED': return 'اكتب سبب تعديل السعر، فالسعر النهائي يختلف عن المبدئي.';
+    case 'ENGINEER_NOT_FOUND': return 'هذا المهندس ليس من مكتبك.';
+    case 'ENGINEER_INACTIVE': return 'هذا المهندس لا يستطيع استلام فحوصات الآن. اختر مهندساً آخر.';
+    case 'ENGINEER_BUSY': return 'لدى هذا المهندس فحص آخر في نفس اليوم. اختر مهندساً آخر.';
+    case 'ENGINEER_BUSY_TRY_AGAIN': return 'الطلب قيد المعالجة، حاول مرة أخرى بعد لحظات.';
+    default: break;
+  }
+  if (err?.status === 409) return BOOKING_CHANGED_MESSAGE;
+  if (err?.status === 404) return 'هذا الطلب غير موجود.';
+  if (err?.status === 400) return 'تأكد من البيانات: السعر بين 1 و10000، وسبب التعديل أو الرفض حتى 500 حرف (الرفض 5 أحرف على الأقل).';
+  return commonMessage(err) ?? 'تعذّر تنفيذ العملية. حاول مرة أخرى.';
+}
