@@ -40,6 +40,13 @@ export function cancelBooking(id, reason) {
   return api(`/client/bookings/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: text ? { reason: text } : {} });
 }
 
+// POST /client/bookings/{id}/pay { method: 'card' | 'cliq' } -> { id, status, payment: { status, amount, paidAt, reference } }
+// The gateway is simulated: no card data is ever sent (the method name is all the API gets).
+// 'test-decline' (development only) makes the simulated gateway refuse the payment.
+export function payBooking(id, method) {
+  return api(`/client/bookings/${encodeURIComponent(id)}/pay`, { method: 'POST', body: { method } });
+}
+
 // ---------- tabs and status labels ----------
 
 export const CLIENT_TABS = [
@@ -214,6 +221,22 @@ export function myBookingsErrorMessage(err) {
 export function bookingLoadErrorMessage(err) {
   if (err?.status === 404) return 'هذا الحجز غير موجود.';
   return commonMessage(err) ?? 'تعذّر تحميل الحجز. حاول مرة أخرى.';
+}
+
+// Arabic message for POST /client/bookings/{id}/pay. After a 409 the page reloads the booking.
+export function paymentErrorMessage(err) {
+  switch (err?.code) {
+    case 'PAYMENT_DECLINED': return 'تم رفض عملية الدفع. حاول مرة أخرى أو اختر طريقة دفع أخرى.';
+    case 'ALREADY_PAID': return 'هذا الحجز مدفوع مسبقاً.';
+    case 'NOT_AWAITING_PAYMENT': return 'هذا الحجز ليس بانتظار الدفع الآن.';
+    case 'BOOKING_DATE_PASSED': return 'مرّ موعد الفحص، ولم يعد بالإمكان الدفع لهذا الحجز.';
+    case 'PAYMENT_IN_PROGRESS': return 'عملية دفع لهذا الحجز قيد التنفيذ. انتظر قليلاً ثم حدّث الصفحة.';
+    case 'INVALID_PAYMENT_METHOD': return 'طريقة الدفع غير مدعومة. اختر بطاقة أو CliQ.';
+    default: break;
+  }
+  if (err?.status === 409) return BOOKING_CHANGED_MESSAGE;
+  if (err?.status === 404) return 'هذا الحجز غير موجود.';
+  return commonMessage(err) ?? 'تعذّر إتمام الدفع. حاول مرة أخرى.';
 }
 
 // Arabic message for approve-price and cancel. After a 409 the page reloads the booking.

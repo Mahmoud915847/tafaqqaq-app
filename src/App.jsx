@@ -63,7 +63,6 @@ function App() {
           <Route path="/book-inspection" element={<BookInspection />} />
           <Route path="/bookings" element={<MyBookings />} />
           <Route path="/booking/:id" element={<BookingDetails />} />
-          <Route path="/payment" element={<Payment />} />
           <Route path="/payment/:id" element={<Payment />} />
           <Route path="/report/:id" element={<InspectionReport />} />
         </Route>
