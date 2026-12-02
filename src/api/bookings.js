@@ -1,4 +1,5 @@
 import { api } from './client';
+import { formatPrice } from './offices';
 
 // ---------- client bookings API ----------
 
@@ -16,6 +17,27 @@ export function createBooking(body) {
 export function listMyBookings({ tab = 'all', page = 1, pageSize = 10 } = {}) {
   const params = new URLSearchParams({ tab, page, pageSize });
   return api(`/client/bookings?${params}`);
+}
+
+// GET /client/bookings/{id} -> { id, status, tab, isExpired, canCancel, canApprovePrice, canPay, scheduledDate,
+//   initialPrice, finalPrice, priceReason, rejectionReason, createdAt, office: { id, name, city, phone, logoUrl },
+//   property: { type, areaM2, floor, bedrooms, bathrooms, buildingAge, hasParking, hasElevator, address, lat, lng },
+//   engineer: { fullName, specialty, yearsExperience } | null, payment: { status, amount, paidAt } | null,
+//   report: { reportNo, overallScore, issuedAt } | null, history: [{ fromStatus, toStatus, changedBy, changedAt, note }] }
+export function getMyBooking(id) {
+  return api(`/client/bookings/${encodeURIComponent(id)}`);
+}
+
+// POST /client/bookings/{id}/approve-price -> { id, status, finalPrice, emailSent, message }
+export function approvePrice(id) {
+  return api(`/client/bookings/${encodeURIComponent(id)}/approve-price`, { method: 'POST' });
+}
+
+// POST /client/bookings/{id}/cancel { reason? } -> { id, status, emailSent, message }
+// Declining the price is the same call (there is no separate decline endpoint).
+export function cancelBooking(id, reason) {
+  const text = reason?.trim();
+  return api(`/client/bookings/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: text ? { reason: text } : {} });
 }
 
 // ---------- tabs and status labels ----------
@@ -54,6 +76,48 @@ export function clientStatusBadge({ status, isExpired }) {
   }
 }
 
+// What each status change means in the history (by the status it moved TO)
+export const HISTORY_LABELS = {
+  Requested: 'أُرسل الطلب',
+  Accepted: 'قبلت الشركة الطلب',
+  PriceProposed: 'حدّدت الشركة السعر النهائي وعيّنت مهندساً',
+  PriceApproved: 'وافقت على السعر',
+  Paid: 'تم الدفع',
+  InProgress: 'بدأ المهندس الفحص',
+  Completed: 'صدر التقرير واكتمل الفحص',
+  Rejected: 'رفضت الشركة الطلب',
+  Cancelled: 'أُلغي الطلب',
+};
+
+export const ROLE_LABELS = { Client: 'العميل', Office: 'الشركة', Engineer: 'المهندس', Admin: 'إدارة المنصة' };
+
+export const PAYMENT_METHOD_LABELS = { card: 'بطاقة', cliq: 'CliQ' };
+
+export function paymentStatusLabel(status) {
+  switch (status) {
+    case 'Pending': return 'قيد المعالجة';
+    case 'Paid': return 'مدفوع';
+    case 'Released': return 'حُوِّل إلى الشركة';
+    case 'Refunded': return 'مُسترد';
+    default: return status;
+  }
+}
+
+// The note of a history row, in Arabic. The backend writes a few English system notes (matched here);
+// anything else is text the user or the office typed (a reason), shown as it is.
+export function historyNote(item) {
+  const note = item.note?.trim();
+  if (!note) return '';
+  if (note === 'The office was suspended by the platform.') return 'أُلغي الطلب لأن المكتب أُوقف من إدارة المنصة.';
+  let m = /^Paid ([\d.]+) JOD by (.+)$/.exec(note);
+  if (m) return `المبلغ ${formatPrice(Number(m[1]))} عبر ${PAYMENT_METHOD_LABELS[m[2]] ?? m[2]}`;
+  m = /^Report (.+) issued$/.exec(note);
+  if (m) return `رقم التقرير ${m[1]}`;
+  if (item.toStatus === 'Cancelled' || item.toStatus === 'Rejected') return `السبب: ${note}`;
+  if (item.toStatus === 'PriceProposed') return `سبب تعديل السعر: ${note}`;
+  return note;
+}
+
 // ---------- booking dates (Jordan calendar) ----------
 
 export const MIN_DAYS_AHEAD = 1;   // same rules as the backend (ClientBookingsController)
@@ -84,6 +148,24 @@ export function formatBookingDate(iso) {
   return arabicDay.format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+// Timestamps (createdAt, history, paidAt, issuedAt) are UTC without a "Z": show them in Amman time
+const utcDate = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'Asia/Amman' });
+const utcDateTime = new Intl.DateTimeFormat('ar-u-nu-latn', {
+  day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman',
+});
+
+function asUtc(iso) {
+  return new Date(/Z|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`);
+}
+
+export function formatUtcDate(iso) {
+  return iso ? utcDate.format(asUtc(iso)) : '';
+}
+
+export function formatUtcDateTime(iso) {
+  return iso ? utcDateTime.format(asUtc(iso)) : '';
+}
+
 // The days a client may choose: tomorrow ... +60 days, only on the office's open weekdays.
 // workingHours: [{ weekday: 'Sunday', isClosed: false, ... }] from GET /offices/{id}
 // Returns [{ value: '2026-11-29', label: 'الأحد، 29 نوفمبر' }]
@@ -111,16 +193,41 @@ export function bookingNumber(id) {
 // 409 without a code on a booking action: someone changed the booking at the same moment
 export const BOOKING_CHANGED_MESSAGE = 'تم تحديث الحجز من طرف آخر، حدّث الصفحة.';
 
-// Arabic message for GET /client/bookings
-export function myBookingsErrorMessage(err) {
+// the errors every booking call can have (server off, wrong role, too many requests)
+function commonMessage(err) {
   if (err?.status === 0) return err.message;
   if (err?.status === 403) return 'هذه الصفحة للعملاء فقط.';
   if (err?.status === 429) {
     const minutes = Math.max(1, Math.ceil((err.retryAfterSeconds ?? 60) / 60));
     return `حاولت كثيراً، حاول مجدداً بعد ${minutes} دقيقة.`;
   }
+  return null;
+}
+
+// Arabic message for GET /client/bookings
+export function myBookingsErrorMessage(err) {
   if (err?.code === 'UNKNOWN_TAB') return 'هذا التصنيف غير موجود. حدّث الصفحة.';
-  return 'تعذّر تحميل حجوزاتك. حاول مرة أخرى.';
+  return commonMessage(err) ?? 'تعذّر تحميل حجوزاتك. حاول مرة أخرى.';
+}
+
+// Arabic message for GET /client/bookings/{id}
+export function bookingLoadErrorMessage(err) {
+  if (err?.status === 404) return 'هذا الحجز غير موجود.';
+  return commonMessage(err) ?? 'تعذّر تحميل الحجز. حاول مرة أخرى.';
+}
+
+// Arabic message for approve-price and cancel. After a 409 the page reloads the booking.
+export function bookingActionErrorMessage(err) {
+  switch (err?.code) {
+    case 'NOT_AWAITING_APPROVAL': return 'لم يعد هذا الطلب بانتظار موافقتك على السعر.';
+    case 'BOOKING_DATE_PASSED': return 'مرّ موعد الفحص، ولم يعد بالإمكان إتمام هذا الطلب.';
+    case 'CANNOT_CANCEL': return 'لا يمكن إلغاء هذا الطلب الآن.';
+    default: break;
+  }
+  if (err?.status === 409) return BOOKING_CHANGED_MESSAGE;      // someone changed it at the same moment
+  if (err?.status === 404) return 'هذا الحجز غير موجود.';
+  if (err?.status === 400) return 'تأكد من صحة البيانات المدخلة (السبب حتى 500 حرف).';
+  return commonMessage(err) ?? 'تعذّر تنفيذ العملية. حاول مرة أخرى.';
 }
 
 // Arabic message for every error POST /client/bookings can return
