@@ -71,10 +71,10 @@ Since then CompanyProfile was split into `/company/info`, `/company/prices`, `/c
 `/company/engineers`; the admin log has its own page `/admin/audit-log`; engineers got a read-only
 `/engineer/profile`. The office dashboard now shows the real booking numbers (B2).
 
-**Linked on branch `link-booking-flow`:** C1 MyBookings, C2 BookingDetails, C3 Payment, C4 CompanyOrders, C5 EngineerInspections (26 of 28 with them).
+**Linked on branch `link-booking-flow`:** C1 MyBookings, C2 BookingDetails, C3 Payment, C4 CompanyOrders, C5 EngineerInspections, C6 WriteReport (27 of 28 with them).
 
-**Still mock (2 screens, was 7):** InspectionReport, WriteReport. Person B's endpoints for all of them exist now,
-except the full report view for the client and the office (see below).
+**Still mock (1 screen, was 7):** InspectionReport. It waits for Person B's endpoint for the full report view for the
+client and the office (see below).
 
 **Cleanup (F7)** is done and merged (portals, logo, favicon, Arabic-only errors, lint; backend: removed
 `WeatherForecast.cs`, README section for `/client/bookings`).
@@ -143,5 +143,5 @@ engineer1, client1. Emails, OTP codes and set-password / reset links are printed
 
 ## Next plan
 C1 MyBookings, C2 BookingDetails, C3 Payment (no card data sent; remove the `/payment` route without an id),
-C4 CompanyOrders, C5 EngineerInspections, C6 WriteReport (remove the `/engineer/write-report` route without an id),
-D1 InspectionReport after Person B builds its endpoint.
+C4 CompanyOrders, C5 EngineerInspections, C6 WriteReport are done (branch `link-booking-flow`).
+Next: D1 InspectionReport after Person B builds its endpoint (the full report for the client and the office), then reviews and PDF.

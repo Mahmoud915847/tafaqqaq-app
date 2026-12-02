@@ -99,7 +99,6 @@ function App() {
         <Route element={<RequireRole roles={['Engineer']} />}>
           <Route element={<EngineerLayout />}>
             <Route path="/engineer/inspections" element={<EngineerInspections />} />
-            <Route path="/engineer/write-report" element={<WriteReport />} />
             <Route path="/engineer/write-report/:id" element={<WriteReport />} />
             <Route path="/engineer/profile" element={<EngineerProfile />} />
           </Route>
