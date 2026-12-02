@@ -1,91 +1,77 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import OfficeAvatar from '../../components/OfficeAvatar';
+import { propertyTypeLabel, formatPrice } from '../../api/offices';
+import {
+  listMyBookings, CLIENT_TABS, clientStatusBadge, formatBookingDate, bookingNumber, myBookingsErrorMessage,
+} from '../../api/bookings';
+
+// GET /client/bookings?tab=&page=&pageSize=
+const PAGE_SIZE = 10;
+
+const pagerButton = (disabled) => ({
+  padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
+  color: disabled ? '#94a3b8' : '#0d6e75', fontSize: '13px', fontWeight: '700',
+  cursor: disabled ? 'not-allowed' : 'pointer'
+});
+
+// the price the client should look at, with what kind of price it is
+function priceText(b) {
+  if (b.status === 'PriceProposed') return `السعر المقترح: ${formatPrice(b.finalPrice)}`;
+  if (b.finalPrice != null) return `السعر النهائي: ${formatPrice(b.finalPrice)}`;
+  return `السعر المبدئي: ${formatPrice(b.initialPrice)}`;
+}
+
+// every card opens the details; the button text says what the client can do there
+function actionOf(b) {
+  if (!b.isExpired && b.status === 'PriceProposed') return { text: 'راجع السعر', primary: true };
+  if (!b.isExpired && b.status === 'PriceApproved') return { text: 'التفاصيل والدفع', primary: true };
+  return { text: 'التفاصيل', primary: false };
+}
 
 export default function MyBookings() {
   const navigate = useNavigate();
-  const [filter, setFilter] = useState('all');
+  const location = useLocation();
 
-  const bookings = [
-    {
-      id: '1042',
-      title: 'شقة، خلدا، عمّان',
-      company: 'مكتب الأفق الهندسي',
-      engineer: 'المهندس: لم يُعيَّن بعد • الأحد 25 أكتوبر',
-      badgeText: 'بانتظار موافقتك على السعر',
-      badgeBg: '#fef3c7',
-      badgeColor: '#b45309',
-      priceText: 'السعر المقترح: 75 د.أ',
-      actionText: 'راجع السعر',
-      actionType: 'primary',
-      link: '/booking/1042',
-      category: 'pending_approval'
-    },
-    {
-      id: '1043',
-      title: 'فيلا، دابوق، عمّان',
-      company: 'شركة الركائز للاستشارات',
-      engineer: 'المهندس: لم يُعيَّن بعد • الثلاثاء 27 أكتوبر',
-      badgeText: 'بانتظار رد الشركة',
-      badgeBg: '#e0f2fe',
-      badgeColor: '#0369a1',
-      priceText: 'السعر المبدئي: 90 د.أ',
-      actionText: 'التفاصيل',
-      actionType: 'outline',
-      link: '/booking/1043',
-      category: 'awaiting_reply'
-    },
-    {
-      id: '1038',
-      title: 'أرض، مأدبا',
-      company: 'شركة البنيان للفحص',
-      engineer: 'م. لينا • الخميس 22 أكتوبر',
-      badgeText: 'قيد التنفيذ',
-      badgeBg: '#e0f2fe',
-      badgeColor: '#0369a1',
-      priceText: 'مدفوع: 55 د.أ',
-      actionText: 'تابع الفحص',
-      actionType: 'outline',
-      link: '/booking/1038',
-      category: 'in_progress'
-    },
-    {
-      id: '1035',
-      title: 'شقة، الجبيهة، عمّان',
-      company: 'شركة البنيان للفحص',
-      engineer: 'م. عمر • 8 أكتوبر',
-      badgeText: 'مكتمل',
-      badgeBg: '#e6f9f0',
-      badgeColor: '#15803d',
-      priceText: 'مدفوع: 48 د.أ',
-      actionText: 'عرض التقرير',
-      actionType: 'primary',
-      link: '/report/RPT-2026-0142',
-      category: 'completed'
-    },
-    {
-      id: '1029',
-      title: 'شقة، تلاع العلي، عمّان',
-      company: 'مكتب المعمار الاستشاري',
-      engineer: 'م. هبة • 5 أكتوبر',
-      badgeText: 'مكتمل',
-      badgeBg: '#e6f9f0',
-      badgeColor: '#15803d',
-      priceText: 'مدفوع: 75 د.أ',
-      actionText: 'عرض التقرير',
-      actionType: 'primary',
-      link: '/report/RPT-2026-0142',
-      category: 'completed'
-    }
-  ];
+  const [tab, setTab] = useState('all');
+  const [page, setPage] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [result, setResult] = useState({ key: null, data: null, error: null }); // last answer from the API
+  const [lastData, setLastData] = useState(null);   // kept while the next request loads (no flicker)
 
-  const filtered = bookings.filter(b => {
-    if (filter === 'awaiting_reply') return b.category === 'awaiting_reply';
-    if (filter === 'in_progress') return b.category === 'in_progress' || b.category === 'pending_approval';
-    if (filter === 'completed') return b.category === 'completed';
-    return true;
-  });
+  // One key per request: when it differs from the last answer's key, we are loading
+  const requestKey = JSON.stringify({ tab, page, reloadKey });
+  const loading = result.key !== requestKey;
+
+  useEffect(() => {
+    let ignore = false;                         // drop answers that arrive after a newer request
+    const { tab: t, page: p } = JSON.parse(requestKey);
+    listMyBookings({ tab: t, page: p, pageSize: PAGE_SIZE })
+      .then((res) => {
+        if (ignore) return;
+        setResult({ key: requestKey, data: res, error: null });
+        setLastData(res);
+      })
+      .catch((err) => {
+        if (ignore) return;
+        // the session expired: log in again and come back here
+        if (err.status === 401) navigate('/login', { replace: true, state: { from: location.pathname } });
+        else setResult({ key: requestKey, data: null, error: err });
+      });
+    return () => { ignore = true; };
+  }, [requestKey, navigate, location.pathname]);
+
+  const data = loading ? lastData : result.data;
+  const error = loading ? null : result.error;
+  const items = data?.items ?? [];
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+
+  const chooseTab = (key) => {
+    setTab(key);
+    setPage(1);                                 // a new tab starts from the first page
+  };
 
   return (
     <div style={{
@@ -122,20 +108,16 @@ export default function MyBookings() {
           </h1>
         </div>
 
-        {/* Filter Pills matching 10 My Bookings.png */}
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', justifyContent: 'flex-start' }}>
-          {[
-            { key: 'all', label: 'الكل (5)' },
-            { key: 'awaiting_reply', label: 'بانتظار الرد (1)' },
-            { key: 'in_progress', label: 'قيد التنفيذ (2)' },
-            { key: 'completed', label: 'مكتملة (2)' }
-          ].map((pill) => {
-            const isSel = filter === pill.key;
+        {/* Filter Pills matching 10 My Bookings.png (the numbers come from the API) */}
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+          {CLIENT_TABS.map((pill) => {
+            const isSel = tab === pill.key;
+            const count = data?.counts?.[pill.key];
             return (
               <button
                 key={pill.key}
                 type="button"
-                onClick={() => setFilter(pill.key)}
+                onClick={() => chooseTab(pill.key)}
                 style={{
                   padding: '6px 14px',
                   borderRadius: '16px',
@@ -148,78 +130,144 @@ export default function MyBookings() {
                   cursor: 'pointer'
                 }}
               >
-                {pill.label}
+                {pill.label}{count !== undefined ? ` (${count})` : ''}
               </button>
             );
           })}
         </div>
 
-        {/* Bookings List Cards matching 10 My Bookings.png */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {filtered.map((b) => (
-            <div
-              key={b.id}
-              style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '14px',
-                border: '1px solid #e2e8f0',
-                padding: '20px 28px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
+        {error && (
+          <div role="alert" style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #fecaca', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+            <p style={{ margin: '0 0 12px' }}>{myBookingsErrorMessage(error)}</p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((k) => k + 1)}
+              style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
             >
-              {/* Action Button on Left */}
-              <button
-                type="button"
-                onClick={() => navigate(b.link)}
-                style={{
-                  padding: '9px 24px',
-                  borderRadius: '8px',
-                  border: b.actionType === 'outline' ? '1.5px solid #0d6e75' : 'none',
-                  backgroundColor: b.actionType === 'outline' ? '#ffffff' : '#0d6e75',
-                  color: b.actionType === 'outline' ? '#0d6e75' : '#ffffff',
-                  fontSize: '13px',
-                  fontWeight: '700',
-                  cursor: 'pointer'
-                }}
-              >
-                {b.actionText}
-              </button>
+              إعادة المحاولة
+            </button>
+          </div>
+        )}
 
-              {/* Status Badge & Price Center */}
-              <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                <span style={{
-                  backgroundColor: b.badgeBg,
-                  color: b.badgeColor,
-                  fontSize: '11px',
-                  fontWeight: '700',
-                  padding: '3px 10px',
-                  borderRadius: '12px'
-                }}>
-                  {b.badgeText}
-                </span>
-                <span style={{ fontSize: '13px', color: '#1e293b', fontWeight: '600' }}>
-                  {b.priceText}
-                </span>
-              </div>
+        {!error && loading && !data && (
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+            جارٍ تحميل حجوزاتك…
+          </div>
+        )}
 
-              {/* Booking Info on Right */}
-              <div style={{ textAlign: 'right' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: '0 0 4px' }}>
-                  {b.title}
-                </h3>
-                <div style={{ fontSize: '13px', color: '#475569', marginBottom: '3px' }}>
-                  {b.company}
+        {!error && data && items.length === 0 && (
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '40px 24px', textAlign: 'center', opacity: loading ? 0.6 : 1 }}>
+            <p style={{ fontSize: '15px', color: '#475569', margin: '0 0 16px' }}>
+              {tab === 'all' ? 'لا توجد لديك حجوزات بعد.' : 'لا توجد حجوزات في هذا التصنيف.'}
+            </p>
+            <Link to="/companies" style={{ fontSize: '14px', fontWeight: '700', color: '#0d6e75' }}>
+              تصفّح الشركات واحجز فحصاً
+            </Link>
+          </div>
+        )}
+
+        {/* Bookings List Cards matching 10 My Bookings.png */}
+        {!error && items.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', opacity: loading ? 0.6 : 1, transition: 'opacity 0.15s' }}>
+            {items.map((b) => {
+              const badge = clientStatusBadge(b);
+              const action = actionOf(b);
+              return (
+                <div
+                  key={b.id}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    borderRadius: '14px',
+                    border: '1px solid #e2e8f0',
+                    padding: '20px 28px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '16px'
+                  }}
+                >
+                  {/* Action Button */}
+                  <Link
+                    to={`/booking/${b.id}`}
+                    style={{
+                      padding: '9px 24px',
+                      borderRadius: '8px',
+                      border: action.primary ? 'none' : '1.5px solid #0d6e75',
+                      backgroundColor: action.primary ? '#0d6e75' : '#ffffff',
+                      color: action.primary ? '#ffffff' : '#0d6e75',
+                      fontSize: '13px',
+                      fontWeight: '700',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {action.text}
+                  </Link>
+
+                  {/* Status Badge & Price Center */}
+                  <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                    <span style={{
+                      backgroundColor: badge.bg,
+                      color: badge.color,
+                      fontSize: '11px',
+                      fontWeight: '700',
+                      padding: '3px 10px',
+                      borderRadius: '12px'
+                    }}>
+                      {badge.text}
+                    </span>
+                    {b.reportIssued && (
+                      <span style={{ backgroundColor: '#e6f9f0', color: '#15803d', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
+                        التقرير جاهز
+                      </span>
+                    )}
+                    <span style={{ fontSize: '13px', color: '#1e293b', fontWeight: '600' }}>
+                      {priceText(b)}
+                    </span>
+                  </div>
+
+                  {/* Booking Info */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'right', minWidth: 0 }}>
+                    <OfficeAvatar office={{ name: b.officeName, logoUrl: b.officeLogoUrl }} size={46} />
+                    <div style={{ minWidth: 0 }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: '0 0 4px' }}>
+                        {propertyTypeLabel(b.propertyType)} • {b.areaM2} م²
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginInlineStart: '10px' }}>
+                          #{bookingNumber(b.id)}
+                        </span>
+                      </h3>
+                      <div style={{ fontSize: '13px', color: '#475569', marginBottom: '3px' }}>
+                        {b.officeName}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '3px' }}>
+                        {b.address}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                        المهندس: {b.engineerName ?? 'لم يُعيَّن بعد'} • {formatBookingDate(b.scheduledDate)}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>
-                  {b.engineer}
-                </div>
+              );
+            })}
+
+            {/* Paging */}
+            {totalPages > 1 && (
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', marginTop: '6px' }}>
+                <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} style={pagerButton(page <= 1 || loading)}>
+                  السابق
+                </button>
+                <span style={{ fontSize: '13px', color: '#475569', fontWeight: '600' }}>
+                  صفحة {page} من {totalPages}
+                </span>
+                <button type="button" disabled={page >= totalPages || loading} onClick={() => setPage((p) => p + 1)} style={pagerButton(page >= totalPages || loading)}>
+                  التالي
+                </button>
               </div>
-            </div>
-          ))}
-        </div>
+            )}
+          </div>
+        )}
       </main>
 
       <Footer />

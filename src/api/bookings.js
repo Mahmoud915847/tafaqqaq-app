@@ -9,6 +9,51 @@ export function createBooking(body) {
   return api('/client/bookings', { method: 'POST', body });
 }
 
+// GET /client/bookings?tab=&page=&pageSize=  (the client's own bookings, newest first)
+// -> { total, page, pageSize, counts: { all, 'awaiting-office', ... }, items: [{ id, status, tab, isExpired,
+//      scheduledDate, initialPrice, finalPrice, createdAt, officeId, officeName, officeLogoUrl, propertyType,
+//      address, areaM2, engineerName, reportIssued }] }
+export function listMyBookings({ tab = 'all', page = 1, pageSize = 10 } = {}) {
+  const params = new URLSearchParams({ tab, page, pageSize });
+  return api(`/client/bookings?${params}`);
+}
+
+// ---------- tabs and status labels ----------
+
+export const CLIENT_TABS = [
+  { key: 'all', label: 'الكل' },
+  { key: 'awaiting-office', label: 'بانتظار رد الشركة' },
+  { key: 'awaiting-me', label: 'بانتظار موافقتك' },
+  { key: 'in-progress', label: 'قيد التنفيذ' },
+  { key: 'completed', label: 'مكتملة' },
+  { key: 'closed', label: 'مغلقة' },
+];
+
+const BADGES = {
+  blue: { bg: '#e0f2fe', color: '#0369a1' },
+  amber: { bg: '#fef3c7', color: '#b45309' },
+  green: { bg: '#e6f9f0', color: '#15803d' },
+  red: { bg: '#fee2e2', color: '#b91c1c' },
+  grey: { bg: '#f1f5f9', color: '#475569' },
+};
+
+// Arabic label + colours of one booking (a list item or the details). An expired booking is "منتهي".
+export function clientStatusBadge({ status, isExpired }) {
+  if (isExpired) return { text: 'منتهي', ...BADGES.grey };
+  switch (status) {
+    case 'Requested':
+    case 'Accepted': return { text: 'بانتظار رد الشركة', ...BADGES.blue };
+    case 'PriceProposed': return { text: 'بانتظار موافقتك على السعر', ...BADGES.amber };
+    case 'PriceApproved': return { text: 'بانتظار الدفع', ...BADGES.amber };
+    case 'Paid':
+    case 'InProgress': return { text: 'قيد التنفيذ', ...BADGES.blue };
+    case 'Completed': return { text: 'مكتمل', ...BADGES.green };
+    case 'Rejected': return { text: 'مرفوض', ...BADGES.red };
+    case 'Cancelled': return { text: 'ملغي', ...BADGES.grey };
+    default: return { text: status, ...BADGES.grey };
+  }
+}
+
 // ---------- booking dates (Jordan calendar) ----------
 
 export const MIN_DAYS_AHEAD = 1;   // same rules as the backend (ClientBookingsController)
@@ -62,6 +107,21 @@ export function bookingNumber(id) {
 }
 
 // ---------- errors ----------
+
+// 409 without a code on a booking action: someone changed the booking at the same moment
+export const BOOKING_CHANGED_MESSAGE = 'تم تحديث الحجز من طرف آخر، حدّث الصفحة.';
+
+// Arabic message for GET /client/bookings
+export function myBookingsErrorMessage(err) {
+  if (err?.status === 0) return err.message;
+  if (err?.status === 403) return 'هذه الصفحة للعملاء فقط.';
+  if (err?.status === 429) {
+    const minutes = Math.max(1, Math.ceil((err.retryAfterSeconds ?? 60) / 60));
+    return `حاولت كثيراً، حاول مجدداً بعد ${minutes} دقيقة.`;
+  }
+  if (err?.code === 'UNKNOWN_TAB') return 'هذا التصنيف غير موجود. حدّث الصفحة.';
+  return 'تعذّر تحميل حجوزاتك. حاول مرة أخرى.';
+}
 
 // Arabic message for every error POST /client/bookings can return
 export function bookingErrorMessage(err) {
