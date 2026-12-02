@@ -128,11 +128,11 @@ export default function CompanyDashboard() {
         <>
           <StatusCard dashboard={dashboard} />
 
-          {/* Booking numbers: the backend sends fixed zeros until bookings are built, so we don't show them as real */}
+          {/* Booking numbers: same groups as the tabs of the orders page (expired requests are not counted) */}
           <div style={gridStyle}>
-            <StatCard label="طلبات جديدة" value="—" note="قريباً" />
-            <StatCard label="قيد التنفيذ" value="—" note="قريباً" />
-            <StatCard label="مكتملة هذا الشهر" value="—" note="قريباً" />
+            <StatCard label="طلبات جديدة" value={dashboard.bookings?.newRequests ?? '—'} />
+            <StatCard label="قيد التنفيذ" value={dashboard.bookings?.inProgress ?? '—'} />
+            <StatCard label="مكتملة هذا الشهر" value={dashboard.bookings?.completedThisMonth ?? '—'} />
             <StatCard
               label="التقييم"
               value={dashboard.ratingCount > 0 ? `★ ${Number(dashboard.ratingAvg).toFixed(1)}` : '—'}
