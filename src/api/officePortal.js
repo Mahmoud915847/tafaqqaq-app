@@ -92,6 +92,9 @@ export function findEngineerProblem(form, { withEmail = false } = {}) {
 }
 
 export function engineerErrorMessage(err) {
+  if (err?.code === 'ENGINEER_HAS_BOOKINGS') {
+    return 'لا يمكن تعطيل هذا المهندس لأن لديه فحوصات مفتوحة مع عملاء. انتظر حتى تكتمل أو تُلغى، ثم حاول من جديد.';
+  }
   if (err?.status === 409) {
     // the backend has no error codes here, so we look at its text (never show it)
     if (/email/i.test(err.message)) return 'هذا البريد الإلكتروني مستخدم في حساب آخر.';

@@ -18,7 +18,7 @@ export function listAdminOffices(filters) {
   return api(`/admin/offices${query(filters)}`);
 }
 
-// POST /admin/offices/{id}/suspend { reason: 5-500 characters } -> { status, emailSent }
+// POST /admin/offices/{id}/suspend { reason: 5-500 characters } -> { status, emailSent, cancelledBookings, clientEmailsSent }
 export function suspendOffice(id, reason) {
   return api(`/admin/offices/${encodeURIComponent(id)}/suspend`, { method: 'POST', body: { reason } });
 }
@@ -40,6 +40,9 @@ export function listAuditActions() {
 }
 
 export function adminErrorMessage(err) {
+  if (err?.code === 'OFFICE_HAS_ACTIVE_WORK') {
+    return 'لا يمكن إيقاف هذا المكتب الآن: لديه فحوصات مدفوعة لم تكتمل. انتظر حتى تكتمل ثم حاول من جديد.';
+  }
   if (err?.status === 0) return err.message;                 // server unreachable (already Arabic)
   if (err?.status === 400) return 'تأكد من صحة البيانات المدخلة.';
   if (err?.status === 403) return 'هذه الصفحة للأدمن فقط.';
