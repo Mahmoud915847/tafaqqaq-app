@@ -296,6 +296,11 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                 value={`${order.report.reportNo} · ${order.report.status === 'Issued' ? 'صدر' : 'مسودة'}${order.report.overallScore != null ? ` · ${order.report.overallScore}/100` : ''}`}
               />
             )}
+            {order.report && (
+              <Link to={`/company/orders/${order.id}/report`} style={{ alignSelf: 'flex-start', color: '#0d6e75', fontSize: '13px', fontWeight: '700', textDecoration: 'none' }}>
+                عرض التقرير كاملاً ←
+              </Link>
+            )}
           </div>
 
           {order.isExpired && (
