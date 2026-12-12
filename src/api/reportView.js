@@ -5,7 +5,7 @@ import { RATINGS } from './engineerReport';
 
 // Both calls return the same shape:
 // { id, bookingId, reportNo, status: 'Draft' | 'Issued', overallScore, issuedAt, pdfUrl, summary, inspectionDate,
-//   officeName, engineerName, engineerSpecialty, property: {...},
+//   officeName, engineerName, engineerSpecialty, property: {...}, aiStatus, aiExplanation (see below),
 //   sections: [{ sectionTypeId, nameAr, weight, sortOrder, rating: null | 'Ok' | 'NeedsMaintenance' | 'Bad', notes,
 //   photos: [{ id, url, caption, sortOrder }] }] }
 
@@ -34,6 +34,18 @@ export async function downloadReportPdf(report) {
 
 // White card used by the report pages and the report body
 export const reportCard = { backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '24px 28px' };
+
+// The AI explanation (aiStatus: 'None' | 'Pending' | 'Ready' | 'Failed'; aiExplanation only when Ready):
+// { overview, sections: [{ sectionTypeId, explanation, meaning, action, urgency }],
+//   priorities: [{ sectionTypeId, reason, urgency }] }  urgency: 'None' | 'Monitor' | 'Soon' | 'Immediate'
+export function urgencyBadge(urgency) {
+  switch (urgency) {
+    case 'Immediate': return { label: 'عاجل', bg: '#fee2e2', color: '#b91c1c' };
+    case 'Soon': return { label: 'قريباً', bg: '#fef3c7', color: '#b45309' };
+    case 'Monitor': return { label: 'للمتابعة', bg: '#e0f0f2', color: '#0d6e75' };
+    default: return { label: 'لا يتطلب إجراءً', bg: '#e6f9f0', color: '#15803d' };
+  }
+}
 
 // Arabic label + colours of a section rating (null = not rated)
 export function ratingBadge(rating) {
