@@ -200,6 +200,16 @@ export default function BookInspection() {
           رقم الطلب <span style={{ fontWeight: '800', color: '#0c232f', direction: 'ltr', display: 'inline-block' }}>#{bookingNumber(booking.id)}</span>
         </p>
 
+        {/* The request is only sent: the office has not accepted it yet */}
+        <div role="status" style={{ textAlign: 'right', backgroundColor: '#fef3c7', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px' }}>
+          <div style={{ fontSize: '13px', fontWeight: '800', color: '#b45309', marginBottom: '4px' }}>
+            طلبك انرسل للشركة، لكن لسا ما انقبل.
+          </div>
+          <p style={{ fontSize: '12px', color: '#92400e', margin: 0, lineHeight: 1.7 }}>
+            لازم الشركة تراجع الطلب وتقبله أو ترفضه. ما بتقدر تدفع قبل ما تقبل الشركة وتحدد السعر النهائي وتوافق عليه. بيوصلك إيميل لما ترد الشركة، وبتقدر تتابع حالة الطلب من «حجوزاتي».
+          </p>
+        </div>
+
         <div style={{ textAlign: 'right', backgroundColor: '#f8fafc', borderRadius: '10px', padding: '16px 18px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
           {[
             ['الشركة', booking.officeName],
