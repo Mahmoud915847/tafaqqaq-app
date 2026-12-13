@@ -46,6 +46,8 @@ export function pinLink(lat, lng) {
 
 export const hasPin = (lat, lng) => typeof lat === 'number' && typeof lng === 'number';
 
+export const LOCATION_REQUIRED_MESSAGE = 'حدّد موقع العقار على الخريطة أو الصق رابط الموقع (واحد منهما على الأقل).';
+
 export const LOCATION_LINK_MESSAGE = 'رابط الموقع يجب أن يكون من خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.';
 
 // Arabic message for a failed «use my location»

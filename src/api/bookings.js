@@ -258,6 +258,7 @@ export function bookingActionErrorMessage(err) {
 export function bookingErrorMessage(err) {
   switch (err?.code) {
     case 'PRICE_NOT_FOUND': return 'خيار السعر الذي اخترته لم يعد متاحاً. حدّثنا قائمة الأسعار، اختر من جديد.';
+    case 'LOCATION_REQUIRED': return 'حدّد موقع العقار على الخريطة أو الصق رابط الموقع.';
     case 'INVALID_LOCATION_URL': return 'رابط الموقع يجب أن يكون من خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.';
     case 'LOCATION_INCOMPLETE': return 'موقع العقار غير مكتمل. حدّد الموقع من جديد أو اتركه فارغاً.';
     case 'DATE_TOO_SOON': return 'اختر تاريخاً يبدأ من الغد.';

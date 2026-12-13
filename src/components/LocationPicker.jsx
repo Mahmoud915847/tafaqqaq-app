@@ -82,7 +82,7 @@ export default function LocationPicker({ value, onChange }) {
           </button>
         )}
         <span style={{ fontSize: '12px', color: value ? '#047857' : '#64748b' }}>
-          {value ? 'تم تحديد الموقع. يمكنك سحب الدبوس لتعديله.' : 'اضغط على الخريطة لوضع الدبوس (اختياري).'}
+          {value ? 'تم تحديد الموقع. يمكنك سحب الدبوس لتعديله.' : 'اضغط على الخريطة لوضع الدبوس.'}
         </span>
       </div>
       {message && <div role="alert" style={{ fontSize: '12px', color: '#b45309', marginTop: '6px' }}>{message}</div>}

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
-import { isAllowedMapLink, LOCATION_URL_MAX, LOCATION_LINK_MESSAGE } from '../../api/location';
+import { isAllowedMapLink, LOCATION_URL_MAX, LOCATION_LINK_MESSAGE, LOCATION_REQUIRED_MESSAGE } from '../../api/location';
 import { getOffice, formatPrice, formatPricePerM2, totalPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
 import {
   createBooking, bookableDates, formatBookingDate, bookingNumber, bookingErrorMessage, MAX_DAYS_AHEAD,
@@ -125,6 +125,7 @@ export default function BookInspection() {
     }
     const cleanAddress = address.trim();
     if (cleanAddress.length < 5 || cleanAddress.length > 300) return 'أدخل عنوان العقار (5 أحرف على الأقل).';
+    if (!pin && !locationUrl.trim()) return LOCATION_REQUIRED_MESSAGE;
     if (locationUrl.trim() && !isAllowedMapLink(locationUrl)) return LOCATION_LINK_MESSAGE;
     if (!selectedDate) return 'اختر تاريخ الفحص.';
     return { values, cleanAddress };
@@ -337,20 +338,20 @@ export default function BookInspection() {
                   placeholder="مثال: خلدا، شارع وصفي التل، عمارة 12" style={inputStyle} />
               </div>
 
-              {/* The pin on the map (optional): loaded on demand so Leaflet stays out of the main bundle */}
+              {/* The pin on the map: loaded on demand so Leaflet stays out of the main bundle. The pin or the link is required. */}
               <div>
-                <label style={labelStyle}>موقع العقار على الخريطة <span style={{ fontWeight: 400 }}>(اختياري)</span></label>
+                <label style={labelStyle}>موقع العقار على الخريطة</label>
                 <Suspense fallback={<div style={{ height: '280px', borderRadius: '10px', backgroundColor: '#f1f5f9' }} />}>
                   <LocationPicker value={pin} onChange={setPin} />
                 </Suspense>
               </div>
 
               <div>
-                <label style={labelStyle}>رابط الموقع <span style={{ fontWeight: 400 }}>(اختياري)</span></label>
+                <label style={labelStyle}>رابط الموقع</label>
                 <input type="url" dir="ltr" maxLength={LOCATION_URL_MAX} value={locationUrl} onChange={(e) => setLocationUrl(e.target.value)}
                   placeholder="https://maps.app.goo.gl/..." style={{ ...inputStyle, textAlign: 'left' }} />
                 <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
-                  الصق رابط موقع العقار من خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.
+                  يلزم تحديد الموقع على الخريطة أو لصق رابطه (أحدهما على الأقل، أو الاثنان معاً). الروابط المقبولة: خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.
                 </div>
               </div>
 
