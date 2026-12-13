@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getUser } from '../../api/client';
 import { propertyTypeLabel } from '../../api/offices';
+import LocationView from '../../components/LocationView';
 import { formatBookingDate, bookingNumber } from '../../api/bookings';
 import {
   ENGINEER_TABS, listInspections, startInspection, inspectionsLoadErrorMessage, startErrorMessage,
@@ -206,6 +207,9 @@ export default function EngineerInspections() {
                     {formatBookingDate(item.scheduledDate)} · {item.clientName}
                     {item.clientPhone ? ` (${item.clientPhone})` : ''} · {propertyTypeLabel(item.propertyType)} {item.areaM2} م²
                   </p>
+                  <div style={{ marginTop: '10px' }}>
+                    <LocationView compact lat={item.lat} lng={item.lng} locationUrl={item.locationUrl} />
+                  </div>
                 </div>
 
                 {/* Actions / Badges (Left side in RTL) */}

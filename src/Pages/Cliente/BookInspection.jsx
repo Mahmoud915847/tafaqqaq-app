@@ -1,12 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
+import { isAllowedMapLink, LOCATION_URL_MAX, LOCATION_LINK_MESSAGE, LOCATION_REQUIRED_MESSAGE } from '../../api/location';
 import { getOffice, formatPrice, formatPricePerM2, totalPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
 import {
   createBooking, bookableDates, formatBookingDate, bookingNumber, bookingErrorMessage, MAX_DAYS_AHEAD,
 } from '../../api/bookings';
+
+// Leaflet is loaded only when this page opens, not with the rest of the app
+const LocationPicker = lazy(() => import('../../components/LocationPicker'));
 
 const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' };
 const inputStyle = {
@@ -86,6 +90,8 @@ export default function BookInspection() {
   const [hasElevator, setHasElevator] = useState(false);
   const [hasParking, setHasParking] = useState(false);
   const [address, setAddress] = useState('');
+  const [pin, setPin] = useState(null);            // { lat, lng } chosen on the map, or null
+  const [locationUrl, setLocationUrl] = useState('');
   const [date, setDate] = useState('');
   const [fullDates, setFullDates] = useState([]);   // days the backend said are FULLY_BOOKED
 
@@ -119,6 +125,8 @@ export default function BookInspection() {
     }
     const cleanAddress = address.trim();
     if (cleanAddress.length < 5 || cleanAddress.length > 300) return 'أدخل عنوان العقار (5 أحرف على الأقل).';
+    if (!pin && !locationUrl.trim()) return LOCATION_REQUIRED_MESSAGE;
+    if (locationUrl.trim() && !isAllowedMapLink(locationUrl)) return LOCATION_LINK_MESSAGE;
     if (!selectedDate) return 'اختر تاريخ الفحص.';
     return { values, cleanAddress };
   };
@@ -146,8 +154,9 @@ export default function BookInspection() {
         hasElevator: isLand ? false : hasElevator,
         hasParking: isLand ? false : hasParking,
         address: cleanAddress,
-        lat: null,   // the map comes later; the backend needs both or neither
-        lng: null,
+        lat: pin ? Number(pin.lat.toFixed(6)) : null,   // the backend needs both or neither
+        lng: pin ? Number(pin.lng.toFixed(6)) : null,
+        locationUrl: locationUrl.trim() || null,
       },
     };
 
@@ -329,14 +338,21 @@ export default function BookInspection() {
                   placeholder="مثال: خلدا، شارع وصفي التل، عمارة 12" style={inputStyle} />
               </div>
 
-              {/* Map placeholder matching 09 Book Inspection.png (pin selection comes later) */}
-              <div style={{
-                backgroundColor: '#f1f5f9', borderRadius: '10px', height: '120px',
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                gap: '6px', color: '#64748b', fontSize: '13px', border: '1px dashed #cbd5e1'
-              }}>
-                <span style={{ fontSize: '22px' }}>📍</span>
-                <span>تحديد الموقع على الخريطة (قريباً)</span>
+              {/* The pin on the map: loaded on demand so Leaflet stays out of the main bundle. The pin or the link is required. */}
+              <div>
+                <label style={labelStyle}>موقع العقار على الخريطة</label>
+                <Suspense fallback={<div style={{ height: '280px', borderRadius: '10px', backgroundColor: '#f1f5f9' }} />}>
+                  <LocationPicker value={pin} onChange={setPin} />
+                </Suspense>
+              </div>
+
+              <div>
+                <label style={labelStyle}>رابط الموقع</label>
+                <input type="url" dir="ltr" maxLength={LOCATION_URL_MAX} value={locationUrl} onChange={(e) => setLocationUrl(e.target.value)}
+                  placeholder="https://maps.app.goo.gl/..." style={{ ...inputStyle, textAlign: 'left' }} />
+                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                  يلزم تحديد الموقع على الخريطة أو لصق رابطه (أحدهما على الأقل، أو الاثنان معاً). الروابط المقبولة: خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.
+                </div>
               </div>
 
               <div>

@@ -4,6 +4,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import ReviewCard from '../../components/ReviewCard';
+import LocationView from '../../components/LocationView';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
   getMyBooking, approvePrice, cancelBooking, clientStatusBadge, bookingNumber, formatBookingDate,
@@ -427,6 +428,7 @@ export default function BookingDetails() {
               <InfoRow label="مصعد" value={yesNo(b.property.hasElevator)} />
               <InfoRow label="الموعد" value={formatBookingDate(b.scheduledDate)} />
               <InfoRow label="تاريخ الطلب" value={formatUtcDateTime(b.createdAt)} />
+              <LocationView lat={b.property.lat} lng={b.property.lng} locationUrl={b.property.locationUrl} />
             </div>
           </div>
 
