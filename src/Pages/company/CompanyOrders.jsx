@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
+import LocationView from '../../components/LocationView';
 import {
   formatBookingDate, bookingNumber, formatUtcDate, formatUtcDateTime, HISTORY_LABELS, ROLE_LABELS, historyNote,
   paymentStatusLabel,
@@ -113,6 +114,9 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
         {order.property.buildingAge != null && <InfoRow label="عمر البناء" value={`${order.property.buildingAge} سنة`} />}
         <InfoRow label="مصعد / موقف" value={`${yesNo(order.property.hasElevator)} / ${yesNo(order.property.hasParking)}`} />
         <InfoRow label="العنوان" value={order.property.address} />
+      </div>
+      <div style={{ marginBottom: '20px' }}>
+        <LocationView lat={order.property.lat} lng={order.property.lng} locationUrl={order.property.locationUrl} />
       </div>
 
       {order.needsDecision ? (

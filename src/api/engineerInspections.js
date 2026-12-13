@@ -11,7 +11,7 @@ export const ENGINEER_TABS = [
 
 // GET /engineer/inspections?tab=&page=&pageSize=
 // -> { total, page, pageSize, counts: { all, upcoming, 'in-progress', completed }, items: [{ id, status, tab,
-//      scheduledDate, isToday, canStart, clientName, clientPhone, propertyType, areaM2, address, lat, lng,
+//      scheduledDate, isToday, canStart, clientName, clientPhone, propertyType, areaM2, address, lat, lng, locationUrl,
 //      reportStatus: null | 'Draft' | 'Issued' }] }
 export function listInspections({ tab = 'all', page = 1, pageSize = 10 } = {}) {
   const params = new URLSearchParams({ tab, page, pageSize });

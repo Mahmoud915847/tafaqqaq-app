@@ -22,7 +22,7 @@ export function listMyBookings({ tab = 'all', page = 1, pageSize = 10 } = {}) {
 
 // GET /client/bookings/{id} -> { id, status, tab, isExpired, canCancel, canApprovePrice, canPay, scheduledDate,
 //   initialPrice, finalPrice, priceReason, rejectionReason, createdAt, office: { id, name, city, phone, logoUrl },
-//   property: { type, areaM2, floor, bedrooms, bathrooms, buildingAge, hasParking, hasElevator, address, lat, lng },
+//   property: { type, areaM2, floor, bedrooms, bathrooms, buildingAge, hasParking, hasElevator, address, lat, lng, locationUrl },
 //   engineer: { fullName, specialty, yearsExperience } | null, payment: { status, amount, paidAt } | null,
 //   report: { reportNo, overallScore, issuedAt } | null, history: [{ fromStatus, toStatus, changedBy, changedAt, note }] }
 export function getMyBooking(id) {
@@ -258,6 +258,7 @@ export function bookingActionErrorMessage(err) {
 export function bookingErrorMessage(err) {
   switch (err?.code) {
     case 'PRICE_NOT_FOUND': return 'خيار السعر الذي اخترته لم يعد متاحاً. حدّثنا قائمة الأسعار، اختر من جديد.';
+    case 'INVALID_LOCATION_URL': return 'رابط الموقع يجب أن يكون من خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.';
     case 'LOCATION_INCOMPLETE': return 'موقع العقار غير مكتمل. حدّد الموقع من جديد أو اتركه فارغاً.';
     case 'DATE_TOO_SOON': return 'اختر تاريخاً يبدأ من الغد.';
     case 'DATE_TOO_FAR': return `يمكنك الحجز حتى ${MAX_DAYS_AHEAD} يوماً من اليوم فقط.`;
