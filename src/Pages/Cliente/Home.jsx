@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
-import { listOffices, formatPrice } from '../../api/offices';
+import { listOffices, formatPricePerM2 } from '../../api/offices';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -354,7 +354,7 @@ export default function Home() {
                 {/* Price and CTA */}
                 <div style={{ marginTop: 'auto', paddingTop: '8px' }}>
                   <div style={{ fontSize: '14px', color: '#0c232f', marginBottom: '10px' }}>
-                    ابتداءً من <span style={{ fontWeight: '800', color: '#0d6e75', fontSize: '18px' }}>{formatPrice(c.startingPrice)}</span>
+                    ابتداءً من <span style={{ fontWeight: '800', color: '#0d6e75', fontSize: '18px' }}>{formatPricePerM2(c.startingPricePerM2)}</span>
                   </div>
 
                   <button

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
-import { getOffice, formatPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
+import { getOffice, formatPrice, formatPricePerM2, totalPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
 import {
   createBooking, bookableDates, formatBookingDate, bookingNumber, bookingErrorMessage, MAX_DAYS_AHEAD,
 } from '../../api/bookings';
@@ -77,7 +77,7 @@ export default function BookInspection() {
   const loadError = loading ? null : result.error;
 
   // ----- form -----
-  const [priceId, setPriceId] = useState('');
+  const [propertyType, setPropertyType] = useState('');
   const [area, setArea] = useState('');
   const [floor, setFloor] = useState('');
   const [bedrooms, setBedrooms] = useState('');
@@ -95,12 +95,14 @@ export default function BookInspection() {
 
   const dates = useMemo(() => bookableDates(office?.workingHours), [office]);
   // A choice that is no longer offered (office reloaded) counts as not chosen
-  const selectedPrice = office?.prices.find((p) => p.id === priceId) ?? null;
+  const selectedPrice = office?.prices.find((p) => p.propertyType === propertyType) ?? null;
+  // live preview of the starting price (the server calculates the real one)
+  const previewTotal = selectedPrice ? totalPrice(selectedPrice.pricePerM2, area) : null;
   const selectedDate = dates.some((d) => d.value === date) && !fullDates.includes(date) ? date : '';
   const isLand = selectedPrice?.propertyType === 'Land';
 
   const validate = () => {
-    if (!selectedPrice) return 'اختر نوع العقار والمساحة من قائمة أسعار الشركة.';
+    if (!selectedPrice) return 'اختر نوع العقار من الأنواع التي تفحصها الشركة.';
     const values = { areaM2: parseNumber(area, false) };
     if (!isLand) {
       values.floor = parseNumber(floor, true);
@@ -133,7 +135,7 @@ export default function BookInspection() {
     const { values, cleanAddress } = checked;
     const body = {
       officeId: office.id,
-      officePriceId: selectedPrice.id,
+      propertyType: selectedPrice.propertyType,
       scheduledDate: selectedDate,
       property: {
         areaM2: values.areaM2,
@@ -192,7 +194,8 @@ export default function BookInspection() {
         <div style={{ textAlign: 'right', backgroundColor: '#f8fafc', borderRadius: '10px', padding: '16px 18px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
           {[
             ['الشركة', booking.officeName],
-            ['العقار', `${propertyTypeLabel(booking.propertyType)}${booking.sizeBand ? ` · ${booking.sizeBand}` : ''}`],
+            ['العقار', `${propertyTypeLabel(booking.propertyType)} · ${booking.areaM2} م²`],
+            ['سعر المتر المربع', formatPricePerM2(booking.pricePerM2)],
             ['موعد الفحص', formatBookingDate(booking.scheduledDate)],
             ['السعر المبدئي', formatPrice(booking.initialPrice)],
             ['الحالة', 'بانتظار رد الشركة'],
@@ -248,13 +251,13 @@ export default function BookInspection() {
             </h2>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {/* Row 1: price row (property type + size band) and area */}
+              {/* Row 1: property type (the office's price per m²) and area */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <div>
-                  <label style={labelStyle}>نوع العقار والمساحة</label>
-                  <select value={selectedPrice ? priceId : ''} onChange={(e) => setPriceId(e.target.value)} style={inputStyle}>
-                    <option value="">اختر من قائمة أسعار الشركة</option>
-                    {office.prices.map((p) => <option key={p.id} value={p.id}>{priceRowLabel(p)}</option>)}
+                  <label style={labelStyle}>نوع العقار</label>
+                  <select value={selectedPrice ? propertyType : ''} onChange={(e) => setPropertyType(e.target.value)} style={inputStyle}>
+                    <option value="">اختر نوع العقار</option>
+                    {office.prices.map((p) => <option key={p.id} value={p.propertyType}>{priceRowLabel(p)}</option>)}
                   </select>
                 </div>
 
@@ -380,7 +383,7 @@ export default function BookInspection() {
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
               <span style={{ color: '#64748b' }}>العقار</span>
               <span style={{ fontWeight: '600', color: '#0c232f' }}>
-                {selectedPrice ? `${propertyTypeLabel(selectedPrice.propertyType)}${selectedPrice.sizeBand ? ` · ${selectedPrice.sizeBand}` : ''}` : '—'}
+                {selectedPrice ? propertyTypeLabel(selectedPrice.propertyType) : '—'}
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
@@ -390,9 +393,14 @@ export default function BookInspection() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ color: '#64748b' }}>سعر الفحص المبدئي</span>
               <span style={{ fontSize: '18px', fontWeight: '800', color: '#0d6e75' }}>
-                {selectedPrice ? formatPrice(selectedPrice.price) : `من ${formatPrice(office.startingPrice)}`}
+                {previewTotal !== null ? formatPrice(previewTotal) : '—'}
               </span>
             </div>
+            <p style={{ fontSize: '12px', color: '#475569', margin: 0 }}>
+              {selectedPrice
+                ? `${formatPricePerM2(selectedPrice.pricePerM2)}${previewTotal !== null ? ` × ${Number(area)} م²` : ' — أدخل المساحة لحساب السعر'}`
+                : `من ${formatPricePerM2(office.startingPricePerM2)} — اختر نوع العقار والمساحة لحساب السعر`}
+            </p>
             <p style={{ fontSize: '11px', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
               السعر النهائي بتحدده الشركة بعد مراجعة تفاصيل العقار، وبتوصلك إشعار للموافقة عليه قبل الدفع.
             </p>

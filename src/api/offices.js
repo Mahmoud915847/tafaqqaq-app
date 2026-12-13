@@ -3,7 +3,7 @@ import { api } from './client';
 // ---------- public offices API (no login needed) ----------
 
 // GET /offices -> { total, page, pageSize, cities: [], items: [...] }
-// filters: { city, propertyType, maxPrice, minRating, search, sort: 'rating'|'price'|'newest', page, pageSize }
+// filters: { city, propertyType, maxPricePerM2, minRating, search, sort: 'rating'|'price'|'newest', page, pageSize }
 // Empty values ('' / null / undefined) are left out of the URL.
 export function listOffices(filters = {}) {
   const params = new URLSearchParams();
@@ -14,7 +14,7 @@ export function listOffices(filters = {}) {
   return api(`/offices${query ? `?${query}` : ''}`);
 }
 
-// GET /offices/{id} -> details with prices [{ id, propertyType, sizeBand, price }] and workingHours (from Saturday)
+// GET /offices/{id} -> details with prices [{ id, propertyType, pricePerM2 }], startingPricePerM2 and workingHours (from Saturday)
 // A non-Active or unknown office returns 404.
 export function getOffice(id) {
   return api(`/offices/${encodeURIComponent(id)}`);
@@ -80,11 +80,23 @@ export function formatPrice(price) {
   return `${Number(price).toLocaleString('en-US', { maximumFractionDigits: 2 })} د.أ`;
 }
 
-// A price row as the client sees it: "شقة · حتى 120 م² — 60 د.أ"
+// 0.5 -> "0.5 د.أ / م²" ; null -> "—"
+export function formatPricePerM2(price) {
+  if (price === null || price === undefined) return '—';
+  return `${Number(price).toLocaleString('en-US', { maximumFractionDigits: 2 })} د.أ / م²`;
+}
+
+// A price row as the client sees it: "شقة — 0.5 د.أ / م²"
 export function priceRowLabel(row) {
-  const type = propertyTypeLabel(row.propertyType);
-  const band = row.sizeBand ? ` · ${row.sizeBand}` : '';
-  return `${type}${band} — ${formatPrice(row.price)}`;
+  return `${propertyTypeLabel(row.propertyType)} — ${formatPricePerM2(row.pricePerM2)}`;
+}
+
+// Preview of the starting price: price per m² × area, 2 decimals (the server calculates the real one).
+// Whole cents first, so 0.33 × 100.5 gives 33.17 like the server. Returns null for an unusable area.
+export function totalPrice(pricePerM2, area) {
+  const m2 = Number(area);
+  if (!Number.isFinite(m2) || m2 <= 0) return null;
+  return Math.round(Math.round(Number(pricePerM2) * 100) * m2) / 100;
 }
 
 // "09:00" -> "9:00 ص" ; "15:00" -> "3:00 م"
