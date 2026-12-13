@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
+import ReviewCard from '../../components/ReviewCard';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
   getMyBooking, approvePrice, cancelBooking, clientStatusBadge, bookingNumber, formatBookingDate,
@@ -458,6 +459,9 @@ export default function BookingDetails() {
               </Link>
             </div>
           )}
+
+          {/* Rating of the office (after completion) */}
+          <ReviewCard bookingId={b.id} canReview={b.canReview} review={b.review} onSaved={() => setReloadKey((k) => k + 1)} />
         </div>
       </div>
 

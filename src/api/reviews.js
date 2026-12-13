@@ -1,0 +1,38 @@
+import { api } from './client';
+
+// ---------- reviews API ----------
+
+// POST /client/bookings/{id}/review (Client only, one review per completed booking, final)
+// body: { rating: 1-5, comment?: string (<= 1000), nameDisplay: 'FirstName' | 'FullName' | 'Anonymous' }
+// 201 -> { id, bookingId, rating, comment, reviewerName (null = anonymous), createdAt }
+export function createReview(bookingId, body) {
+  return api(`/client/bookings/${encodeURIComponent(bookingId)}/review`, { method: 'POST', body });
+}
+
+export const COMMENT_MAX = 1000;
+
+export const NAME_DISPLAYS = [
+  { key: 'FirstName', label: 'اسمي الأول فقط' },
+  { key: 'FullName', label: 'اسمي الكامل' },
+  { key: 'Anonymous', label: 'بدون اسم (مجهول)' },
+];
+
+// Arabic message for every error POST /client/bookings/{id}/review can return
+export function reviewErrorMessage(err) {
+  switch (err?.code) {
+    case 'NOT_COMPLETED': return 'يمكنك تقييم الشركة بعد اكتمال الفحص فقط.';
+    case 'ALREADY_REVIEWED': return 'سبق أن قيّمت هذا الحجز، ولا يمكن تعديل التقييم.';
+    case 'REVIEW_BUSY': return 'يجري حفظ تقييمك الآن. حاول مرة أخرى بعد لحظات.';
+    case 'INVALID_NAME_DISPLAY': return 'اختر طريقة عرض الاسم من القائمة.';
+    default: break;
+  }
+  if (err?.status === 0) return err.message;
+  if (err?.status === 403) return 'هذه الصفحة للعملاء فقط.';
+  if (err?.status === 404) return 'هذا الحجز غير موجود.';
+  if (err?.status === 400) return `اختر تقييماً من 1 إلى 5 نجوم (التعليق حتى ${COMMENT_MAX} حرف).`;
+  if (err?.status === 429) {
+    const minutes = Math.max(1, Math.ceil((err.retryAfterSeconds ?? 60) / 60));
+    return `حاولت كثيراً، حاول مجدداً بعد ${minutes} دقيقة.`;
+  }
+  return 'تعذّر حفظ التقييم. حاول مرة أخرى.';
+}
