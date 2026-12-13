@@ -55,3 +55,10 @@ export function reviewsLoadErrorMessage(err) {
   }
   return 'تعذّر تحميل الآراء. حاول مرة أخرى.';
 }
+
+// GET /office/reviews?page=&pageSize=  (Office only: the logged-in office's own reviews, same shape as the public list;
+// no booking id and no client id, so anonymous clients can't be traced)
+export function getMyOfficeReviews({ page = 1, pageSize = 10 } = {}) {
+  const params = new URLSearchParams({ page, pageSize });
+  return api(`/office/reviews?${params}`);
+}

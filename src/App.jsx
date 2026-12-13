@@ -42,6 +42,7 @@ import AddEngineer from './Pages/company/AddEngineer';
 import EngineerInspections from './Pages/engineer/EngineerInspections';
 import WriteReport from './Pages/engineer/WriteReport';
 import OfficeReport from './Pages/company/OfficeReport';
+import OfficeReviews from './Pages/company/OfficeReviews';
 
 // Admin Portal Pages
 import AdminRequests from './Pages/admin/AdminRequests';
@@ -90,6 +91,7 @@ function App() {
             <Route path="/company/schedule" element={<OfficeSchedule />} />
             <Route path="/company/engineers" element={<OfficeEngineers />} />
             <Route path="/company/engineers/add" element={<AddEngineer />} />
+            <Route path="/company/reviews" element={<OfficeReviews />} />
             <Route path="/company/info" element={<OfficeInfo />} />
           </Route>
           {/* old addresses */}
