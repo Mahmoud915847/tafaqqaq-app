@@ -42,7 +42,11 @@ My current job: **link the React pages to the backend endpoints that already exi
   photos (`<AuthImage src="/api/report-photos/{id}" />`). `path` is the server-root path exactly as the API returns it.
 - `src/api/auth.js` – `forgotPassword`, `resetPassword`, `getMe`, `authErrorMessage`.
 - `src/api/offices.js` – public offices calls, `logoSrc`, `PROPERTY_TYPES`, `WEEKDAYS`, `SORT_OPTIONS`,
-  `propertyTypeLabel`, `weekdayLabel`, `formatPrice` ("60 د.أ"), `priceRowLabel`, `formatTime`, `memberSinceYear`.
+  `propertyTypeLabel`, `weekdayLabel`, `formatPrice` ("60 د.أ"), `formatPricePerM2` ("0.5 د.أ / م²"), `priceRowLabel`,
+  `totalPrice(pricePerM2, area)` (live preview only, the server calculates the real total), `formatTime`, `memberSinceYear`.
+- `src/api/location.js` – `isAllowedMapLink` (same rule as the backend), `pinLink`, `hasPin`, `DEFAULT_CENTER`, Arabic messages.
+  `components/LocationPicker` (map where the client sets the pin), `LocationView` (map + «فتح» buttons, `compact` = buttons only),
+  `LocationMap` (read-only). Leaflet + OpenStreetMap tiles, no API key; loaded lazily (`lazy()`), so it stays out of the main bundle.
 - `src/api/officePortal.js` – profile, prices, schedule, engineers, dashboard, activity; `portalErrorMessage`,
   engineer form helpers.
 - `src/api/admin.js` – admin offices (list, suspend, reactivate), audit logs; `adminErrorMessage`.
@@ -151,7 +155,11 @@ and `aiExplanation` (only when Ready). `ReportBody` shows the overview, prioriti
   **removed from the UI**; show "عضو في تفقّد منذ {year}", engineer count, daily capacity instead.
   The office portal does show engineers' years of experience (the backend has it). The UI is not final.
 - Compare: max 4 offices (backend limit), unavailable ones (`missingIds`) are removed from the selection.
-- Booking: map pin is a placeholder ("قريباً"), `lat`/`lng` sent as null.
+- Booking location: the client sets a pin on the map (Leaflet, optional «استخدم موقعي الحالي») and/or pastes a map link.
+  **At least one is required** (400 `LOCATION_REQUIRED`); both is fine. `lat`/`lng` go together or not at all (`LOCATION_INCOMPLETE`).
+  The link is only accepted from Google Maps, Waze, Apple Maps or OpenStreetMap (`INVALID_LOCATION_URL`, max 500 characters);
+  the server stores it and never opens it. The client booking details, the office order details and the engineer list show
+  the map / «فتح» buttons (`LocationView`). Old bookings may have no location: show nothing then.
 - No admin "resend activation" for offices that are already approved (no endpoint); the account-request page
   has its own resend.
 - Engineers cannot edit their own details (no endpoint); the office manager does.
@@ -159,6 +167,11 @@ and `aiExplanation` (only when Ready). `ReportBody` shows the overview, prioriti
 - Home makes no claim about releasing the payment or keeping a property history (not built).
 
 ## Booking rules the UI must follow
+- **Pricing:** each office sets **one price per m² for each property type** (`/company/prices`, `GET/PUT /office/prices` with
+  `{ propertyType, pricePerM2 }`, 0.05–1000, 2 decimals, an empty field = the type is not offered). There is no size band any more.
+  The booking sends `propertyType` (not `officePriceId`); the server calculates `initialPrice = pricePerM2 × areaM2`, rounded to
+  2 decimals, no minimum, and stores it. The booking page only previews it. Public lists use `startingPricePerM2`,
+  `pricePerM2ByType`, the filter `maxPricePerM2`. The office still sets the final price when it accepts an order.
 - **Expired** = an unpaid booking (`Requested`, `Accepted`, `PriceProposed`, `PriceApproved`) whose date has passed
   (Jordan calendar). The API sends `isExpired: true` and tab `closed`; no actions are allowed (`canCancel`,
   `canApprovePrice`, `canPay` are false, `needsDecision` is false) and it does not count as an open request.
@@ -182,12 +195,13 @@ and `aiExplanation` (only when Ready). `ReportBody` shows the overview, prioriti
 - Dates: booking dates are `yyyy-MM-dd` (Jordan). `createdAt` and audit rows are UTC (no `Z`) – show in Asia/Amman.
 
 ## Test data (made in F0c)
-Admin (User Secrets), office1 + office2 (Active, prices, schedule; capacity and hours get changed during tests),
+Admin (User Secrets), office1 + office2 (Active, schedule; capacity and hours get changed during tests; **their prices were deleted
+by the per-m² migration**, so each office must enter new prices before it is visible again),
 engineer1, client1 (plus more engineers and bookings created during the C tests; the old test bookings are in all
 states: cancelled, expired, paid, in progress, completed). Emails, OTP codes and set-password / reset links are printed in the API log.
 
 ## Next plan
-C1–C6, D1 and E1 are merged. Reviews R1–R4 are done on `link-reviews` (merge it).
-Next: nothing fixed. Possible: a frontend button for the engineer's AI retry endpoint. Open
+C1–C6, D1, E1, reviews (R1–R4), the per-m² pricing and the booking location (map pin + link) are all merged.
+Next: the user gives the changes one by one. Possible: a frontend button for the engineer's AI retry endpoint. Open
 idea, not decided: a checklist-per-section engineer report (items with their own rating, note and photos) needs
 2 new tables + a photo link change in the backend and a rewrite of WriteReport / the report views; talk to Person B first.
