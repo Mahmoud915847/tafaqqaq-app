@@ -57,6 +57,11 @@ const SENTENCES = {
       ? `صدر تقرير الفحص ${p.reportNo} بتقييم ${p.score}/100`
       : `صدر تقرير فحص${r.newValue ? `: ${r.newValue}` : ''}`;
   },
+  ReviewCommentHidden: (r) => {
+    // newValue is "<review id>: <reason>"
+    const reason = (r.newValue ?? '').replace(/^[0-9a-f-]{36}:\s*/i, '');
+    return `أخفى الأدمن تعليقاً في تقييم لهذا المكتب${reason ? `، السبب: ${reason}` : ''}`;
+  },
 };
 
 // short names for the filter list
@@ -79,6 +84,7 @@ const LABELS = {
   BookingAccepted: 'قبول طلب فحص',
   BookingRejected: 'رفض طلب فحص',
   ReportIssued: 'إصدار تقرير',
+  ReviewCommentHidden: 'إخفاء تعليق تقييم',
 };
 
 export function actionLabel(action) {

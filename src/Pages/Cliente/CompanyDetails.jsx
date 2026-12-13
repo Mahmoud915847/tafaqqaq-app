@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -7,6 +7,8 @@ import {
   getOffice, formatPrice, formatTime, memberSinceYear, officeErrorMessage,
   propertyTypeLabel, weekdayLabel,
 } from '../../api/offices';
+import ReviewList from '../../components/ReviewList';
+import { getOfficeReviews } from '../../api/reviews';
 import { useCompare, MAX_COMPARE } from '../../hooks/useCompare';
 
 const cardStyle = {
@@ -62,6 +64,8 @@ export default function CompanyDetails() {
   const [reloadKey, setReloadKey] = useState(0);
   const [result, setResult] = useState({ key: null, office: null, error: null });
   const [compareMsg, setCompareMsg] = useState('');
+
+  const fetchReviews = useCallback((page) => getOfficeReviews(id, { page }), [id]);
 
   const requestKey = `${id}|${reloadKey}`;
   const loading = result.key !== requestKey;
@@ -284,16 +288,12 @@ export default function CompanyDetails() {
           </div>
         </div>
 
-        {/* Reviews: real reviews come with Person B's work */}
+        {/* Reviews (public list, GET /offices/{id}/reviews) */}
         <div>
           <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0c232f', marginBottom: '18px' }}>
             آراء العملاء
           </h2>
-          <div style={{ ...cardStyle, textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
-            {office.ratingCount > 0
-              ? `${office.ratingCount} تقييم بمتوسط ${Number(office.ratingAvg).toFixed(1)} من 5. ستظهر تفاصيل الآراء هنا قريباً.`
-              : 'لا توجد آراء بعد. ستظهر آراء العملاء هنا بعد أول فحص مكتمل.'}
-          </div>
+          <ReviewList fetchPage={fetchReviews} emptyText="لا توجد آراء بعد. ستظهر آراء العملاء هنا بعد أول فحص مكتمل." />
         </div>
       </>
     );

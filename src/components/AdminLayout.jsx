@@ -9,6 +9,7 @@ const SECTIONS = [
     heading: 'الإدارة',
     links: [
       { label: 'المكاتب', path: '/admin/offices', icon: 'office' },
+      { label: 'التقييمات', path: '/admin/reviews', icon: 'star' },
       { label: 'سجل التغييرات', path: '/admin/audit-log', icon: 'log' },
     ],
   },

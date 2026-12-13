@@ -56,6 +56,8 @@ My current job: **link the React pages to the backend endpoints that already exi
 - `src/api/engineerInspections.js` – engineer list and start, `ENGINEER_TABS`, error messages.
 - `src/api/engineerReport.js` – report get / create (`openReport`) / save / photos / issue, `RATINGS`, `missingLabel`,
   `reportErrorMessage`.
+- `src/api/reviews.js` – create / public / office / admin review calls, `NAME_DISPLAYS`, `reviewErrorMessage`,
+  `adminReviewsErrorMessage`. `components/ReviewCard` (client form / saved review, `Stars`) and `components/ReviewList` (paged list).
 - `src/api/reportView.js` – client / office report view calls, `downloadReportPdf`, `ratingBadge`, `reportCard`,
   `reportViewErrorMessage(err, role)`, `pdfErrorMessage`. `components/ReportBody.jsx` renders the read-only report.
 - `src/api/redirect.js` – `safeFrom(from)`: only internal paths, used to return after login.
@@ -86,8 +88,8 @@ report from `GET /client/bookings/{id}/report` (issued reports only; 404 `REPORT
 PDF button downloads `GET /reports/{reportId}/pdf` through `apiBlob`. The office reads the same report at
 `/company/orders/:id/report` (`GET /office/orders/{id}/report`, draft or issued, read-only), opened from the
 «عرض التقرير كاملاً» link in CompanyOrders. Both use `components/ReportBody`. The fake «قيّم الشركة» form was
-removed; it comes back with reviews.
-**AI explanation (E1, backend branch `report-ai-explanation`, not merged yet):** after an engineer issues a report, the
+removed; the reviews (R1–R4) replaced it, see below.
+**AI explanation (E1, merged in backend and frontend):** after an engineer issues a report, the
 backend asks Gemini (free key, test data only) for a plain-Arabic explanation per section, overview and priorities, builds
 the PDF with it and emails the client afterwards. The report view has `aiStatus` (`None`/`Pending`/`Ready`/`Failed`)
 and `aiExplanation` (only when Ready). `ReportBody` shows the overview, priorities and a box under each section with a
@@ -131,9 +133,18 @@ and `aiExplanation` (only when Ready). `ReportBody` shows the overview, prioriti
   report is read-only; issuing asks for confirmation and cannot be undone (it completes the booking and releases the
   payment).
 
-**Person B's report view and PDF endpoints (PR #28) are linked in D1.** Person B's reviews endpoints (PR #29) are
-merged in the backend but not linked yet: `POST /client/bookings/{id}/review`, public `GET /offices/{id}/reviews`,
-office `GET /office/reviews`, admin `GET /admin/reviews` + `POST /admin/reviews/{id}/hide-comment`.
+**Person B's report view and PDF endpoints (PR #28) are linked in D1. His reviews endpoints (PR #29) are linked in R1–R4
+(branch `link-reviews`):**
+- R1 client: `ReviewCard` on `/booking/:id` (BookingDetails) – form while `canReview`, the saved `review` afterwards. Stars 1–5,
+  optional comment ≤1000, name display `FirstName` / `FullName` / `Anonymous`. One review per booking, final (409
+  `ALREADY_REVIEWED`; `NOT_COMPLETED`, `REVIEW_BUSY`). `POST /client/bookings/{id}/review`.
+- R2 public: `ReviewList` (10 per page, «عرض المزيد») on CompanyDetails, `GET /offices/{id}/reviews`. Null name = «عميل مجهول»;
+  a null comment = none or hidden.
+- R3 office: `/company/reviews` (menu «آراء العملاء»), `GET /office/reviews`, read-only, shows the review id with a copy
+  button – the office sends it to the admin to report an abusive comment (no booking / client id is given to the office).
+- R4 admin: `/admin/reviews` (menu «التقييمات»), `GET /admin/reviews` (filters hasComment, office) and
+  `POST /admin/reviews/{id}/hide-comment { reason 5–500 }` (comment removed for good, stars stay, audit action
+  `ReviewCommentHidden`, client and office emailed; 409 `NO_COMMENT`). No search by review id in the API.
 
 ## Decisions already made
 - Public pages (G4): fields the public API doesn't give (reviews, engineers list, license number, experience) are
@@ -176,7 +187,7 @@ engineer1, client1 (plus more engineers and bookings created during the C tests;
 states: cancelled, expired, paid, in progress, completed). Emails, OTP codes and set-password / reset links are printed in the API log.
 
 ## Next plan
-C1–C6 are merged (PR #22). D1 (client report, office report, PDF) is done on `link-inspection-report`.
-Next: merge E1 (backend branch + this frontend branch), then reviews (client form on the report page, public reviews on the office pages, office and admin lists). Open
+C1–C6, D1 and E1 are merged. Reviews R1–R4 are done on `link-reviews` (merge it).
+Next: nothing fixed. Possible: a frontend button for the engineer's AI retry endpoint. Open
 idea, not decided: a checklist-per-section engineer report (items with their own rating, note and photos) needs
 2 new tables + a photo link change in the backend and a rewrite of WriteReport / the report views; talk to Person B first.
