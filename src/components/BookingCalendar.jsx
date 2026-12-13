@@ -51,7 +51,7 @@ export default function BookingCalendar({ dates, fullDates = [], value, onChange
   const cells = [...Array(lead).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
 
   return (
-    <div style={{ border: '1px solid #cbd5e1', borderRadius: '12px', padding: '14px', backgroundColor: '#ffffff', maxWidth: '380px' }}>
+    <div style={{ border: '1px solid #cbd5e1', borderRadius: '12px', padding: '14px', backgroundColor: '#ffffff', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
         <button type="button" aria-label="الشهر السابق" disabled={current <= minMonth} onClick={() => goTo(current - 1)}
           style={arrowStyle(current <= minMonth)}>›</button>
