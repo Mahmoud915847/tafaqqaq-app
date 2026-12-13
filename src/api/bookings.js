@@ -4,8 +4,9 @@ import { formatPrice } from './offices';
 // ---------- client bookings API ----------
 
 // POST /client/bookings (Client only)
-// body: { officeId, officePriceId, scheduledDate: 'yyyy-MM-dd', property: {...} }
-// 201 -> { id, status, scheduledDate, initialPrice, officeName, propertyType, sizeBand, emailSent, message }
+// body: { officeId, propertyType, scheduledDate: 'yyyy-MM-dd', property: {...} }
+// 201 -> { id, status, scheduledDate, initialPrice (price per m² × area, calculated by the server), pricePerM2, areaM2,
+//          officeName, propertyType, emailSent, message }
 export function createBooking(body) {
   return api('/client/bookings', { method: 'POST', body });
 }

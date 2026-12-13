@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import {
-  listOffices, formatPrice, officeErrorMessage,
+  listOffices, formatPricePerM2, officeErrorMessage,
   PROPERTY_TYPES, SORT_OPTIONS,
 } from '../../api/offices';
 import { useCompare, MAX_COMPARE, MIN_COMPARE } from '../../hooks/useCompare';
@@ -14,12 +14,12 @@ const PAGE_SIZE = 10;
 const DEFAULT_FILTERS = {
   city: '',          // '' = all cities
   propertyType: '',  // '' = all types
-  maxPrice: '',      // '' = any price
+  maxPricePerM2: '', // '' = any price
   minRating: '',     // '' = any rating
   sort: 'rating',
 };
 
-const MAX_PRICE_OPTIONS = [50, 80, 100, 150];
+const MAX_PRICE_OPTIONS = [0.5, 1, 2, 5];   // JOD per m²
 
 const RATING_PILLS = [
   { key: '', label: 'الكل' },
@@ -233,7 +233,7 @@ export default function Companies() {
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '12px', color: '#64748b' }}>ابتداءً من</div>
                     <div style={{ fontSize: '20px', fontWeight: '800', color: '#0d6e75' }}>
-                      {formatPrice(c.startingPrice)}
+                      {formatPricePerM2(c.startingPricePerM2)}
                     </div>
                   </div>
 
@@ -334,10 +334,10 @@ export default function Companies() {
 
             {/* Max Price */}
             <div style={{ marginBottom: '18px' }}>
-              <label style={labelStyle}>السعر الأقصى</label>
-              <select value={filters.maxPrice} onChange={(e) => setFilter('maxPrice', e.target.value)} style={selectStyle}>
+              <label style={labelStyle}>السعر الأقصى للمتر المربع</label>
+              <select value={filters.maxPricePerM2} onChange={(e) => setFilter('maxPricePerM2', e.target.value)} style={selectStyle}>
                 <option value="">أي سعر</option>
-                {MAX_PRICE_OPTIONS.map((p) => <option key={p} value={p}>{formatPrice(p)}</option>)}
+                {MAX_PRICE_OPTIONS.map((p) => <option key={p} value={p}>{formatPricePerM2(p)}</option>)}
               </select>
             </div>
 

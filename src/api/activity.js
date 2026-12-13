@@ -1,14 +1,15 @@
-import { formatPrice, propertyTypeLabel } from './offices';
+import { formatPrice, formatPricePerM2, propertyTypeLabel } from './offices';
 
 // Audit log rows -> Arabic. Used by the office dashboard (and later the admin log).
 // A row is { action, oldValue, newValue, createdAt (UTC) }.
 
-// The backend writes prices as "Apartment (حتى 120 م²): 60 JOD"
+// The backend writes prices as "Apartment: 0.5 JOD/m2". Older rows are "Apartment (حتى 120 م²): 60 JOD".
 function priceText(value) {
-  const match = /^(\w+)(?: \((.*)\))?: ([\d.]+) JOD$/.exec(value ?? '');
+  const match = /^(\w+)(?: \((.*)\))?: ([\d.]+) JOD(\/m2)?$/.exec(value ?? '');
   if (!match) return value ?? '';
-  const [, type, band, price] = match;
-  return `${propertyTypeLabel(type)}${band ? ` · ${band}` : ''} — ${formatPrice(Number(price))}`;
+  const [, type, band, price, perM2] = match;
+  const amount = perM2 ? formatPricePerM2(Number(price)) : formatPrice(Number(price));
+  return `${propertyTypeLabel(type)}${band ? ` · ${band}` : ''} — ${amount}`;
 }
 
 // Value formats written by the booking and report code. A value that doesn't match is shown as it is.

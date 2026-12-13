@@ -14,12 +14,12 @@ export function updateOfficeProfile(body) {
   return api('/office/profile', { method: 'PUT', body });
 }
 
-// GET /office/prices -> [{ id, propertyType, sizeBand, price }]
+// GET /office/prices -> [{ id, propertyType, pricePerM2 }]  (one price per m² for each property type)
 export function getOfficePrices() {
   return api('/office/prices');
 }
 
-// PUT /office/prices { items: [{ propertyType, sizeBand, price }] } -> the saved list
+// PUT /office/prices { items: [{ propertyType, pricePerM2 }] }  (0.05 to 1000, 2 decimals, one row per type) -> the saved list
 // Replaces the whole list (max 20 rows). Rows are matched by property type + size band.
 export function updateOfficePrices(items) {
   return api('/office/prices', { method: 'PUT', body: { items } });
