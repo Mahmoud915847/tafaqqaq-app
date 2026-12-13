@@ -383,7 +383,8 @@ export default function BookInspection() {
         </div>
 
         {/* Left Column: ملخص الحجز Card matching 09 Book Inspection.png */}
-        <div style={{ ...cardStyle, padding: '24px' }}>
+        {/* Stays in view under the navbar (76px high) while the form scrolls; scrolls inside itself on a short screen */}
+        <div style={{ ...cardStyle, padding: '24px', position: 'sticky', top: '96px', maxHeight: 'calc(100vh - 116px)', overflowY: 'auto' }}>
           <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '16px' }}>
             ملخص الحجز
           </h2>
