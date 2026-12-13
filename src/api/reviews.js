@@ -36,3 +36,22 @@ export function reviewErrorMessage(err) {
   }
   return 'تعذّر حفظ التقييم. حاول مرة أخرى.';
 }
+
+// GET /offices/{id}/reviews?page=&pageSize=  (public, Active offices only, newest first)
+// -> { total, page, pageSize, items: [{ id, rating, comment (null = none or hidden), reviewerName (null = anonymous),
+//      createdAt }], ratingAvg, ratingCount }
+export function getOfficeReviews(officeId, { page = 1, pageSize = 10 } = {}) {
+  const params = new URLSearchParams({ page, pageSize });
+  return api(`/offices/${encodeURIComponent(officeId)}/reviews?${params}`);
+}
+
+// Arabic message for the reviews lists
+export function reviewsLoadErrorMessage(err) {
+  if (err?.status === 0) return err.message;
+  if (err?.status === 404) return 'تعذّر العثور على آراء هذه الشركة.';
+  if (err?.status === 429) {
+    const minutes = Math.max(1, Math.ceil((err.retryAfterSeconds ?? 60) / 60));
+    return `حاولت كثيراً، حاول مجدداً بعد ${minutes} دقيقة.`;
+  }
+  return 'تعذّر تحميل الآراء. حاول مرة أخرى.';
+}
