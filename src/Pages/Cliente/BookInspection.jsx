@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
+import BookingCalendar from '../../components/BookingCalendar';
 import { isAllowedMapLink, LOCATION_URL_MAX, LOCATION_LINK_MESSAGE, LOCATION_REQUIRED_MESSAGE } from '../../api/location';
 import { getOffice, formatPrice, formatPricePerM2, totalPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
 import {
@@ -367,17 +368,12 @@ export default function BookInspection() {
 
               <div>
                 <label style={labelStyle}>تاريخ الفحص</label>
-                <select value={selectedDate} onChange={(e) => setDate(e.target.value)} style={inputStyle}>
-                  <option value="">اختر يوماً</option>
-                  {dates.map((d) => {
-                    const full = fullDates.includes(d.value);
-                    return (
-                      <option key={d.value} value={d.value} disabled={full}>
-                        {d.label}{full ? ' (محجوز بالكامل)' : ''}
-                      </option>
-                    );
-                  })}
-                </select>
+                <BookingCalendar dates={dates} fullDates={fullDates} value={selectedDate} onChange={setDate} />
+                {selectedDate && (
+                  <div style={{ fontSize: '13px', fontWeight: '700', color: '#0d6e75', marginTop: '8px' }}>
+                    اليوم المختار: {formatBookingDate(selectedDate)}
+                  </div>
+                )}
                 <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
                   من الغد حتى {MAX_DAYS_AHEAD} يوماً، وفقط في أيام دوام الشركة ({openDayNames} أيام بالأسبوع).
                 </div>
