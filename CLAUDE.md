@@ -87,6 +87,12 @@ PDF button downloads `GET /reports/{reportId}/pdf` through `apiBlob`. The office
 `/company/orders/:id/report` (`GET /office/orders/{id}/report`, draft or issued, read-only), opened from the
 «عرض التقرير كاملاً» link in CompanyOrders. Both use `components/ReportBody`. The fake «قيّم الشركة» form was
 removed; it comes back with reviews.
+**AI explanation (E1, backend branch `report-ai-explanation`, not merged yet):** after an engineer issues a report, the
+backend asks Gemini (free key, test data only) for a plain-Arabic explanation per section, overview and priorities, builds
+the PDF with it and emails the client afterwards. The report view has `aiStatus` (`None`/`Pending`/`Ready`/`Failed`)
+and `aiExplanation` (only when Ready). `ReportBody` shows the overview, priorities and a box under each section with a
+«بمساعدة الذكاء الاصطناعي» label, and a "preparing" note while Pending. Engineer retry (None/Failed only):
+`POST /engineer/inspections/{id}/report/ai-explanation` (202). Not used by the frontend yet.
 
 **Cleanup (F7)** is done and merged (portals, logo, favicon, Arabic-only errors, lint; backend: removed
 `WeatherForecast.cs`, README section for `/client/bookings`).
@@ -171,6 +177,6 @@ states: cancelled, expired, paid, in progress, completed). Emails, OTP codes and
 
 ## Next plan
 C1–C6 are merged (PR #22). D1 (client report, office report, PDF) is done on `link-inspection-report`.
-Next: reviews (client form on the report page, public reviews on the office pages, office and admin lists). Open
+Next: merge E1 (backend branch + this frontend branch), then reviews (client form on the report page, public reviews on the office pages, office and admin lists). Open
 idea, not decided: a checklist-per-section engineer report (items with their own rating, note and photos) needs
 2 new tables + a photo link change in the backend and a rewrite of WriteReport / the report views; talk to Person B first.
