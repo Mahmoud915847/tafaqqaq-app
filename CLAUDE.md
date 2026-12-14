@@ -58,12 +58,14 @@ My current job: **link the React pages to the backend endpoints that already exi
 - `src/api/officeOrders.js` – office orders (list, details, available engineers, accept, reject), `OFFICE_TABS`,
   `officeStatusBadge`, error messages.
 - `src/api/engineerInspections.js` – engineer list and start, `ENGINEER_TABS`, error messages.
-- `src/api/engineerReport.js` – report get / create (`openReport`) / save / photos / issue, `RATINGS`, `missingLabel`,
-  `reportErrorMessage`.
+- `src/api/engineerReport.js` – report get / create (`openReport`) / save / items (`saveReportItem`, `deleteReportItem`,
+  `itemKey`) / photos / issue, `RATINGS` (with `NotApplicable` = «غير موجود»), `missingLines`, `reportErrorMessage`.
+  `components/ReportSectionEditor.jsx` is one collapsible section of the engineer's report.
 - `src/api/reviews.js` – create / public / office / admin review calls, `NAME_DISPLAYS`, `reviewErrorMessage`,
   `adminReviewsErrorMessage`. `components/ReviewCard` (client form / saved review, `Stars`) and `components/ReviewList` (paged list).
 - `src/api/reportView.js` – client / office report view calls, `downloadReportPdf`, `ratingBadge`, `reportCard`,
-  `reportViewErrorMessage(err, role)`, `pdfErrorMessage`. `components/ReportBody.jsx` renders the read-only report.
+  `reportViewErrorMessage(err, role)`, `pdfErrorMessage`. `components/ReportBody.jsx` renders the read-only report (sections with their items).
+- `components/BookingCalendar.jsx` – month calendar (week starts Saturday) for the booking day; full days are crossed out.
 - `src/api/redirect.js` – `safeFrom(from)`: only internal paths, used to return after login.
 - `src/hooks/useCompare.js` – compare selection in localStorage (`tafaqqad_compare`, 2–4 offices).
 - `src/hooks/useOffice.js` – office name shown in the portal header (`setOfficeName` after a rename).
@@ -93,6 +95,12 @@ PDF button downloads `GET /reports/{reportId}/pdf` through `apiBlob`. The office
 `/company/orders/:id/report` (`GET /office/orders/{id}/report`, draft or issued, read-only), opened from the
 «عرض التقرير كاملاً» link in CompanyOrders. Both use `components/ReportBody`. The fake «قيّم الشركة» form was
 removed; the reviews (R1–R4) replaced it, see below.
+**Report checklist (merged, backend and frontend):** each of the 5 sections has a fixed list of items (seeded by the
+backend, 21 in total) and the engineer can add their own («+ مشكلة أخرى»). See "Report checklist rules" below. An AI
+button that suggests the summary was proposed and **cancelled** – don't build it.
+**BookInspection:** the day is chosen on `BookingCalendar`; the summary card is sticky under the header. After booking,
+an amber notice says the request was sent to the office and is **not accepted yet**.
+
 **AI explanation (E1, merged in backend and frontend):** after an engineer issues a report, the
 backend asks Gemini (free key, test data only) for a plain-Arabic explanation per section, overview and priorities, builds
 the PDF with it and emails the client afterwards. The report view has `aiStatus` (`None`/`Pending`/`Ready`/`Failed`)
@@ -132,10 +140,10 @@ and `aiExplanation` (only when Ready). `ReportBody` shows the overview, prioriti
   required only when the final price differs from the initial one; busy engineers are shown but not selectable.
 - EngineerInspections: tabs upcoming / in-progress / completed; «ابدأ الفحص» only when `canStart`. There is no
   "today" counter (the API has none).
-- WriteReport: the draft is created on the first visit; ratings save at once, notes and the summary save when the
-  field loses focus; the score and the `missing` list come from the API (nothing is calculated in the page); an issued
-  report is read-only; issuing asks for confirmation and cannot be undone (it completes the booking and releases the
-  payment).
+- WriteReport: the draft is created on the first visit; item ratings save at once, notes and the summary save when the
+  field loses focus; saves run one after the other; section ratings, the score and the `missing` list come from the API
+  (nothing is calculated in the page); an issued report is read-only; issuing asks for confirmation and cannot be undone
+  (it completes the booking and releases the payment).
 
 **Person B's report view and PDF endpoints (PR #28) are linked in D1. His reviews endpoints (PR #29) are linked in R1–R4
 (branch `link-reviews`):**
@@ -182,10 +190,22 @@ and `aiExplanation` (only when Ready). `ReportBody` shows the overview, prioriti
 - **Pay:** the method is `card` or `cliq` (`test-decline` works only in Development). Never send card data.
 - A 409 **without** a `code` on a booking action means someone changed the booking at the same moment (RowVersion):
   show «تم تحديث الحجز من طرف آخر، حدّث الصفحة» and reload the booking.
-- A report is complete when every section is rated, every section that is not "ok" has a note, and a summary
-  exists. The report's `missing` list says what is left (a section name, `NOTES:<name>`, or `SUMMARY`); issuing
-  while it is not empty returns 409 `REPORT_INCOMPLETE`.
+- A report is complete when every item is rated, every item that needs maintenance or is bad has a note, at least one
+  item applies, and a summary exists. The report's `missing` list says what is left (`ITEM:<section>/<item>`,
+  `ITEM_NOTES:<section>/<item>`, `NOTHING_APPLICABLE`, `SUMMARY`; for a report with no items yet: a section name or
+  `NOTES:<name>`); issuing while it is not empty returns 409 `REPORT_INCOMPLETE`.
 - Report **section ids** come from `GET …/report` (they are seeded randomly per database). Never hard-code them.
+
+## Report checklist rules
+- `GET …/report` gives `items` next to each section (`id` null = nothing saved yet). A draft lists the whole checklist;
+  issued reports and the client / office views list only saved items. Reports written before the checklist have none.
+- `PUT …/report/sections/{sectionTypeId}/items` saves one item (`itemTypeId` or `itemId`; neither + `name` adds an
+  extra problem) with `rating` and `notes`; `DELETE …/report/items/{itemId}` removes an extra problem only.
+- Ratings: `Ok`, `NeedsMaintenance`, `Bad`, `NotApplicable` («غير موجود»: the property has no such thing).
+- A section takes its rating from its items (the worst wins; `NotApplicable` only when all are) and can't be rated
+  directly (`SECTION_HAS_ITEMS`). A `NotApplicable` section is left out of the score.
+- Limits: 3 photos per item (`ItemId` on the photo upload), 10 extra problems per section.
+- A section's own note / photos only exist on reports started before the checklist; they are still shown.
 
 ## Mappings
 - Property type: شقة/فيلا/مكتب أو محل/أرض ↔ `Apartment`/`Villa`/`Commercial`/`Land`.
@@ -201,7 +221,6 @@ engineer1, client1 (plus more engineers and bookings created during the C tests;
 states: cancelled, expired, paid, in progress, completed). Emails, OTP codes and set-password / reset links are printed in the API log.
 
 ## Next plan
-C1–C6, D1, E1, reviews (R1–R4), the per-m² pricing and the booking location (map pin + link) are all merged.
-Next: the user gives the changes one by one. Possible: a frontend button for the engineer's AI retry endpoint. Open
-idea, not decided: a checklist-per-section engineer report (items with their own rating, note and photos) needs
-2 new tables + a photo link change in the backend and a rewrite of WriteReport / the report views; talk to Person B first.
+C1–C6, D1, E1, reviews (R1–R4), the per-m² pricing, the booking location (map pin + link), the booking calendar and
+the report checklist are all merged. Next: the user gives the changes one by one. Possible: a frontend button for the
+engineer's AI retry endpoint. Person B should be told about the checklist changes (reports are their part).
