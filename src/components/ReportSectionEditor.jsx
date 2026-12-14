@@ -1,0 +1,258 @@
+import React, { useState } from 'react';
+import AuthImage from './AuthImage';
+import { RATINGS, MAX_PHOTOS_PER_ITEM, MAX_NOTES, MAX_ITEM_NAME, itemKey } from '../api/engineerReport';
+
+// One section of the engineer's report: a collapsible list of items (the checklist + extra problems).
+// The page owns the data and the saving; this component only shows it and reports what the engineer did.
+
+const fieldStyle = { width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: 1.6 };
+const linkButton = { border: 'none', background: 'none', padding: 0, fontSize: '12px', fontWeight: '700', color: 'var(--primary)', cursor: 'pointer' };
+
+const isProblem = (rating) => rating === 'NeedsMaintenance' || rating === 'Bad';
+
+function Photos({ photos, name, locked, onDelete, onAdd, uploading, disabled }) {
+  return (
+    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+      {photos.map((p) => (
+        <div key={p.id} style={{ position: 'relative', width: '80px', height: '80px' }}>
+          <AuthImage
+            src={p.url}
+            alt={p.caption || `صورة ${name}`}
+            style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '8px', minHeight: '80px' }}
+          />
+          {!locked && (
+            <button
+              type="button"
+              aria-label="حذف الصورة"
+              onClick={() => onDelete(p.id)}
+              style={{ position: 'absolute', top: '4px', insetInlineStart: '4px', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: 'rgba(15,23,42,0.75)', color: '#ffffff', fontSize: '13px', lineHeight: '22px', cursor: 'pointer' }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      ))}
+
+      {!locked && onAdd && photos.length < MAX_PHOTOS_PER_ITEM && (
+        <label style={{ border: '1.5px dashed #cbd5e1', backgroundColor: '#ffffff', color: 'var(--primary)', padding: '8px 14px', borderRadius: '8px', fontSize: '12px', fontWeight: '700', cursor: disabled ? 'wait' : 'pointer' }}>
+          {uploading ? 'جارٍ الرفع…' : '+ صورة'}
+          <input
+            type="file"
+            accept="image/jpeg,image/png"
+            disabled={disabled}
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';             // the same file can be chosen again
+              if (file) onAdd(file);
+            }}
+          />
+        </label>
+      )}
+    </div>
+  );
+}
+
+function ItemRow({ item, value, locked, uploadingKey, busyUpload, onRate, onNotes, onNotesBlur, onAddPhoto, onDeletePhoto, onDeleteItem }) {
+  const [opened, setOpened] = useState(false);          // note and photos opened by hand
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const key = itemKey(item);
+  const problem = isProblem(value.rating);
+  const showDetails = opened || problem || Boolean(value.notes) || item.photos.length > 0;
+  const needsNote = problem && !value.notes.trim();
+
+  return (
+    <div style={{ borderTop: '1px solid #f1f5f9', padding: '14px 0' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a' }}>{item.nameAr}</span>
+          {item.isCustom && (
+            <span style={{ backgroundColor: '#fef3c7', color: '#b45309', fontSize: '11px', fontWeight: '700', padding: '1px 8px', borderRadius: '10px' }}>
+              مشكلة إضافية
+            </span>
+          )}
+          {item.isCustom && !locked && (confirmDelete ? (
+            <span style={{ fontSize: '12px', color: '#b91c1c' }}>
+              حذفها مع صورها؟{' '}
+              <button type="button" onClick={() => onDeleteItem(item)} style={{ ...linkButton, color: '#b91c1c' }}>نعم</button>
+              {' / '}
+              <button type="button" onClick={() => setConfirmDelete(false)} style={{ ...linkButton, color: '#475569' }}>لا</button>
+            </span>
+          ) : (
+            <button type="button" onClick={() => setConfirmDelete(true)} style={{ ...linkButton, color: '#b91c1c' }}>حذف</button>
+          ))}
+        </div>
+
+        <div role="group" aria-label={`تقييم ${item.nameAr}`} style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          {RATINGS.map((r) => {
+            const on = value.rating === r.key;
+            return (
+              <button
+                key={r.key}
+                type="button"
+                aria-pressed={on}
+                disabled={locked}
+                onClick={() => onRate(key, on ? null : r.key)}
+                style={{
+                  padding: '5px 12px',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  cursor: locked ? 'not-allowed' : 'pointer',
+                  border: on ? `1px solid ${r.color}` : '1px solid #e2e8f0',
+                  backgroundColor: on ? r.color : '#ffffff',
+                  color: on ? '#ffffff' : '#64748b'
+                }}
+              >
+                {r.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {showDetails ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+          {(!locked || value.notes) && (
+            <textarea
+              aria-label={`ملاحظة ${item.nameAr}`}
+              placeholder={problem ? 'اشرح المشكلة (مطلوبة)' : 'ملاحظة (اختيارية)'}
+              rows={2}
+              maxLength={MAX_NOTES}
+              disabled={locked}
+              value={value.notes}
+              onChange={(e) => onNotes(key, e.target.value)}
+              onBlur={() => onNotesBlur(key)}
+              style={{ ...fieldStyle, borderColor: needsNote ? '#f59e0b' : '#cbd5e1' }}
+            />
+          )}
+          <Photos
+            photos={item.photos}
+            name={item.nameAr}
+            locked={locked}
+            uploading={uploadingKey === key}
+            disabled={busyUpload}
+            onAdd={(file) => onAddPhoto(key, file)}
+            onDelete={onDeletePhoto}
+          />
+        </div>
+      ) : (
+        !locked && (
+          <button type="button" onClick={() => setOpened(true)} style={{ ...linkButton, marginTop: '6px' }}>+ ملاحظة / صورة</button>
+        )
+      )}
+    </div>
+  );
+}
+
+export default function ReportSectionEditor({
+  section, open, onToggle, locked, valueOf, sectionNote, uploadingKey,
+  onRate, onNotes, onNotesBlur, onSectionNote, onSectionNoteBlur, onAddPhoto, onDeletePhoto, onDeleteItem, onAddProblem,
+}) {
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+
+  const rated = section.items.filter((i) => valueOf(i).rating).length;
+  const badge = RATINGS.find((r) => r.key === section.rating);
+  // what was written before the report had items: a note or photos on the section itself
+  const itemPhotoIds = new Set(section.items.flatMap((i) => i.photos.map((p) => p.id)));
+  const sectionPhotos = section.photos.filter((p) => !itemPhotoIds.has(p.id));
+
+  const addProblem = async (e) => {
+    e.preventDefault();
+    const text = name.trim();
+    if (!text) return;
+    if (await onAddProblem(text)) {
+      setName('');
+      setAdding(false);
+    }
+  };
+
+  return (
+    <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', padding: '18px 24px', border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'right' }}
+      >
+        <span style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a' }}>{section.nameAr}</span>
+          {badge && (
+            <span style={{ backgroundColor: badge.color, color: '#ffffff', fontSize: '12px', fontWeight: '700', padding: '2px 10px', borderRadius: '12px' }}>
+              {badge.label}
+            </span>
+          )}
+        </span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#64748b', fontSize: '13px', flexShrink: 0 }}>
+          {section.items.length > 0 && <span>{rated} من {section.items.length}</span>}
+          <span aria-hidden="true">{open ? '▲' : '▼'}</span>
+        </span>
+      </button>
+
+      {open && (
+        <div style={{ padding: '0 24px 18px' }}>
+          {section.items.map((item) => (
+            <ItemRow
+              key={itemKey(item)}
+              item={item}
+              value={valueOf(item)}
+              locked={locked}
+              uploadingKey={uploadingKey}
+              busyUpload={uploadingKey !== null}
+              onRate={onRate}
+              onNotes={onNotes}
+              onNotesBlur={onNotesBlur}
+              onAddPhoto={onAddPhoto}
+              onDeletePhoto={onDeletePhoto}
+              onDeleteItem={onDeleteItem}
+            />
+          ))}
+
+          {(sectionNote || sectionPhotos.length > 0) && (
+            <div style={{ borderTop: '1px solid #f1f5f9', padding: '14px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '700' }}>ملاحظة عامة على البند</span>
+              {sectionNote && (
+                <textarea
+                  aria-label={`ملاحظة عامة ${section.nameAr}`}
+                  rows={2}
+                  maxLength={MAX_NOTES}
+                  disabled={locked}
+                  value={sectionNote.text}
+                  onChange={(e) => onSectionNote(e.target.value)}
+                  onBlur={onSectionNoteBlur}
+                  style={fieldStyle}
+                />
+              )}
+              <Photos photos={sectionPhotos} name={section.nameAr} locked={locked} onDelete={onDeletePhoto} />
+            </div>
+          )}
+
+          {!locked && (adding ? (
+            <form onSubmit={addProblem} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderTop: '1px solid #f1f5f9', paddingTop: '14px' }}>
+              <input
+                type="text"
+                aria-label="اسم المشكلة"
+                placeholder="اسم المشكلة"
+                maxLength={MAX_ITEM_NAME}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                style={{ ...fieldStyle, flex: 1, minWidth: '200px', width: 'auto' }}
+              />
+              <button type="submit" disabled={!name.trim()} style={{ padding: '8px 18px', borderRadius: '8px', backgroundColor: name.trim() ? 'var(--primary)' : '#94a3b8', color: '#ffffff', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
+                إضافة
+              </button>
+              <button type="button" onClick={() => { setAdding(false); setName(''); }} style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
+                إلغاء
+              </button>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setAdding(true)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1.5px dashed #cbd5e1', backgroundColor: '#ffffff', color: 'var(--primary)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
+              + مشكلة أخرى
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
