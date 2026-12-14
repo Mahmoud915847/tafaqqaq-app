@@ -108,32 +108,75 @@ function AiOverview({ ai, sections }) {
   );
 }
 
+function RatingPill({ rating }) {
+  const badge = ratingBadge(rating);
+  return (
+    <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '10px', flexShrink: 0 }}>
+      {badge.label}
+    </span>
+  );
+}
+
+function PhotoGrid({ photos, alt, style }) {
+  if (photos.length === 0) return null;
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px', ...style }}>
+      {photos.map((p) => (
+        <AuthImage
+          key={p.id}
+          src={p.url}
+          alt={p.caption || alt}
+          style={{ width: '100%', height: '110px', objectFit: 'cover', borderRadius: '8px' }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// A checklist item or an extra problem the engineer added, with its own note and photos
+function ItemLine({ item }) {
+  return (
+    <div style={{ borderTop: '1px solid #f1f5f9', padding: '10px 0' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
+          {item.nameAr}
+          {item.isCustom && (
+            <span style={{ backgroundColor: '#fef3c7', color: '#b45309', fontSize: '11px', padding: '1px 8px', borderRadius: '10px' }}>
+              مشكلة إضافية
+            </span>
+          )}
+        </span>
+        <RatingPill rating={item.rating} />
+      </div>
+      {item.notes && <p style={{ fontSize: '13px', color: '#475569', margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{item.notes}</p>}
+      <PhotoGrid photos={item.photos} alt={`صورة ${item.nameAr}`} style={{ marginTop: '8px' }} />
+    </div>
+  );
+}
+
 function SectionCard({ section, explanation }) {
-  const badge = ratingBadge(section.rating);
+  // a report written before the checklist has no items: only the section's note and photos
+  const items = section.items ?? [];
+  const itemPhotoIds = new Set(items.flatMap((i) => i.photos.map((p) => p.id)));
+  const sectionPhotos = section.photos.filter((p) => !itemPhotoIds.has(p.id));
   return (
     <div style={reportCard}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
         <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>{section.nameAr}</h3>
-        <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '10px' }}>
-          {badge.label}
-        </span>
+        <RatingPill rating={section.rating} />
       </div>
-      <p style={{ fontSize: '13px', color: section.notes ? '#475569' : '#94a3b8', margin: '0 0 16px', whiteSpace: 'pre-wrap' }}>
-        {section.notes || 'لا توجد ملاحظات على هذا البند.'}
-      </p>
-      {explanation && <SectionExplanation explanation={explanation} />}
-      {section.photos.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' }}>
-          {section.photos.map((p) => (
-            <AuthImage
-              key={p.id}
-              src={p.url}
-              alt={p.caption || `صورة من بند ${section.nameAr}`}
-              style={{ width: '100%', height: '110px', objectFit: 'cover', borderRadius: '8px' }}
-            />
-          ))}
+      {(section.notes || items.length === 0) && (
+        <p style={{ fontSize: '13px', color: section.notes ? '#475569' : '#94a3b8', margin: '0 0 16px', whiteSpace: 'pre-wrap' }}>
+          {section.notes || 'لا توجد ملاحظات على هذا البند.'}
+        </p>
+      )}
+      <PhotoGrid photos={sectionPhotos} alt={`صورة من بند ${section.nameAr}`} style={{ marginBottom: '16px' }} />
+      {items.length > 0 && (
+        <div style={{ marginBottom: explanation ? '12px' : 0 }}>
+          {items.map((item) => <ItemLine key={item.id} item={item} />)}
         </div>
       )}
+      {explanation && <SectionExplanation explanation={explanation} />}
     </div>
   );
 }
