@@ -55,6 +55,7 @@ export function ratingBadge(rating) {
     Ok: { bg: '#e6f9f0', color: '#15803d' },
     NeedsMaintenance: { bg: '#fef3c7', color: '#b45309' },
     Bad: { bg: '#fee2e2', color: '#b91c1c' },
+    NotApplicable: { bg: '#f1f5f9', color: '#475569' },
   };
   return { label: found.label, ...colours[found.key] };
 }

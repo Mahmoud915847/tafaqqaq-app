@@ -1,27 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import AuthImage from '../../components/AuthImage';
+import ReportSectionEditor from '../../components/ReportSectionEditor';
 import { propertyTypeLabel } from '../../api/offices';
 import { bookingNumber } from '../../api/bookings';
 import {
-  RATINGS, MAX_PHOTO_BYTES, MAX_PHOTOS_PER_SECTION, MAX_NOTES, MAX_SUMMARY, getInspection, getReport, openReport,
-  saveReport, uploadPhoto, deletePhoto, issueReport, missingLabel, reportErrorMessage,
+  MAX_PHOTO_BYTES, MAX_SUMMARY, getInspection, getReport, openReport, saveReport, saveReportItem, deleteReportItem,
+  uploadPhoto, deletePhoto, issueReport, missingLines, reportErrorMessage, itemKey,
 } from '../../api/engineerReport';
 
-// GET/POST /engineer/inspections/{id}/report, PUT (save), photos (upload, delete), POST …/issue.
-// The score, the "missing" list and the completeness all come from the API: nothing is calculated here.
+// GET/POST /engineer/inspections/{id}/report, PUT (summary and items), photos (upload, delete), POST …/issue.
+// The section ratings, the score and the "missing" list all come from the API: nothing is calculated here.
 
 const card = { backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px 28px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' };
 const fieldStyle = { width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: 1.6 };
 
 const byOrder = (a, b) => a.sortOrder - b.sortOrder;
-
-// the form starts from what the API has saved
-function toForm(report) {
-  const sections = {};
-  report.sections.forEach((s) => { sections[s.sectionTypeId] = { rating: s.rating, notes: s.notes ?? '' }; });
-  return { sections, summary: report.summary ?? '' };
-}
 
 function scoreColor(score) {
   if (score == null) return '#cbd5e1';
@@ -34,32 +27,56 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [report, setReport] = useState(initialReport);        // what the API has (score, missing, photos, status)
-  const [form, setForm] = useState(() => toForm(initialReport)); // what is on the screen
+  const [report, setReport] = useState(initialReport);        // what the API has
+  const [edits, setEdits] = useState({});                     // typed or chosen, not saved yet
+  const [open, setOpen] = useState(() => ({ [[...initialReport.sections].sort(byOrder)[0]?.sectionTypeId]: true }));
   const [saveState, setSaveState] = useState('');             // '', saving, saved, error
   const [error, setError] = useState('');
-  const [uploadingId, setUploadingId] = useState(null);
+  const [uploadingKey, setUploadingKey] = useState(null);
   const [confirming, setConfirming] = useState(false);
   const [issuing, setIssuing] = useState(false);
   const [issued, setIssued] = useState(false);
 
-  const reportRef = useRef(initialReport);                    // latest report, for the issue check
-  const queue = useRef(Promise.resolve());                    // saves run one after the other
-  const saved = useRef(toForm(initialReport));                // what the API has, to skip saves with no change
+  const reportRef = useRef(initialReport);                    // latest report, for the queued saves
+  const editsRef = useRef({});                                // latest edits, for the queued saves
+  const queue = useRef(Promise.resolve());                    // server calls run one after the other
 
   const locked = report.status === 'Issued';
   const sections = [...report.sections].sort(byOrder);
-  const ratedCount = sections.filter((s) => s.rating).length;
+  const items = sections.flatMap((s) => s.items);
+  const ratedItems = items.filter((i) => i.rating).length;
+  const ratedSections = sections.filter((s) => s.rating).length;
   const photoCount = sections.reduce((n, s) => n + s.photos.length, 0);
+  const missing = missingLines(report.missing ?? []);
+
+  // ---------- unsaved values ----------
+  // keys: 'summary', '<sectionId>|note', '<sectionId>|t:<itemTypeId>', '<sectionId>|i:<itemId>'
+  const setEdit = (key, value) => {
+    editsRef.current = { ...editsRef.current, [key]: value };
+    setEdits(editsRef.current);
+  };
+
+  // forget an edit once it is saved, unless it was changed again in the meantime
+  const clearEdit = (key, sent) => {
+    if (editsRef.current[key] !== sent) return;
+    const next = { ...editsRef.current };
+    delete next[key];
+    editsRef.current = next;
+    setEdits(next);
+  };
 
   const applyReport = (next) => {
     reportRef.current = next;
     setReport(next);
   };
 
+  const findSection = (sectionId) => reportRef.current.sections.find((s) => s.sectionTypeId === sectionId);
+  const findItem = (sectionId, key) => findSection(sectionId)?.items.find((i) => itemKey(i) === key);
+  const savedValue = (item) => ({ rating: item.rating, notes: item.notes ?? '' });
+
+  // ---------- server calls ----------
   const goLogin = () => navigate('/login', { replace: true, state: { from: location.pathname } });
 
-  // the API changed under us (409) or after photos: read the report again
   const refresh = async () => {
     try {
       applyReport(await getReport(bookingId));
@@ -69,27 +86,23 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
     }
   };
 
-  const fail = (err) => {
+  const fail = async (err) => {
     if (err.status === 401) { goLogin(); return; }
     setError(reportErrorMessage(err));
-    if (err.status === 409) refresh();
+    if (err.status === 409) await refresh();           // the report changed under us
   };
 
-  // PUT the given sections / summary. Saves wait for each other so an older answer never overwrites a newer one.
-  const persist = (body) => {
+  // every change waits for the one before, so an older answer never overwrites a newer one
+  const enqueue = (work) => {
     const run = async () => {
       setSaveState('saving');
-      setError('');
       try {
-        const next = await saveReport(bookingId, body);
-        applyReport(next);
-        body.sections?.forEach((s) => { saved.current.sections[s.sectionTypeId] = { rating: s.rating, notes: s.notes ?? '' }; });
-        if (body.summary !== undefined) saved.current.summary = body.summary;
+        await work();
         setSaveState('saved');
         return true;
       } catch (err) {
         setSaveState('error');
-        fail(err);
+        await fail(err);
         return false;
       }
     };
@@ -97,77 +110,118 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
     return queue.current;
   };
 
-  const sectionBody = (id, f) => ({ sectionTypeId: id, rating: f.sections[id].rating, notes: f.sections[id].notes.trim() });
+  // force: save even when nothing changed (a photo needs the item to exist)
+  const saveItem = (sectionId, key, force = false) => enqueue(async () => {
+    const full = `${sectionId}|${key}`;
+    const item = findItem(sectionId, key);
+    const edit = editsRef.current[full];
+    if (!item || (!edit && !force)) return;
+    const value = edit ?? savedValue(item);
+    const was = savedValue(item);
+    if (force || value.rating !== was.rating || value.notes.trim() !== was.notes) {
+      applyReport(await saveReportItem(bookingId, sectionId, {
+        ...(item.isCustom ? { itemId: item.id } : { itemTypeId: item.itemTypeId }),
+        rating: value.rating,
+        notes: value.notes.trim(),
+      }));
+    }
+    clearEdit(full, edit);
+  });
 
-  // choosing a rating saves that section at once (the score updates)
-  const rate = (id, rating) => {
-    if (locked) return;
-    const next = { ...form, sections: { ...form.sections, [id]: { ...form.sections[id], rating } } };
-    setForm(next);
-    persist({ sections: [sectionBody(id, next)] });
-  };
+  // the note on a section itself (only reports started before the checklist have one)
+  const saveSectionNote = (sectionId) => enqueue(async () => {
+    const full = `${sectionId}|note`;
+    const edit = editsRef.current[full];
+    const section = findSection(sectionId);
+    if (edit === undefined || !section) return;
+    if (edit.trim() !== (section.notes ?? '')) {
+      const hasItems = section.items.some((i) => i.id);    // then its rating comes from them
+      applyReport(await saveReport(bookingId, {
+        sections: [{ sectionTypeId: sectionId, ...(hasItems ? {} : { rating: section.rating }), notes: edit.trim() }],
+      }));
+    }
+    clearEdit(full, edit);
+  });
 
-  const setNotes = (id, notes) => {
-    setForm((f) => ({ ...f, sections: { ...f.sections, [id]: { ...f.sections[id], notes } } }));
-  };
+  const saveSummary = () => enqueue(async () => {
+    const edit = editsRef.current.summary;
+    if (edit === undefined) return;
+    if (edit.trim() !== (reportRef.current.summary ?? '')) applyReport(await saveReport(bookingId, { summary: edit.trim() }));
+    clearEdit('summary', edit);
+  });
 
-  // notes are saved when the field loses focus (a section needs its rating first)
-  const saveNotes = (id) => {
-    const cur = form.sections[id];
-    const was = saved.current.sections[id];
-    if (locked || !cur.rating || (was && was.rating === cur.rating && was.notes === cur.notes.trim())) return;
-    persist({ sections: [sectionBody(id, form)] });
-  };
-
-  const saveSummary = () => {
-    const text = form.summary.trim();
-    if (locked || text === saved.current.summary.trim()) return;
-    persist({ summary: text });
-  };
-
-  // «حفظ كمسودة»: everything that is rated, plus the summary
+  // «حفظ كمسودة»: whatever is not saved yet (also what failed before)
   const saveAll = () => {
-    const body = {
-      summary: form.summary.trim(),
-      sections: sections.filter((s) => form.sections[s.sectionTypeId].rating).map((s) => sectionBody(s.sectionTypeId, form)),
-    };
-    persist(body);
+    setError('');
+    Object.keys(editsRef.current).forEach((full) => {
+      const cut = full.indexOf('|');
+      if (full === 'summary') saveSummary();
+      else if (full.slice(cut + 1) === 'note') saveSectionNote(full.slice(0, cut));
+      else saveItem(full.slice(0, cut), full.slice(cut + 1));
+    });
+    return enqueue(async () => {});
   };
 
-  const addPhoto = async (sectionTypeId, file) => {
-    if (!file) return;
+  // ---------- what the engineer does ----------
+  const changeItem = (sectionId, key, change) => {
+    const item = findItem(sectionId, key);
+    if (locked || !item) return;
+    const full = `${sectionId}|${key}`;
+    setEdit(full, { ...(editsRef.current[full] ?? savedValue(item)), ...change });
+  };
+
+  const rate = (sectionId, key, rating) => {
+    setError('');
+    changeItem(sectionId, key, { rating });
+    saveItem(sectionId, key);
+  };
+
+  const addProblem = (sectionId, name) => {
+    setError('');
+    return enqueue(async () => {
+      applyReport(await saveReportItem(bookingId, sectionId, { name, rating: null, notes: '' }));
+    });
+  };
+
+  const deleteProblem = (sectionId, item) => {
+    setError('');
+    const full = `${sectionId}|${itemKey(item)}`;
+    clearEdit(full, editsRef.current[full]);
+    enqueue(async () => { applyReport(await deleteReportItem(bookingId, item.id)); });
+  };
+
+  const addPhoto = async (sectionId, key, file) => {
+    setError('');
     if (!['image/jpeg', 'image/png'].includes(file.type)) { setError(reportErrorMessage({ code: 'NOT_AN_IMAGE' })); return; }
     if (file.size > MAX_PHOTO_BYTES) { setError(reportErrorMessage({ code: 'FILE_TOO_LARGE' })); return; }
-    setUploadingId(sectionTypeId);
-    setError('');
-    try {
-      await uploadPhoto(bookingId, sectionTypeId, file);
-      await refresh();
-    } catch (err) {
-      fail(err);
-    } finally {
-      setUploadingId(null);
-    }
+    setUploadingKey(key);
+    // the item must be saved first: it gets its id from the server
+    await saveItem(sectionId, key, !findItem(sectionId, key)?.id);
+    await enqueue(async () => {
+      const item = findItem(sectionId, key);
+      if (!item?.id) return;
+      await uploadPhoto(bookingId, sectionId, item.id, file);
+      applyReport(await getReport(bookingId));
+    });
+    setUploadingKey(null);
   };
 
-  const removePhoto = async (photoId) => {
+  const removePhoto = (photoId) => {
     setError('');
-    try {
+    enqueue(async () => {
       await deletePhoto(bookingId, photoId);
-      await refresh();
-    } catch (err) {
-      fail(err);
-    }
+      applyReport(await getReport(bookingId));
+    });
   };
 
-  // «إصدار التقرير»: wait for pending saves, check the API's own answer, then ask for confirmation
+  // «إصدار التقرير»: save what is pending, check the API's own answer, then ask for confirmation
   const askIssue = async () => {
-    await queue.current;
+    await saveAll();
+    if (Object.keys(editsRef.current).length > 0) return;       // a save failed: its message is shown
     if (!reportRef.current.isComplete) {
-      setError('أكمل البنود الناقصة (مذكورة في اللوحة الجانبية) ثم أصدر التقرير.');
+      setError('أكمل الناقص (مذكور في اللوحة الجانبية) ثم أصدر التقرير.');
       return;
     }
-    setError('');
     setConfirming(true);
   };
 
@@ -180,14 +234,14 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
       setIssued(true);
     } catch (err) {
       setConfirming(false);
-      fail(err);                       // REPORT_INCOMPLETE etc.: the reload shows what is missing
+      await fail(err);                 // REPORT_INCOMPLETE etc.: the reload shows what is missing
     } finally {
       setIssuing(false);
     }
   };
 
   const property = inspection.property;
-  const missing = report.missing ?? [];
+  const summary = edits.summary ?? report.summary ?? '';
 
   return (
     <div style={{ maxWidth: '1060px' }}>
@@ -213,132 +267,34 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
         </div>
       )}
 
-      {error && (
-        <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', marginBottom: '16px' }}>
-          {error}
-        </div>
-      )}
-
       {/* 2-Column Form Layout: Main evaluation forms (right) & Gauge card (left) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: '28px', alignItems: 'start' }}>
-        {/* Main Evaluation Sections (names, order and ids come from the API) */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: '28px', alignItems: 'start' }}>
+        {/* Main Evaluation Sections (names, order, items and ids come from the API) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {sections.map((sec) => {
             const id = sec.sectionTypeId;
-            const cur = form.sections[id];
-            const needsNote = cur.rating && cur.rating !== 'Ok' && !cur.notes.trim();
+            const noteKey = `${id}|note`;
+            const hasNote = Boolean(sec.notes) || edits[noteKey] !== undefined;
             return (
-              <div key={id} style={card}>
-                {/* Section Header with Status Buttons */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                  <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
-                    {sec.nameAr}
-                  </h2>
-
-                  <div role="radiogroup" aria-label={`تقييم ${sec.nameAr}`} style={{ display: 'flex', gap: '8px' }}>
-                    {RATINGS.map((r) => {
-                      const on = cur.rating === r.key;
-                      return (
-                        <button
-                          key={r.key}
-                          type="button"
-                          role="radio"
-                          aria-checked={on}
-                          disabled={locked}
-                          onClick={() => rate(id, r.key)}
-                          style={{
-                            padding: '6px 16px',
-                            borderRadius: '8px',
-                            fontSize: '13px',
-                            fontWeight: '700',
-                            cursor: locked ? 'not-allowed' : 'pointer',
-                            border: on ? 'none' : '1px solid #e2e8f0',
-                            backgroundColor: on ? r.color : '#ffffff',
-                            color: on ? '#ffffff' : '#64748b',
-                            transition: 'all 0.2s'
-                          }}
-                        >
-                          {r.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* ملاحظات المهندس */}
-                <div style={{ marginBottom: '16px' }}>
-                  <label htmlFor={`notes-${id}`} style={{ display: 'block', fontSize: '13px', color: '#64748b', fontWeight: '600', marginBottom: '6px' }}>
-                    ملاحظات المهندس {cur.rating && cur.rating !== 'Ok' ? '(مطلوبة لأن البند ليس سليماً)' : '(اختيارية)'}
-                  </label>
-                  <textarea
-                    id={`notes-${id}`}
-                    rows={2}
-                    maxLength={MAX_NOTES}
-                    disabled={locked}
-                    value={cur.notes}
-                    onChange={(e) => setNotes(id, e.target.value)}
-                    onBlur={() => saveNotes(id)}
-                    style={{ ...fieldStyle, borderColor: needsNote ? '#f59e0b' : '#cbd5e1' }}
-                  />
-                  {!cur.rating && cur.notes.trim() && (
-                    <div style={{ fontSize: '12px', color: '#b45309', marginTop: '4px' }}>قيّم البند أولاً حتى تُحفظ الملاحظة.</div>
-                  )}
-                </div>
-
-                {/* Photo attachments (the files need the login token: AuthImage) */}
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                  {sec.photos.map((p) => (
-                    <div key={p.id} style={{ position: 'relative', width: '96px', height: '96px' }}>
-                      <AuthImage
-                        src={p.url}
-                        alt={p.caption || `صورة ${sec.nameAr}`}
-                        style={{ width: '96px', height: '96px', objectFit: 'cover', borderRadius: '8px', minHeight: '96px' }}
-                      />
-                      {!locked && (
-                        <button
-                          type="button"
-                          aria-label="حذف الصورة"
-                          onClick={() => removePhoto(p.id)}
-                          style={{ position: 'absolute', top: '4px', insetInlineStart: '4px', width: '22px', height: '22px', borderRadius: '50%', backgroundColor: 'rgba(15,23,42,0.75)', color: '#ffffff', fontSize: '13px', lineHeight: '22px', cursor: 'pointer' }}
-                        >
-                          ×
-                        </button>
-                      )}
-                    </div>
-                  ))}
-
-                  {!locked && sec.photos.length < MAX_PHOTOS_PER_SECTION && (
-                    <label
-                      style={{
-                        border: '1.5px dashed #cbd5e1',
-                        backgroundColor: '#ffffff',
-                        color: cur.rating ? 'var(--primary)' : '#94a3b8',
-                        padding: '12px 18px',
-                        borderRadius: '8px',
-                        fontSize: '13px',
-                        fontWeight: '700',
-                        cursor: cur.rating && uploadingId === null ? 'pointer' : 'not-allowed'
-                      }}
-                    >
-                      {uploadingId === id ? 'جارٍ الرفع…' : '+ إضافة صورة'}
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png"
-                        disabled={!cur.rating || uploadingId !== null}
-                        style={{ display: 'none' }}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = '';             // the same file can be chosen again
-                          addPhoto(id, file);
-                        }}
-                      />
-                    </label>
-                  )}
-                </div>
-                {!locked && !cur.rating && (
-                  <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '8px' }}>قيّم البند أولاً لتتمكن من إضافة الصور (JPG أو PNG حتى 5 ميغابايت).</div>
-                )}
-              </div>
+              <ReportSectionEditor
+                key={id}
+                section={sec}
+                open={Boolean(open[id])}
+                onToggle={() => setOpen((o) => ({ ...o, [id]: !o[id] }))}
+                locked={locked}
+                valueOf={(item) => edits[`${id}|${itemKey(item)}`] ?? savedValue(item)}
+                sectionNote={hasNote ? { text: edits[noteKey] ?? sec.notes } : null}
+                uploadingKey={uploadingKey}
+                onRate={(key, rating) => rate(id, key, rating)}
+                onNotes={(key, notes) => changeItem(id, key, { notes })}
+                onNotesBlur={(key) => saveItem(id, key)}
+                onSectionNote={(text) => setEdit(noteKey, text)}
+                onSectionNoteBlur={() => saveSectionNote(id)}
+                onAddPhoto={(key, file) => addPhoto(id, key, file)}
+                onDeletePhoto={removePhoto}
+                onDeleteItem={(item) => deleteProblem(id, item)}
+                onAddProblem={(name) => addProblem(id, name)}
+              />
             );
           })}
 
@@ -361,18 +317,18 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
               rows={4}
               maxLength={MAX_SUMMARY}
               disabled={locked}
-              value={form.summary}
-              onChange={(e) => setForm((f) => ({ ...f, summary: e.target.value }))}
+              value={summary}
+              onChange={(e) => setEdit('summary', e.target.value)}
               onBlur={saveSummary}
               style={fieldStyle}
             />
-            <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>{form.summary.length} / {MAX_SUMMARY}</div>
+            <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>{summary.length} / {MAX_SUMMARY}</div>
           </div>
         </div>
 
-        {/* Left Column: Score & Action Panel */}
-        <div style={{ position: 'sticky', top: '24px', ...card, padding: '28px 24px', textAlign: 'center' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a', marginBottom: '20px' }}>
+        {/* Left Column: Score & Action Panel (stays under the 68px portal header while scrolling) */}
+        <div style={{ position: 'sticky', top: '84px', maxHeight: 'calc(100vh - 100px)', overflowY: 'auto', ...card, padding: '24px', textAlign: 'center' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a', margin: '0 0 16px' }}>
             الدرجة العامة
           </h3>
 
@@ -396,15 +352,17 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
             </span>
           </div>
 
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '20px', lineHeight: 1.4 }}>
-            تُحسب تلقائياً من البنود التي قيّمتها.
+          <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 16px', lineHeight: 1.4 }}>
+            تُحسب من تقييم العناصر. البند «لا ينطبق» لا يدخل في الحساب.
           </p>
 
-          {/* Metrics */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px', marginBottom: '20px' }}>
+          {/* Metrics (a report issued before the checklist has no items: count its sections) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: '8px' }}>
-              <span style={{ color: '#64748b' }}>البنود المقيَّمة</span>
-              <span style={{ fontWeight: '700', color: '#0f172a' }}>{ratedCount} من {sections.length}</span>
+              <span style={{ color: '#64748b' }}>{items.length ? 'العناصر المقيَّمة' : 'البنود المقيَّمة'}</span>
+              <span style={{ fontWeight: '700', color: '#0f172a' }}>
+                {items.length ? `${ratedItems} من ${items.length}` : `${ratedSections} من ${sections.length}`}
+              </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: '8px' }}>
               <span style={{ color: '#64748b' }}>الصور المرفقة</span>
@@ -412,16 +370,22 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
             </div>
           </div>
 
+          {error && (
+            <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '10px 12px', fontSize: '12px', textAlign: 'right', marginBottom: '12px', lineHeight: 1.6 }}>
+              {error}
+            </div>
+          )}
+
           {/* What is still missing (the API's list) */}
           {!locked && (
-            <div style={{ textAlign: 'right', marginBottom: '20px', fontSize: '12px', backgroundColor: missing.length ? '#fffbeb' : '#e6f9f0', color: missing.length ? '#92400e' : '#15803d', borderRadius: '10px', padding: '10px 12px', lineHeight: 1.7 }}>
+            <div style={{ textAlign: 'right', marginBottom: '16px', fontSize: '12px', backgroundColor: missing.length ? '#fffbeb' : '#e6f9f0', color: missing.length ? '#92400e' : '#15803d', borderRadius: '10px', padding: '10px 12px', lineHeight: 1.7 }}>
               {missing.length === 0 ? (
                 <strong>التقرير مكتمل وجاهز للإصدار.</strong>
               ) : (
                 <>
                   <strong>ما بقي قبل الإصدار:</strong>
-                  <ul style={{ margin: '4px 0 0', paddingInlineStart: '18px' }}>
-                    {missing.map((m) => <li key={m}>{missingLabel(m)}</li>)}
+                  <ul style={{ margin: '4px 0 0', paddingInlineStart: '18px', maxHeight: '160px', overflowY: 'auto' }}>
+                    {missing.map((line) => <li key={line}>{line}</li>)}
                   </ul>
                 </>
               )}
@@ -459,7 +423,6 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
                 <button
                   type="button"
                   onClick={askIssue}
-                  disabled={saveState === 'saving'}
                   style={{
                     width: '100%',
                     padding: '12px',
@@ -479,7 +442,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
               <button
                 type="button"
                 onClick={saveAll}
-                disabled={saveState === 'saving' || issuing}
+                disabled={issuing}
                 style={{
                   width: '100%',
                   padding: '10px',

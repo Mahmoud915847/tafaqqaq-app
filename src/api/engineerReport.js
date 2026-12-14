@@ -5,7 +5,8 @@ import { BOOKING_CHANGED_MESSAGE } from './bookings';
 // Section ids come from GET …/report (they are different in every database): never hard-code them.
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;   // same limit as the API
-export const MAX_PHOTOS_PER_SECTION = 6;
+export const MAX_PHOTOS_PER_ITEM = 3;
+export const MAX_ITEM_NAME = 150;
 export const MAX_NOTES = 2000;
 export const MAX_SUMMARY = 4000;
 
@@ -14,9 +15,13 @@ export const RATINGS = [
   { key: 'Ok', label: 'سليم', color: '#10b981' },
   { key: 'NeedsMaintenance', label: 'يحتاج صيانة', color: '#f59e0b' },
   { key: 'Bad', label: 'حالة سيئة', color: '#ef4444' },
+  { key: 'NotApplicable', label: 'لا ينطبق', color: '#64748b' },   // the property has nothing of this kind
 ];
 
 const reportPath = (bookingId) => `/engineer/inspections/${encodeURIComponent(bookingId)}/report`;
+
+// the key of an item inside its section (checklist items exist before anything is saved)
+export const itemKey = (item) => (item.isCustom ? `i:${item.id}` : `t:${item.itemTypeId}`);
 
 // GET /engineer/inspections/{id} -> { id, status, tab, scheduledDate, isToday, canStart, officeName,
 //   client: { fullName, phone }, property: {...}, report: { status, reportNo, overallScore } | null }
@@ -25,8 +30,9 @@ export function getInspection(bookingId) {
 }
 
 // GET …/report -> { id, bookingId, reportNo, status: 'Draft' | 'Issued', summary, score, isComplete, missing: [...],
-//   sections: [{ sectionTypeId, nameAr, weight, sortOrder, rating: null | 'Ok' | 'NeedsMaintenance' | 'Bad', notes,
-//   photos: [{ id, url, caption, sortOrder }] }] }
+//   sections: [{ sectionTypeId, nameAr, weight, sortOrder, rating, notes, photos: [{ id, url, caption, sortOrder }],
+//   items: [{ id: null | guid, itemTypeId: null | guid, nameAr, isCustom, rating, notes, photos }] }] }
+// `photos` of a section holds every photo, the items' photos too. A section with items takes its rating from them.
 export function getReport(bookingId) {
   return api(reportPath(bookingId));
 }
@@ -44,15 +50,28 @@ export function openReport(bookingId) {
   });
 }
 
-// PUT …/report { summary?, sections?: [{ sectionTypeId, rating, notes }] } -> the report
+// PUT …/report { summary?, sections?: [{ sectionTypeId, rating?, notes }] } -> the report
+// (a section with saved items refuses `rating`: send only its notes)
 export function saveReport(bookingId, body) {
   return api(reportPath(bookingId), { method: 'PUT', body });
 }
 
-// POST …/report/sections/{sectionTypeId}/photos (multipart: file, caption?) -> { id, url, caption, sortOrder }
-export function uploadPhoto(bookingId, sectionTypeId, file) {
+// PUT …/report/sections/{sectionTypeId}/items { itemTypeId? | itemId?, name?, rating, notes } -> the report.
+// Neither id + a name adds an extra problem. rating and notes replace what was saved.
+export function saveReportItem(bookingId, sectionTypeId, body) {
+  return api(`${reportPath(bookingId)}/sections/${encodeURIComponent(sectionTypeId)}/items`, { method: 'PUT', body });
+}
+
+// DELETE …/report/items/{itemId}: an extra problem and its photos -> the report
+export function deleteReportItem(bookingId, itemId) {
+  return api(`${reportPath(bookingId)}/items/${encodeURIComponent(itemId)}`, { method: 'DELETE' });
+}
+
+// POST …/report/sections/{sectionTypeId}/photos (multipart: file, itemId) -> { id, url, caption, sortOrder }
+export function uploadPhoto(bookingId, sectionTypeId, itemId, file) {
   const form = new FormData();
   form.append('file', file);
+  form.append('itemId', itemId);
   return api(`${reportPath(bookingId)}/sections/${encodeURIComponent(sectionTypeId)}/photos`, { method: 'POST', form });
 }
 
@@ -66,11 +85,30 @@ export function issueReport(bookingId) {
   return api(`${reportPath(bookingId)}/issue`, { method: 'POST' });
 }
 
-// One entry of the report's `missing` list, in Arabic: a section name, "NOTES:<name>" or "SUMMARY"
-export function missingLabel(item) {
-  if (item === 'SUMMARY') return 'اكتب الملخص العام';
-  if (item.startsWith('NOTES:')) return `اكتب ملاحظة لبند «${item.slice(6)}»`;
-  return `قيّم بند «${item}»`;
+// The report's `missing` list as Arabic lines. Entries: a section name, "NOTES:<section>", "ITEM:<section>/<item>",
+// "ITEM_NOTES:<section>/<item>", "NOTHING_APPLICABLE", "SUMMARY". Unrated items are counted per section.
+export function missingLines(missing) {
+  const unrated = new Map();   // section -> names of its unrated items
+  const split = (text) => [text.slice(0, text.indexOf('/')), text.slice(text.indexOf('/') + 1)];
+  missing.filter((m) => m.startsWith('ITEM:')).forEach((m) => {
+    const [section, item] = split(m.slice(5));
+    unrated.set(section, [...(unrated.get(section) ?? []), item]);
+  });
+
+  const lines = [...unrated].map(([section, items]) => (
+    items.length === 1 ? `قيّم «${items[0]}» في «${section}»` : `«${section}»: عناصر دون تقييم (${items.length})`
+  ));
+  missing.forEach((m) => {
+    if (m.startsWith('ITEM:')) return;
+    if (m === 'SUMMARY') lines.push('اكتب الملخص العام');
+    else if (m === 'NOTHING_APPLICABLE') lines.push('كل العناصر «لا ينطبق»: قيّم عنصراً واحداً على الأقل');
+    else if (m.startsWith('ITEM_NOTES:')) {
+      const [section, item] = split(m.slice(11));
+      lines.push(`اكتب ملاحظة لـ«${item}» في «${section}»`);
+    } else if (m.startsWith('NOTES:')) lines.push(`اكتب ملاحظة لبند «${m.slice(6)}»`);
+    else lines.push(`قيّم عناصر «${m}»`);
+  });
+  return lines;
 }
 
 // Arabic message for every call of the report screen. After a 409 the page reloads the report.
@@ -82,9 +120,14 @@ export function reportErrorMessage(err) {
     case 'REPORT_INCOMPLETE': return 'التقرير غير مكتمل بعد. أكمل البنود الناقصة ثم أصدره.';
     case 'UNKNOWN_SECTION': return 'هذا البند غير موجود. أعد تحميل الصفحة.';
     case 'DUPLICATE_SECTION': return 'تكرّر أحد البنود. أعد تحميل الصفحة.';
-    case 'INVALID_RATING': return 'التقييم غير صالح. اختر سليم أو يحتاج صيانة أو حالة سيئة.';
+    case 'INVALID_RATING': return 'التقييم غير صالح. أعد تحميل الصفحة.';
+    case 'UNKNOWN_ITEM': return 'هذا العنصر لم يعد موجوداً. أعد تحميل الصفحة.';
+    case 'NAME_REQUIRED': return 'اكتب اسم المشكلة.';
+    case 'DUPLICATE_ITEM': return 'هذه المشكلة مضافة في هذا البند من قبل.';
+    case 'TOO_MANY_ITEMS': return 'وصلت للحد الأقصى من المشاكل الإضافية في هذا البند (10).';
+    case 'SECTION_HAS_ITEMS': return 'تقييم هذا البند يُحسب من عناصره. أعد تحميل الصفحة.';
     case 'SECTION_NOT_SAVED': return 'قيّم هذا البند أولاً ثم أضف الصور.';
-    case 'TOO_MANY_PHOTOS': return `يمكن إضافة ${MAX_PHOTOS_PER_SECTION} صور كحد أقصى لكل بند.`;
+    case 'TOO_MANY_PHOTOS': return `يمكن إضافة ${MAX_PHOTOS_PER_ITEM} صور كحد أقصى لكل عنصر.`;
     case 'EMPTY_FILE': return 'الملف فارغ. اختر صورة أخرى.';
     case 'FILE_TOO_LARGE': return 'حجم الصورة أكبر من 5 ميغابايت.';
     case 'NOT_AN_IMAGE': return 'يُسمح بصور JPG أو PNG فقط.';
