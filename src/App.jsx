@@ -41,11 +41,14 @@ import AddEngineer from './Pages/company/AddEngineer';
 // Engineer Portal Pages
 import EngineerInspections from './Pages/engineer/EngineerInspections';
 import WriteReport from './Pages/engineer/WriteReport';
+import OfficeReport from './Pages/company/OfficeReport';
+import OfficeReviews from './Pages/company/OfficeReviews';
 
 // Admin Portal Pages
 import AdminRequests from './Pages/admin/AdminRequests';
 import AdminRequestDetails from './Pages/admin/AdminRequestDetails';
 import AdminOffices from './Pages/admin/AdminOffices';
+import AdminReviews from './Pages/admin/AdminReviews';
 import RequireRole from './components/RequireRole';
 
 function App() {
@@ -63,7 +66,6 @@ function App() {
           <Route path="/book-inspection" element={<BookInspection />} />
           <Route path="/bookings" element={<MyBookings />} />
           <Route path="/booking/:id" element={<BookingDetails />} />
-          <Route path="/payment" element={<Payment />} />
           <Route path="/payment/:id" element={<Payment />} />
           <Route path="/report/:id" element={<InspectionReport />} />
         </Route>
@@ -85,10 +87,12 @@ function App() {
           <Route element={<OfficeLayout />}>
             <Route path="/company/dashboard" element={<CompanyDashboard />} />
             <Route path="/company/orders" element={<CompanyOrders />} />
+            <Route path="/company/orders/:id/report" element={<OfficeReport />} />
             <Route path="/company/prices" element={<OfficePrices />} />
             <Route path="/company/schedule" element={<OfficeSchedule />} />
             <Route path="/company/engineers" element={<OfficeEngineers />} />
             <Route path="/company/engineers/add" element={<AddEngineer />} />
+            <Route path="/company/reviews" element={<OfficeReviews />} />
             <Route path="/company/info" element={<OfficeInfo />} />
           </Route>
           {/* old addresses */}
@@ -100,7 +104,6 @@ function App() {
         <Route element={<RequireRole roles={['Engineer']} />}>
           <Route element={<EngineerLayout />}>
             <Route path="/engineer/inspections" element={<EngineerInspections />} />
-            <Route path="/engineer/write-report" element={<WriteReport />} />
             <Route path="/engineer/write-report/:id" element={<WriteReport />} />
             <Route path="/engineer/profile" element={<EngineerProfile />} />
           </Route>
@@ -112,6 +115,7 @@ function App() {
             <Route path="/admin/requests" element={<AdminRequests />} />
             <Route path="/admin/request/:id" element={<AdminRequestDetails />} />
             <Route path="/admin/offices" element={<AdminOffices />} />
+            <Route path="/admin/reviews" element={<AdminReviews />} />
             <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
           </Route>
         </Route>

@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import {
-  getOffice, formatPrice, formatTime, memberSinceYear, officeErrorMessage,
+  getOffice, formatPricePerM2, formatTime, memberSinceYear, officeErrorMessage,
   propertyTypeLabel, weekdayLabel,
 } from '../../api/offices';
+import ReviewList from '../../components/ReviewList';
+import { getOfficeReviews } from '../../api/reviews';
 import { useCompare, MAX_COMPARE } from '../../hooks/useCompare';
 
 const cardStyle = {
@@ -62,6 +64,8 @@ export default function CompanyDetails() {
   const [reloadKey, setReloadKey] = useState(0);
   const [result, setResult] = useState({ key: null, office: null, error: null });
   const [compareMsg, setCompareMsg] = useState('');
+
+  const fetchReviews = useCallback((page) => getOfficeReviews(id, { page }), [id]);
 
   const requestKey = `${id}|${reloadKey}`;
   const loading = result.key !== requestKey;
@@ -126,7 +130,7 @@ export default function CompanyDetails() {
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>ابتداءً من</div>
             <div style={{ fontSize: '32px', fontWeight: '800', color: '#0d6e75', marginBottom: '12px' }}>
-              {formatPrice(office.startingPrice)}
+              {formatPricePerM2(office.startingPricePerM2)}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <button
@@ -270,30 +274,26 @@ export default function CompanyDetails() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
               {office.prices.map((p) => (
                 <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
-                  <span style={{ fontWeight: '800', color: '#0d6e75' }}>{formatPrice(p.price)}</span>
+                  <span style={{ fontWeight: '800', color: '#0d6e75' }}>{formatPricePerM2(p.pricePerM2)}</span>
                   <span style={{ color: '#334155', fontWeight: '500' }}>
-                    {propertyTypeLabel(p.propertyType)}{p.sizeBand ? ` (${p.sizeBand})` : ''}
+                    {propertyTypeLabel(p.propertyType)}
                   </span>
                 </div>
               ))}
             </div>
 
             <p style={{ fontSize: '11px', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
-              السعر النهائي بتحدده الشركة بعد مراجعة تفاصيل العقار، وبتوصلك إشعار للموافقة عليه قبل الدفع.
+              السعر المبدئي = سعر المتر المربع × مساحة العقار. السعر النهائي بتحدده الشركة بعد مراجعة تفاصيل العقار، وبتوصلك إشعار للموافقة عليه قبل الدفع.
             </p>
           </div>
         </div>
 
-        {/* Reviews: real reviews come with Person B's work */}
+        {/* Reviews (public list, GET /offices/{id}/reviews) */}
         <div>
           <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0c232f', marginBottom: '18px' }}>
             آراء العملاء
           </h2>
-          <div style={{ ...cardStyle, textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
-            {office.ratingCount > 0
-              ? `${office.ratingCount} تقييم بمتوسط ${Number(office.ratingAvg).toFixed(1)} من 5. ستظهر تفاصيل الآراء هنا قريباً.`
-              : 'لا توجد آراء بعد. ستظهر آراء العملاء هنا بعد أول فحص مكتمل.'}
-          </div>
+          <ReviewList fetchPage={fetchReviews} emptyText="لا توجد آراء بعد. ستظهر آراء العملاء هنا بعد أول فحص مكتمل." />
         </div>
       </>
     );

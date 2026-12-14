@@ -122,7 +122,10 @@ export default function AdminOffices() {
     setNotice(null);
     try {
       const response = await suspendOffice(suspending.id, text);
-      setNotice({ ok: response.emailSent, text: `تم تعليق حساب ${suspending.name}.${emailNote(response.emailSent)}` });
+      const cancelled = response.cancelledBookings
+        ? ` أُلغي ${response.cancelledBookings} طلب غير مدفوع وأُبلغ العملاء.`
+        : '';
+      setNotice({ ok: response.emailSent, text: `تم تعليق حساب ${suspending.name}.${cancelled}${emailNote(response.emailSent)}` });
       setSuspending(null);
       refresh();
     } catch (err) {

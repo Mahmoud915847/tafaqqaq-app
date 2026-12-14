@@ -4,7 +4,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import {
-  compareOffices, formatPrice, memberSinceYear, officeErrorMessage, propertyTypeLabel,
+  compareOffices, formatPricePerM2, memberSinceYear, officeErrorMessage, propertyTypeLabel,
 } from '../../api/offices';
 import { useCompare, removeManyFromCompare, MIN_COMPARE, MAX_COMPARE } from '../../hooks/useCompare';
 
@@ -114,12 +114,12 @@ export default function CompareCompanies() {
       { label: 'المدينة', best: new Set(), show: (o) => o.city },
       { label: 'عدد المهندسين', best: bestIds(offices, (o) => o.engineerCount, higher), show: (o) => o.engineerCount },
       { label: 'عضو في تفقّد منذ', best: new Set(), show: (o) => memberSinceYear(o.memberSince) ?? '—' },
-      { label: 'ابتداءً من', best: bestIds(offices, (o) => o.startingPrice, lower), show: (o) => formatPrice(o.startingPrice), price: true },
-      // One row per property type that at least one of these offices prices (cheapest price for that type)
+      { label: 'ابتداءً من', best: bestIds(offices, (o) => o.startingPricePerM2, lower), show: (o) => formatPricePerM2(o.startingPricePerM2), price: true },
+      // One row per property type that at least one of these offices prices (price per m² for that type)
       ...data.propertyTypes.map((type) => ({
         label: `فحص ${propertyTypeLabel(type)}`,
-        best: bestIds(offices, (o) => o.cheapestByType?.[type] ?? null, lower),
-        show: (o) => (o.cheapestByType?.[type] !== undefined ? formatPrice(o.cheapestByType[type]) : 'غير متوفر'),
+        best: bestIds(offices, (o) => o.pricePerM2ByType?.[type] ?? null, lower),
+        show: (o) => (o.pricePerM2ByType?.[type] !== undefined ? formatPricePerM2(o.pricePerM2ByType[type]) : 'غير متوفر'),
         price: true,
       })),
       { label: 'السعة اليومية', best: bestIds(offices, (o) => o.dailyCapacity, higher), show: (o) => `${o.dailyCapacity} فحوصات` },

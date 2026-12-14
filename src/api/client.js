@@ -80,3 +80,39 @@ export async function api(path, { method = 'GET', body, form } = {}) {
 
   return data;
 }
+
+// ---------- files that need the login token ----------
+// An <img src> can't send the Authorization header, so we fetch the file ourselves and use the Blob.
+// path is a server-root path exactly as the API returns it, e.g. '/api/report-photos/{id}'
+// (it already contains /api, so it is joined to the server origin, not to VITE_API_URL).
+// Returns the Blob. Errors have the same shape as api().
+export async function apiBlob(path) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch(`${new URL(API_URL).origin}${path}`, { headers });
+  } catch {
+    throw { status: 0, message: 'تعذّر الاتصال بالخادم. تأكد أنه يعمل.' };
+  }
+
+  if (!res.ok) {
+    if (res.status === 401 && token) clearSession();
+
+    let data;
+    try {
+      data = JSON.parse(await res.text());
+    } catch {
+      data = null;                   // not JSON (or empty)
+    }
+    throw {
+      status: res.status,
+      code: data?.code,
+      message: data?.message ?? 'حدث خطأ غير متوقع.',
+    };
+  }
+
+  return res.blob();
+}

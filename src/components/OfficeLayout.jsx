@@ -9,6 +9,7 @@ const SECTIONS = [
     links: [
       { label: 'لوحة التحكم', path: '/company/dashboard', icon: 'dashboard' },
       { label: 'الطلبات والتعيين', path: '/company/orders', icon: 'orders' },
+      { label: 'آراء العملاء', path: '/company/reviews', icon: 'star' },
     ],
   },
   {

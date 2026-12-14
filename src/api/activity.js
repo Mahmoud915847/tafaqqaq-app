@@ -1,14 +1,28 @@
-import { formatPrice, propertyTypeLabel } from './offices';
+import { formatPrice, formatPricePerM2, propertyTypeLabel } from './offices';
 
 // Audit log rows -> Arabic. Used by the office dashboard (and later the admin log).
 // A row is { action, oldValue, newValue, createdAt (UTC) }.
 
-// The backend writes prices as "Apartment (حتى 120 م²): 60 JOD"
+// The backend writes prices as "Apartment: 0.5 JOD/m2". Older rows are "Apartment (حتى 120 م²): 60 JOD".
 function priceText(value) {
-  const match = /^(\w+)(?: \((.*)\))?: ([\d.]+) JOD$/.exec(value ?? '');
+  const match = /^(\w+)(?: \((.*)\))?: ([\d.]+) JOD(\/m2)?$/.exec(value ?? '');
   if (!match) return value ?? '';
-  const [, type, band, price] = match;
-  return `${propertyTypeLabel(type)}${band ? ` · ${band}` : ''} — ${formatPrice(Number(price))}`;
+  const [, type, band, price, perM2] = match;
+  const amount = perM2 ? formatPricePerM2(Number(price)) : formatPrice(Number(price));
+  return `${propertyTypeLabel(type)}${band ? ` · ${band}` : ''} — ${amount}`;
+}
+
+// Value formats written by the booking and report code. A value that doesn't match is shown as it is.
+// BookingAccepted newValue: "2026-12-05: م. سامر الخطيب, 60 JOD"  (date: engineer, final price)
+function acceptedParts(value) {
+  const match = /^(\d{4}-\d{2}-\d{2}): (.+), ([\d.]+) JOD$/.exec(value ?? '');
+  return match ? { date: match[1], engineer: match[2], price: Number(match[3]) } : null;
+}
+
+// ReportIssued newValue: "RPT-2026-0001: 85/100"
+function reportParts(value) {
+  const match = /^(.+): ([\d.]+)\/100$/.exec(value ?? '');
+  return match ? { reportNo: match[1], score: match[2] } : null;
 }
 
 const SENTENCES = {
@@ -28,6 +42,27 @@ const SENTENCES = {
   EngineerAdded: (r) => `أضيف المهندس ${r.newValue}`,
   EngineerDeactivated: (r) => `تعطّل حساب المهندس ${r.newValue}`,
   EngineerReactivated: (r) => `أعيد تفعيل حساب المهندس ${r.newValue}`,
+  BookingAccepted: (r) => {
+    const p = acceptedParts(r.newValue);
+    return p
+      ? `قبل المكتب طلب فحص بتاريخ ${p.date} وعيّن ${p.engineer} بسعر ${formatPrice(p.price)}`
+      : `قبل المكتب طلب فحص${r.newValue ? `: ${r.newValue}` : ''}`;
+  },
+  BookingRejected: (r) => {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(r.oldValue ?? '') ? r.oldValue : null;
+    return `رفض المكتب طلب فحص${date ? ` بتاريخ ${date}` : ''}${r.newValue ? `، السبب: ${r.newValue}` : ''}`;
+  },
+  ReportIssued: (r) => {
+    const p = reportParts(r.newValue);
+    return p
+      ? `صدر تقرير الفحص ${p.reportNo} بتقييم ${p.score}/100`
+      : `صدر تقرير فحص${r.newValue ? `: ${r.newValue}` : ''}`;
+  },
+  ReviewCommentHidden: (r) => {
+    // newValue is "<review id>: <reason>"
+    const reason = (r.newValue ?? '').replace(/^[0-9a-f-]{36}:\s*/i, '');
+    return `أخفى الأدمن تعليقاً في تقييم لهذا المكتب${reason ? `، السبب: ${reason}` : ''}`;
+  },
 };
 
 // short names for the filter list
@@ -47,6 +82,10 @@ const LABELS = {
   EngineerAdded: 'إضافة مهندس',
   EngineerDeactivated: 'تعطيل مهندس',
   EngineerReactivated: 'إعادة تفعيل مهندس',
+  BookingAccepted: 'قبول طلب فحص',
+  BookingRejected: 'رفض طلب فحص',
+  ReportIssued: 'إصدار تقرير',
+  ReviewCommentHidden: 'إخفاء تعليق تقييم',
 };
 
 export function actionLabel(action) {

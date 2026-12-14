@@ -1,0 +1,191 @@
+import React from 'react';
+import AuthImage from './AuthImage';
+import { propertyTypeLabel } from '../api/offices';
+import { formatBookingDate } from '../api/bookings';
+import { ratingBadge, urgencyBadge, reportCard } from '../api/reportView';
+
+// The read-only body of a report (score, summary, details, sections with photos).
+// Used by the client's report page and the office's report page. `report` is the API's report view.
+
+function scoreColor(score) {
+  if (score >= 75) return '#10b981';
+  if (score >= 50) return '#f59e0b';
+  return '#ef4444';
+}
+
+function ScoreRing({ score }) {
+  const circumference = 226;   // 2 * pi * 36
+  const value = Math.max(0, Math.min(100, score ?? 0));
+  return (
+    <div style={{ position: 'relative', width: '84px', height: '84px', flexShrink: 0 }}>
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="36" fill="none" stroke="#e2e8f0" strokeWidth="6" />
+        {score != null && (
+          <circle
+            cx="42" cy="42" r="36" fill="none" stroke={scoreColor(value)} strokeWidth="6"
+            strokeDasharray={circumference} strokeDashoffset={circumference * (1 - value / 100)}
+            strokeLinecap="round" transform="rotate(-90 42 42)"
+          />
+        )}
+      </svg>
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <span style={{ fontSize: '24px', fontWeight: '800', color: '#0c232f', lineHeight: 1 }}>{score ?? '—'}</span>
+        <span style={{ fontSize: '10px', color: '#64748b' }}>من 100</span>
+      </div>
+    </div>
+  );
+}
+
+function Detail({ label, value }) {
+  return (
+    <div>
+      <span style={{ color: '#64748b' }}>{label}: </span>
+      <span style={{ fontWeight: '700', color: '#0c232f' }}>{value}</span>
+    </div>
+  );
+}
+
+const aiLabel = { fontSize: '11px', color: '#64748b', fontWeight: '600' };
+
+// The AI's plain-words explanation of what the engineer wrote (the engineer's own note stays above it)
+function SectionExplanation({ explanation }) {
+  const badge = urgencyBadge(explanation.urgency);
+  return (
+    <div style={{ backgroundColor: '#f5f9fa', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 16px', margin: '0 0 16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+        <span style={{ fontSize: '13px', fontWeight: '800', color: '#0d6e75' }}>الشرح المفصّل</span>
+        <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '11px', fontWeight: '700', padding: '2px 10px', borderRadius: '10px' }}>
+          {badge.label}
+        </span>
+      </div>
+      {explanation.explanation && <p style={{ fontSize: '13px', color: '#0c232f', margin: '0 0 8px' }}>{explanation.explanation}</p>}
+      {explanation.meaning && (
+        <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 8px' }}>
+          <strong style={{ color: '#0c232f' }}>ماذا يعني لك: </strong>{explanation.meaning}
+        </p>
+      )}
+      {explanation.action && (
+        <p style={{ fontSize: '13px', color: '#475569', margin: 0 }}>
+          <strong style={{ color: '#0c232f' }}>الإجراء المقترح: </strong>{explanation.action}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Overview and the sections that need action (most urgent first, in the order the API sends them)
+function AiOverview({ ai, sections }) {
+  return (
+    <div style={{ ...reportCard, marginBottom: '20px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+        <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>نظرة عامة مبسّطة</h3>
+        <span style={aiLabel}>بمساعدة الذكاء الاصطناعي</span>
+      </div>
+      <p style={{ fontSize: '14px', color: '#0c232f', margin: 0, whiteSpace: 'pre-wrap' }}>{ai.overview}</p>
+
+      {ai.priorities.length > 0 && (
+        <div style={{ marginTop: '18px' }}>
+          <h4 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', margin: '0 0 10px' }}>الأولويات والتوصيات</h4>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {ai.priorities.map((p) => {
+              const badge = urgencyBadge(p.urgency);
+              const name = sections.find((s) => s.sectionTypeId === p.sectionTypeId)?.nameAr;
+              return (
+                <div key={p.sectionTypeId} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '13px' }}>
+                  <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '11px', fontWeight: '700', padding: '2px 10px', borderRadius: '10px', flexShrink: 0 }}>
+                    {badge.label}
+                  </span>
+                  <span style={{ color: '#475569' }}>
+                    {name && <strong style={{ color: '#0c232f' }}>{name}: </strong>}{p.reason}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SectionCard({ section, explanation }) {
+  const badge = ratingBadge(section.rating);
+  return (
+    <div style={reportCard}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+        <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>{section.nameAr}</h3>
+        <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '10px' }}>
+          {badge.label}
+        </span>
+      </div>
+      <p style={{ fontSize: '13px', color: section.notes ? '#475569' : '#94a3b8', margin: '0 0 16px', whiteSpace: 'pre-wrap' }}>
+        {section.notes || 'لا توجد ملاحظات على هذا البند.'}
+      </p>
+      {explanation && <SectionExplanation explanation={explanation} />}
+      {section.photos.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' }}>
+          {section.photos.map((p) => (
+            <AuthImage
+              key={p.id}
+              src={p.url}
+              alt={p.caption || `صورة من بند ${section.nameAr}`}
+              style={{ width: '100%', height: '110px', objectFit: 'cover', borderRadius: '8px' }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ReportBody({ report }) {
+  const p = report.property;
+  const sections = [...report.sections].sort((a, b) => a.sortOrder - b.sortOrder);
+  const ai = report.aiStatus === 'Ready' ? report.aiExplanation : null;   // only when the API has it ready
+  return (
+    <>
+      <div style={{ ...reportCard, padding: '28px 36px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '24px', flexWrap: 'wrap' }}>
+        <ScoreRing score={report.overallScore} />
+
+        <div style={{ flex: 1, minWidth: '220px', textAlign: 'center' }}>
+          <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '6px' }}>الملخص العام</div>
+          <div style={{ fontSize: '14px', color: '#0c232f', whiteSpace: 'pre-wrap' }}>
+            {report.summary || 'لا يوجد ملخص.'}
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
+          <Detail label="الشركة" value={report.officeName} />
+          <Detail label="المهندس" value={`${report.engineerName} (${report.engineerSpecialty})`} />
+          <Detail label="تاريخ الفحص" value={formatBookingDate(report.inspectionDate)} />
+          <Detail label="العقار" value={`${propertyTypeLabel(p.type)} • ${p.areaM2} م²${p.floor != null ? ` • الطابق ${p.floor}` : ''}`} />
+          {p.buildingAge != null && <Detail label="عمر البناء" value={`${p.buildingAge} سنة`} />}
+        </div>
+      </div>
+
+      {report.aiStatus === 'Pending' && (
+        <div style={{ backgroundColor: '#e0f0f2', color: '#0d6e75', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+          جارٍ إعداد الشرح المفصّل لنتائج الفحص، وسيظهر هنا خلال دقائق. حدّث الصفحة بعد قليل.
+        </div>
+      )}
+
+      {ai && <AiOverview ai={ai} sections={sections} />}
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
+        {sections.map((s) => (
+          <SectionCard
+            key={s.sectionTypeId}
+            section={s}
+            explanation={ai?.sections.find((x) => x.sectionTypeId === s.sectionTypeId)}
+          />
+        ))}
+      </div>
+
+      {ai && (
+        <p style={{ ...aiLabel, textAlign: 'center', margin: '0 0 12px' }}>
+          الشرح المفصّل أُعدّ بمساعدة الذكاء الاصطناعي اعتماداً على تقييم المهندس وملاحظاته فقط، ولا يحلّ محلّ تقييمه الفني.
+        </p>
+      )}
+    </>
+  );
+}

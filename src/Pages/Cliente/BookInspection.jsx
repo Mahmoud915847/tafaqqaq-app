@@ -1,12 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
-import { getOffice, formatPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
+import BookingCalendar from '../../components/BookingCalendar';
+import { isAllowedMapLink, LOCATION_URL_MAX, LOCATION_LINK_MESSAGE, LOCATION_REQUIRED_MESSAGE } from '../../api/location';
+import { getOffice, formatPrice, formatPricePerM2, totalPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
 import {
   createBooking, bookableDates, formatBookingDate, bookingNumber, bookingErrorMessage, MAX_DAYS_AHEAD,
 } from '../../api/bookings';
+
+// Leaflet is loaded only when this page opens, not with the rest of the app
+const LocationPicker = lazy(() => import('../../components/LocationPicker'));
 
 const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' };
 const inputStyle = {
@@ -77,7 +82,7 @@ export default function BookInspection() {
   const loadError = loading ? null : result.error;
 
   // ----- form -----
-  const [priceId, setPriceId] = useState('');
+  const [propertyType, setPropertyType] = useState('');
   const [area, setArea] = useState('');
   const [floor, setFloor] = useState('');
   const [bedrooms, setBedrooms] = useState('');
@@ -86,6 +91,8 @@ export default function BookInspection() {
   const [hasElevator, setHasElevator] = useState(false);
   const [hasParking, setHasParking] = useState(false);
   const [address, setAddress] = useState('');
+  const [pin, setPin] = useState(null);            // { lat, lng } chosen on the map, or null
+  const [locationUrl, setLocationUrl] = useState('');
   const [date, setDate] = useState('');
   const [fullDates, setFullDates] = useState([]);   // days the backend said are FULLY_BOOKED
 
@@ -95,12 +102,14 @@ export default function BookInspection() {
 
   const dates = useMemo(() => bookableDates(office?.workingHours), [office]);
   // A choice that is no longer offered (office reloaded) counts as not chosen
-  const selectedPrice = office?.prices.find((p) => p.id === priceId) ?? null;
+  const selectedPrice = office?.prices.find((p) => p.propertyType === propertyType) ?? null;
+  // live preview of the starting price (the server calculates the real one)
+  const previewTotal = selectedPrice ? totalPrice(selectedPrice.pricePerM2, area) : null;
   const selectedDate = dates.some((d) => d.value === date) && !fullDates.includes(date) ? date : '';
   const isLand = selectedPrice?.propertyType === 'Land';
 
   const validate = () => {
-    if (!selectedPrice) return 'اختر نوع العقار والمساحة من قائمة أسعار الشركة.';
+    if (!selectedPrice) return 'اختر نوع العقار من الأنواع التي تفحصها الشركة.';
     const values = { areaM2: parseNumber(area, false) };
     if (!isLand) {
       values.floor = parseNumber(floor, true);
@@ -117,6 +126,8 @@ export default function BookInspection() {
     }
     const cleanAddress = address.trim();
     if (cleanAddress.length < 5 || cleanAddress.length > 300) return 'أدخل عنوان العقار (5 أحرف على الأقل).';
+    if (!pin && !locationUrl.trim()) return LOCATION_REQUIRED_MESSAGE;
+    if (locationUrl.trim() && !isAllowedMapLink(locationUrl)) return LOCATION_LINK_MESSAGE;
     if (!selectedDate) return 'اختر تاريخ الفحص.';
     return { values, cleanAddress };
   };
@@ -133,7 +144,7 @@ export default function BookInspection() {
     const { values, cleanAddress } = checked;
     const body = {
       officeId: office.id,
-      officePriceId: selectedPrice.id,
+      propertyType: selectedPrice.propertyType,
       scheduledDate: selectedDate,
       property: {
         areaM2: values.areaM2,
@@ -144,8 +155,9 @@ export default function BookInspection() {
         hasElevator: isLand ? false : hasElevator,
         hasParking: isLand ? false : hasParking,
         address: cleanAddress,
-        lat: null,   // the map comes later; the backend needs both or neither
-        lng: null,
+        lat: pin ? Number(pin.lat.toFixed(6)) : null,   // the backend needs both or neither
+        lng: pin ? Number(pin.lng.toFixed(6)) : null,
+        locationUrl: locationUrl.trim() || null,
       },
     };
 
@@ -189,10 +201,21 @@ export default function BookInspection() {
           رقم الطلب <span style={{ fontWeight: '800', color: '#0c232f', direction: 'ltr', display: 'inline-block' }}>#{bookingNumber(booking.id)}</span>
         </p>
 
+        {/* The request is only sent: the office has not accepted it yet */}
+        <div role="status" style={{ textAlign: 'right', backgroundColor: '#fef3c7', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px' }}>
+          <div style={{ fontSize: '13px', fontWeight: '800', color: '#b45309', marginBottom: '4px' }}>
+            طلبك انرسل للشركة، لكن لسا ما انقبل.
+          </div>
+          <p style={{ fontSize: '12px', color: '#92400e', margin: 0, lineHeight: 1.7 }}>
+            لازم الشركة تراجع الطلب وتقبله أو ترفضه. ما بتقدر تدفع قبل ما تقبل الشركة وتحدد السعر النهائي وتوافق عليه. بيوصلك إيميل لما ترد الشركة، وبتقدر تتابع حالة الطلب من «حجوزاتي».
+          </p>
+        </div>
+
         <div style={{ textAlign: 'right', backgroundColor: '#f8fafc', borderRadius: '10px', padding: '16px 18px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
           {[
             ['الشركة', booking.officeName],
-            ['العقار', `${propertyTypeLabel(booking.propertyType)}${booking.sizeBand ? ` · ${booking.sizeBand}` : ''}`],
+            ['العقار', `${propertyTypeLabel(booking.propertyType)} · ${booking.areaM2} م²`],
+            ['سعر المتر المربع', formatPricePerM2(booking.pricePerM2)],
             ['موعد الفحص', formatBookingDate(booking.scheduledDate)],
             ['السعر المبدئي', formatPrice(booking.initialPrice)],
             ['الحالة', 'بانتظار رد الشركة'],
@@ -248,13 +271,13 @@ export default function BookInspection() {
             </h2>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {/* Row 1: price row (property type + size band) and area */}
+              {/* Row 1: property type (the office's price per m²) and area */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <div>
-                  <label style={labelStyle}>نوع العقار والمساحة</label>
-                  <select value={selectedPrice ? priceId : ''} onChange={(e) => setPriceId(e.target.value)} style={inputStyle}>
-                    <option value="">اختر من قائمة أسعار الشركة</option>
-                    {office.prices.map((p) => <option key={p.id} value={p.id}>{priceRowLabel(p)}</option>)}
+                  <label style={labelStyle}>نوع العقار</label>
+                  <select value={selectedPrice ? propertyType : ''} onChange={(e) => setPropertyType(e.target.value)} style={inputStyle}>
+                    <option value="">اختر نوع العقار</option>
+                    {office.prices.map((p) => <option key={p.id} value={p.propertyType}>{priceRowLabel(p)}</option>)}
                   </select>
                 </div>
 
@@ -326,29 +349,31 @@ export default function BookInspection() {
                   placeholder="مثال: خلدا، شارع وصفي التل، عمارة 12" style={inputStyle} />
               </div>
 
-              {/* Map placeholder matching 09 Book Inspection.png (pin selection comes later) */}
-              <div style={{
-                backgroundColor: '#f1f5f9', borderRadius: '10px', height: '120px',
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                gap: '6px', color: '#64748b', fontSize: '13px', border: '1px dashed #cbd5e1'
-              }}>
-                <span style={{ fontSize: '22px' }}>📍</span>
-                <span>تحديد الموقع على الخريطة (قريباً)</span>
+              {/* The pin on the map: loaded on demand so Leaflet stays out of the main bundle. The pin or the link is required. */}
+              <div>
+                <label style={labelStyle}>موقع العقار على الخريطة</label>
+                <Suspense fallback={<div style={{ height: '280px', borderRadius: '10px', backgroundColor: '#f1f5f9' }} />}>
+                  <LocationPicker value={pin} onChange={setPin} />
+                </Suspense>
+              </div>
+
+              <div>
+                <label style={labelStyle}>رابط الموقع</label>
+                <input type="url" dir="ltr" maxLength={LOCATION_URL_MAX} value={locationUrl} onChange={(e) => setLocationUrl(e.target.value)}
+                  placeholder="https://maps.app.goo.gl/..." style={{ ...inputStyle, textAlign: 'left' }} />
+                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                  يلزم تحديد الموقع على الخريطة أو لصق رابطه (أحدهما على الأقل، أو الاثنان معاً). الروابط المقبولة: خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.
+                </div>
               </div>
 
               <div>
                 <label style={labelStyle}>تاريخ الفحص</label>
-                <select value={selectedDate} onChange={(e) => setDate(e.target.value)} style={inputStyle}>
-                  <option value="">اختر يوماً</option>
-                  {dates.map((d) => {
-                    const full = fullDates.includes(d.value);
-                    return (
-                      <option key={d.value} value={d.value} disabled={full}>
-                        {d.label}{full ? ' (محجوز بالكامل)' : ''}
-                      </option>
-                    );
-                  })}
-                </select>
+                <BookingCalendar dates={dates} fullDates={fullDates} value={selectedDate} onChange={setDate} />
+                {selectedDate && (
+                  <div style={{ fontSize: '13px', fontWeight: '700', color: '#0d6e75', marginTop: '8px' }}>
+                    اليوم المختار: {formatBookingDate(selectedDate)}
+                  </div>
+                )}
                 <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
                   من الغد حتى {MAX_DAYS_AHEAD} يوماً، وفقط في أيام دوام الشركة ({openDayNames} أيام بالأسبوع).
                 </div>
@@ -358,7 +383,8 @@ export default function BookInspection() {
         </div>
 
         {/* Left Column: ملخص الحجز Card matching 09 Book Inspection.png */}
-        <div style={{ ...cardStyle, padding: '24px' }}>
+        {/* Stays in view under the navbar (76px high) while the form scrolls; scrolls inside itself on a short screen */}
+        <div style={{ ...cardStyle, padding: '24px', position: 'sticky', top: '96px', maxHeight: 'calc(100vh - 116px)', overflowY: 'auto' }}>
           <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '16px' }}>
             ملخص الحجز
           </h2>
@@ -380,7 +406,7 @@ export default function BookInspection() {
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
               <span style={{ color: '#64748b' }}>العقار</span>
               <span style={{ fontWeight: '600', color: '#0c232f' }}>
-                {selectedPrice ? `${propertyTypeLabel(selectedPrice.propertyType)}${selectedPrice.sizeBand ? ` · ${selectedPrice.sizeBand}` : ''}` : '—'}
+                {selectedPrice ? propertyTypeLabel(selectedPrice.propertyType) : '—'}
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
@@ -390,9 +416,14 @@ export default function BookInspection() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ color: '#64748b' }}>سعر الفحص المبدئي</span>
               <span style={{ fontSize: '18px', fontWeight: '800', color: '#0d6e75' }}>
-                {selectedPrice ? formatPrice(selectedPrice.price) : `من ${formatPrice(office.startingPrice)}`}
+                {previewTotal !== null ? formatPrice(previewTotal) : '—'}
               </span>
             </div>
+            <p style={{ fontSize: '12px', color: '#475569', margin: 0 }}>
+              {selectedPrice
+                ? `${formatPricePerM2(selectedPrice.pricePerM2)}${previewTotal !== null ? ` × ${Number(area)} م²` : ' — أدخل المساحة لحساب السعر'}`
+                : `من ${formatPricePerM2(office.startingPricePerM2)} — اختر نوع العقار والمساحة لحساب السعر`}
+            </p>
             <p style={{ fontSize: '11px', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
               السعر النهائي بتحدده الشركة بعد مراجعة تفاصيل العقار، وبتوصلك إشعار للموافقة عليه قبل الدفع.
             </p>

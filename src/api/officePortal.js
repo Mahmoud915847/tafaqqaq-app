@@ -14,12 +14,12 @@ export function updateOfficeProfile(body) {
   return api('/office/profile', { method: 'PUT', body });
 }
 
-// GET /office/prices -> [{ id, propertyType, sizeBand, price }]
+// GET /office/prices -> [{ id, propertyType, pricePerM2 }]  (one price per m² for each property type)
 export function getOfficePrices() {
   return api('/office/prices');
 }
 
-// PUT /office/prices { items: [{ propertyType, sizeBand, price }] } -> the saved list
+// PUT /office/prices { items: [{ propertyType, pricePerM2 }] }  (0.05 to 1000, 2 decimals, one row per type) -> the saved list
 // Replaces the whole list (max 20 rows). Rows are matched by property type + size band.
 export function updateOfficePrices(items) {
   return api('/office/prices', { method: 'PUT', body: { items } });
@@ -92,6 +92,9 @@ export function findEngineerProblem(form, { withEmail = false } = {}) {
 }
 
 export function engineerErrorMessage(err) {
+  if (err?.code === 'ENGINEER_HAS_BOOKINGS') {
+    return 'لا يمكن تعطيل هذا المهندس لأن لديه فحوصات مفتوحة مع عملاء. انتظر حتى تكتمل أو تُلغى، ثم حاول من جديد.';
+  }
   if (err?.status === 409) {
     // the backend has no error codes here, so we look at its text (never show it)
     if (/email/i.test(err.message)) return 'هذا البريد الإلكتروني مستخدم في حساب آخر.';
@@ -106,7 +109,8 @@ export function engineerErrorMessage(err) {
 
 // GET /office/dashboard -> { name, status, isLive, checklist: [{ key, label, done }],
 //   engineers: { active, pendingActivation, deactivated }, priceCount, dailyCapacity, openDays,
-//   ratingAvg, ratingCount, bookings (fixed zeros for now) }
+//   ratingAvg, ratingCount, bookings: { newRequests, inProgress, completedThisMonth } }
+//   (bookings use the same groups as the orders tabs; expired unpaid requests are not counted)
 export function getOfficeDashboard() {
   return api('/office/dashboard');
 }
