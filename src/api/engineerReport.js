@@ -118,6 +118,7 @@ export function reportErrorMessage(err) {
     case 'NOT_IN_PROGRESS': return 'ابدأ الفحص أولاً من صفحة فحوصاتي، ثم اكتب التقرير.';
     case 'REPORT_NOT_STARTED': return 'لم يبدأ التقرير بعد. أعد تحميل الصفحة.';
     case 'REPORT_INCOMPLETE': return 'التقرير غير مكتمل بعد. أكمل البنود الناقصة ثم أصدره.';
+    case 'OFFICE_SEAL_MISSING': return 'لا يوجد ختم للمكتب. تواصل مع المكتب ليرفعه، ثم أصدر التقرير.';
     case 'UNKNOWN_SECTION': return 'هذا البند غير موجود. أعد تحميل الصفحة.';
     case 'DUPLICATE_SECTION': return 'تكرّر أحد البنود. أعد تحميل الصفحة.';
     case 'INVALID_RATING': return 'التقييم غير صالح. أعد تحميل الصفحة.';

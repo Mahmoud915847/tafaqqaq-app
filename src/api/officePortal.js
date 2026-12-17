@@ -14,6 +14,51 @@ export function updateOfficeProfile(body) {
   return api('/office/profile', { method: 'PUT', body });
 }
 
+// ---------- the office seal ----------
+
+// GET /office/profile/seal -> the image (needs the token: use <AuthImage src={SEAL_PATH} />); 404 NO_SEAL
+export const SEAL_PATH = '/api/office/profile/seal';
+export const MAX_SEAL_BYTES = 2 * 1024 * 1024;   // same limit as the API
+
+// PUT /office/profile/seal (multipart: File, JPG or PNG) -> { status, completeness }
+export function uploadSeal(file) {
+  const form = new FormData();
+  form.append('File', file);
+  return api('/office/profile/seal', { method: 'PUT', form });
+}
+
+// DELETE /office/profile/seal -> { status, completeness } (the office becomes Incomplete)
+export function deleteSeal() {
+  return api('/office/profile/seal', { method: 'DELETE' });
+}
+
+// One entry of completeness.missing, in Arabic
+const MISSING_STEPS = {
+  SEAL: 'ارفع ختم المكتب',
+  ENGINEER: 'أضف مهندساً واحداً مفعّلاً على الأقل',
+  PRICE: 'أضف سعراً واحداً على الأقل',
+  CAPACITY: 'حدّد السعة اليومية',
+  HOURS: 'حدّد أيام وساعات الدوام',
+};
+
+export function missingStepLabel(key) {
+  return MISSING_STEPS[key] ?? 'أكمل بيانات المكتب';
+}
+
+export function sealErrorMessage(err) {
+  switch (err?.code) {
+    case 'NOT_AN_IMAGE': return 'يجب أن يكون الملف صورة JPG أو PNG.';
+    case 'FILE_TOO_LARGE': return 'حجم الصورة أكبر من 2 ميغابايت.';
+    case 'EMPTY_FILE': return 'الملف فارغ. اختر صورة أخرى.';
+    case 'NO_SEAL': return 'لا يوجد ختم مرفوع.';
+    default: break;
+  }
+  if (err?.status === 413) return 'حجم الصورة أكبر من 2 ميغابايت.';
+  return portalErrorMessage(err);
+}
+
+// ---------- prices and schedule ----------
+
 // GET /office/prices -> [{ id, propertyType, pricePerM2 }]  (one price per m² for each property type)
 export function getOfficePrices() {
   return api('/office/prices');

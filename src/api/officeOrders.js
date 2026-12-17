@@ -92,6 +92,7 @@ export function ordersLoadErrorMessage(err) {
 // Arabic message for accept and reject. A 409 without a code means the booking changed at the same moment.
 export function orderActionErrorMessage(err) {
   switch (err?.code) {
+    case 'OFFICE_NOT_ACTIVE': return 'أكمل ملف المكتب (الختم والأسعار والمهندسين وساعات الدوام) قبل قبول الطلبات.';
     case 'NOT_AWAITING_DECISION': return 'لم يعد هذا الطلب بانتظار قرارك. حدّثنا الصفحة.';
     case 'BOOKING_DATE_PASSED': return 'مرّ موعد الفحص، ولم يعد بالإمكان قبول هذا الطلب.';
     case 'PRICE_REASON_REQUIRED': return 'اكتب سبب تعديل السعر، فالسعر النهائي يختلف عن المبدئي.';
