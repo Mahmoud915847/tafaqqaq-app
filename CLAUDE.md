@@ -49,6 +49,8 @@ My current job: **link the React pages to the backend endpoints that already exi
   `LocationMap` (read-only). Leaflet + OpenStreetMap tiles, no API key; loaded lazily (`lazy()`), so it stays out of the main bundle.
 - `src/api/officePortal.js` – profile, prices, schedule, engineers, dashboard, activity; `portalErrorMessage`,
   engineer form helpers.
+- `src/api/officePortal.js` also has the office seal: `SEAL_PATH` (show it with `AuthImage`), `uploadSeal`, `deleteSeal`,
+  `missingStepLabel`, `sealErrorMessage`; `components/OfficeSealCard.jsx` is the card on `/company/info`.
 - `src/api/admin.js` – admin offices (list, suspend, reactivate), audit logs; `adminErrorMessage`.
 - `src/api/activity.js` – audit rows → Arabic (`activityText`, `actionLabel`, `formatActivityTime`).
 - `src/api/bookings.js` – `createBooking`, `bookableDates(workingHours)`, `formatBookingDate`, `bookingNumber`,
@@ -100,6 +102,13 @@ backend, 21 in total) and the engineer can add their own («+ مشكلة أخر�
 button that suggests the summary was proposed and **cancelled** – don't build it.
 **BookInspection:** the day is chosen on `BookingCalendar`; the summary card is sticky under the header. After booking,
 an amber notice says the request was sent to the office and is **not accepted yet**.
+
+**Office seal (S1–S2, made by Person B and a friend, merged in backend and frontend):** every office uploads a seal image
+(JPG or PNG, 2 MB) on `/company/info` (`PUT/GET/DELETE /api/office/profile/seal`). Without a seal the office stays
+`Incomplete` (profile `completeness.missing` has `SEAL`, `hasSeal`), and accepting an order returns 403 `OFFICE_NOT_ACTIVE`.
+Issuing a report copies the seal into the report and prints it on the PDF; an office without a seal makes issuing fail with
+409 `OFFICE_SEAL_MISSING` (Arabic messages exist for both). Changing the seal later never changes an issued report.
+The dashboard has no seal step in the API, so `CompanyDashboard` adds it from the profile.
 
 **AI explanation (E1, merged in backend and frontend):** after an engineer issues a report, the
 backend asks Gemini (free key, test data only) for a plain-Arabic explanation per section, overview and priorities, builds
@@ -215,6 +224,7 @@ and `aiExplanation` (only when Ready). `ReportBody` shows the overview, prioriti
 - Dates: booking dates are `yyyy-MM-dd` (Jordan). `createdAt` and audit rows are UTC (no `Z`) – show in Asia/Amman.
 
 ## Test data (made in F0c)
+Since the office seal, **every office needs a seal to be Active again** (the migration moved all of them to `Incomplete`).
 Admin (User Secrets), office1 + office2 (Active, schedule; capacity and hours get changed during tests; **their prices were deleted
 by the per-m² migration**, so each office must enter new prices before it is visible again),
 engineer1, client1 (plus more engineers and bookings created during the C tests; the old test bookings are in all
