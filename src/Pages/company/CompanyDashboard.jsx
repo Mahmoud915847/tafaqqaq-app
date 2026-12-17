@@ -1,17 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { getOfficeDashboard, getOfficeActivity, portalErrorMessage } from '../../api/officePortal';
+import { getOfficeDashboard, getOfficeActivity, getOfficeProfile, missingStepLabel, portalErrorMessage } from '../../api/officePortal';
 import { activityText, formatActivityTime } from '../../api/activity';
 
 // GET /office/dashboard + GET /office/activity
 
 // where each checklist item is completed
 const FIX_PAGE = {
+  SEAL: '/company/info',
   ENGINEER: '/company/engineers',
   PRICE: '/company/prices',
   CAPACITY: '/company/schedule',
   HOURS: '/company/schedule',
 };
+
+// The dashboard's checklist has no seal step (only the profile knows it), so it is added here while the
+// office is not visible. Nothing is added if the API starts sending it.
+async function withSealStep(dashboard) {
+  if (dashboard.isLive || dashboard.status === 'Suspended' || dashboard.checklist.some((c) => c.key === 'SEAL')) {
+    return dashboard;
+  }
+  const { completeness } = await getOfficeProfile();
+  if (typeof completeness?.hasSeal !== 'boolean') return dashboard;
+  const step = { key: 'SEAL', label: missingStepLabel('SEAL'), done: completeness.hasSeal };
+  return { ...dashboard, checklist: [...dashboard.checklist, step] };
+}
 
 const cardStyle = {
   backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0',
@@ -90,8 +103,8 @@ export default function CompanyDashboard() {
     let ignore = false;
     // the dashboard first: it also refreshes the office status, which can add an activity row
     getOfficeDashboard()
-      .then(async (data) => {
-        const activity = await getOfficeActivity();
+      .then(async (dashboardData) => {
+        const [data, activity] = await Promise.all([withSealStep(dashboardData), getOfficeActivity()]);
         if (!ignore) setResult({ key: reloadKey, dashboard: data, activity, error: null });
       })
       .catch((err) => {
