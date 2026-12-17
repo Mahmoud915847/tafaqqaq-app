@@ -21,6 +21,120 @@ const cardStyle = { backgroundColor: '#ffffff', borderRadius: '16px', width: '10
 const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#0c232f', marginBottom: '6px' };
 const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', outline: 'none', direction: 'ltr', textAlign: 'right', backgroundColor: '#fff' };
 
+const MAX_FILE_BYTES = 5 * 1024 * 1024;   // same limit as the API
+const MAX_DESCRIPTION = 1000;
+const DOC_FILES = [
+  { field: 'LicenseFile', label: 'ملف الترخيص', accept: '.jpg,.jpeg,.png,.pdf' },
+  { field: 'CommercialRegFile', label: 'السجل التجاري', accept: '.jpg,.jpeg,.png,.pdf' },
+  { field: 'LogoFile', label: 'شعار الشركة', accept: '.jpg,.jpeg,.png' },
+];
+
+// Arabic message for POST /office-requests/respond (the API's English text is matched, it has no error codes)
+function respondErrorMessage(err) {
+  const text = err?.message ?? '';
+  if (err?.status === 0) return text;
+  if (err?.status === 404) return 'لم نجد طلبًا بهذه البيانات. تأكد من رقم الطلب والبريد.';
+  if (err?.status === 409) return 'هذا الطلب لا ينتظر معلومات إضافية الآن. تحقق من حالته مرة أخرى.';
+  if (err?.status === 429) {
+    const minutes = Math.max(1, Math.ceil((err.retryAfterSeconds ?? 60) / 60));
+    return `حاولت كثيراً، حاول مجدداً بعد ${minutes} دقيقة.`;
+  }
+  if (/larger than 5 MB/i.test(text)) return 'أحد الملفات أكبر من 5 ميغابايت.';
+  if (/only JPG|content does not match|not a valid/i.test(text)) return 'يُسمح بملفات JPG أو PNG أو PDF فقط، ويجب أن يكون الملف سليماً.';
+  if (/empty/i.test(text)) return 'أحد الملفات فارغ. اختر ملفاً آخر.';
+  if (/at least one/i.test(text)) return 'أرسل ملفاً محدّثاً واحداً على الأقل، أو وصفاً جديداً.';
+  return 'تعذّر إرسال المعلومات. حاول مرة أخرى.';
+}
+
+// The answer to the admin's «طلب معلومات إضافية»: new files and/or a new description (POST /office-requests/respond).
+// Only what is sent is replaced. The request goes back to «قيد المراجعة».
+function RespondForm({ referenceNo, email, onSent }) {
+  const [description, setDescription] = useState('');
+  const [files, setFiles] = useState({});
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    const picked = DOC_FILES.filter((d) => files[d.field]);
+    if (picked.length === 0 && !description.trim()) {
+      setError('أرسل ملفاً محدّثاً واحداً على الأقل، أو وصفاً جديداً.');
+      return;
+    }
+    for (const d of picked) {
+      const file = files[d.field];
+      const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      if (!d.accept.split(',').includes(ext)) { setError(`${d.label}: الملفات المسموحة ${d.accept.replaceAll('.', '').replaceAll(',', ' / ')}.`); return; }
+      if (file.size > MAX_FILE_BYTES) { setError(`الملف "${file.name}" أكبر من 5 ميغابايت.`); return; }
+    }
+
+    const form = new FormData();
+    form.append('ReferenceNo', referenceNo);
+    form.append('Email', email);
+    if (description.trim()) form.append('Description', description.trim());
+    picked.forEach((d) => form.append(d.field, files[d.field]));
+
+    setSending(true);
+    try {
+      await api('/office-requests/respond', { method: 'POST', form });
+      await onSent();
+    } catch (err) {
+      setError(respondErrorMessage(err));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #e2e8f0', textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div style={{ fontSize: '13px', fontWeight: '800', color: '#0c232f' }}>أرسل المعلومات المطلوبة</div>
+      <p style={{ fontSize: '12px', color: '#64748b', margin: 0, lineHeight: 1.6 }}>
+        أرسل فقط ما تريد استبداله: ملفاً محدّثاً واحداً أو أكثر، و/أو وصفاً جديداً. بعد الإرسال يعود طلبك قيد المراجعة.
+      </p>
+
+      {error && (
+        <div role="alert" style={{ backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', padding: '8px 12px', fontSize: '12px' }}>
+          {error}
+        </div>
+      )}
+
+      <div>
+        <label htmlFor="respond-description" style={labelStyle}>وصف محدّث (اختياري)</label>
+        <textarea
+          id="respond-description"
+          rows={3}
+          maxLength={MAX_DESCRIPTION}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          style={{ ...inputStyle, direction: 'rtl', resize: 'vertical', fontFamily: 'inherit' }}
+        />
+      </div>
+
+      {DOC_FILES.map((d) => (
+        <div key={d.field}>
+          <label htmlFor={`respond-${d.field}`} style={labelStyle}>{d.label} (اختياري، حتى 5 ميغابايت)</label>
+          <input
+            id={`respond-${d.field}`}
+            type="file"
+            accept={d.accept}
+            onChange={(e) => setFiles((f) => ({ ...f, [d.field]: e.target.files?.[0] ?? null }))}
+            style={{ fontSize: '12px', maxWidth: '100%' }}
+          />
+        </div>
+      ))}
+
+      <button
+        type="submit"
+        disabled={sending}
+        style={{ width: '100%', padding: '11px', borderRadius: '8px', backgroundColor: sending ? '#7fb3b7' : '#0d6e75', color: '#ffffff', fontWeight: '700', fontSize: '14px', cursor: sending ? 'not-allowed' : 'pointer' }}
+      >
+        {sending ? 'جارٍ الإرسال...' : 'إرسال المعلومات'}
+      </button>
+    </form>
+  );
+}
+
 export default function RequestSubmitted() {
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -29,13 +143,29 @@ export default function RequestSubmitted() {
   const [trackId, setTrackId] = useState(referenceNo ?? '');
   const [trackEmail, setTrackEmail] = useState(state?.email ?? '');
   const [result, setResult] = useState(null);
+  const [trackedEmail, setTrackedEmail] = useState('');   // the email the shown result was found with
+  const [sent, setSent] = useState(false);               // the answer to the admin was just sent
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // the request went back to the admin: read its status again (it is «قيد المراجعة» now)
+  const handleSent = async () => {
+    setSent(true);
+    try {
+      setResult(await api('/office-requests/track', {
+        method: 'POST',
+        body: { referenceNo: result.referenceNo, email: trackedEmail },
+      }));
+    } catch {
+      setResult((r) => ({ ...r, status: 'Pending', message: null }));
+    }
+  };
 
   const handleTrack = async (e) => {
     e.preventDefault();
     setError('');
     setResult(null);
+    setSent(false);
     if (!trackId.trim() || !trackEmail.trim()) {
       setError('أدخل رقم الطلب والبريد الإلكتروني.');
       return;
@@ -47,6 +177,7 @@ export default function RequestSubmitted() {
         body: { referenceNo: trackId.trim(), email: trackEmail.trim() },
       });
       setResult(data);
+      setTrackedEmail(trackEmail.trim());
     } catch (err) {
       if (err.status === 0) setError(err.message);
       else if (err.status === 404) setError('لم نجد طلبًا بهذه البيانات. تأكد من رقم الطلب والبريد.');
@@ -141,6 +272,14 @@ export default function RequestSubmitted() {
               )}
               {showMessage && (
                 <p style={{ fontSize: '12px', color: '#475569', marginTop: '12px', lineHeight: 1.6 }}>{result.message}</p>
+              )}
+              {sent && result.status === 'Pending' && (
+                <p role="status" style={{ fontSize: '12px', color: '#15803d', marginTop: '12px', lineHeight: 1.6, fontWeight: '700' }}>
+                  وصلتنا معلوماتك، وطلبك عاد قيد المراجعة. سنرسل لك النتيجة على بريدك.
+                </p>
+              )}
+              {result.status === 'InfoRequested' && (
+                <RespondForm referenceNo={result.referenceNo} email={trackedEmail} onSent={handleSent} />
               )}
               {result.canReapply && (
                 <div style={{ marginTop: '12px' }}>
