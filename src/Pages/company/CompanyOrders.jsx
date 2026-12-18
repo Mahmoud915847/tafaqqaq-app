@@ -7,7 +7,7 @@ import {
   paymentStatusLabel,
 } from '../../api/bookings';
 import {
-  OFFICE_TABS, listOrders, getOrder, getAvailableEngineers, acceptOrder, rejectOrder, officeStatusBadge,
+  OFFICE_TABS, listOrders, getOrder, getAvailableEngineers, acceptOrder, rejectOrder, getRejectionReasons, officeStatusBadge,
   ordersLoadErrorMessage, orderActionErrorMessage,
 } from '../../api/officeOrders';
 
@@ -53,9 +53,18 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
   const [finalPrice, setFinalPrice] = useState(String(order.initialPrice));
   const [reason, setReason] = useState('');
   const [rejecting, setRejecting] = useState(false);
-  const [rejectReason, setRejectReason] = useState('');
+    const [rejectCode, setRejectCode] = useState('');
+  const [reasons, setReasons] = useState(null);   // the fixed reasons, loaded the first time the office opens the reject form
+
+  
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useEffect(() => {
+    if (!rejecting || reasons) return;
+    getRejectionReasons()
+      .then(setReasons)
+      .catch(() => setError('تعذّر تحميل أسباب الرفض. حاول مرة أخرى.'));
+  }, [rejecting, reasons]);
 
   const priceNumber = Number(finalPrice);
   const priceChanged = finalPrice !== '' && priceNumber !== Number(order.initialPrice);
@@ -87,10 +96,9 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
     run(() => acceptOrder(order.id, body), 'تم تعيين المهندس وإرسال السعر للعميل للموافقة عليه.');
   };
 
-  const sendReject = () => {
-    const text = rejectReason.trim();
-    if (text.length < 5) { setError('اكتب سبب الرفض (5 أحرف على الأقل).'); return; }
-    run(() => rejectOrder(order.id, text), 'تم رفض الطلب وإبلاغ العميل.');
+    const sendReject = () => {
+    if (!rejectCode) { setError('اختر سبب الرفض.'); return; }
+    run(() => rejectOrder(order.id, rejectCode), 'تم رفض الطلب وإبلاغ العميل بالسبب.');
   };
 
   const heading = `${propertyTypeLabel(order.property.type)}، ${order.property.address} · ${formatBookingDate(order.scheduledDate)}`;
@@ -213,18 +221,27 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
 
           {rejecting && (
             <div style={{ marginBottom: '14px', border: '1px solid #fecaca', borderRadius: '10px', padding: '14px', backgroundColor: '#fffafa' }}>
-              <label htmlFor="reject-reason" style={labelStyle}>سبب الرفض (يظهر للعميل، 5 أحرف على الأقل)</label>
-              <textarea
-                id="reject-reason"
-                rows={3}
-                maxLength={500}
-                value={rejectReason}
-                disabled={busy}
-                onChange={(e) => setRejectReason(e.target.value)}
-                style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
-              />
+                           <div style={labelStyle}>سبب الرفض (يظهر للعميل كما هو)</div>
+              {!reasons && <div style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل الأسباب…</div>}
+              {reasons?.map((r) => (
+                <label
+                  key={r.code}
+                  style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px 0', fontSize: '13px', color: '#0c232f', cursor: busy ? 'not-allowed' : 'pointer' }}
+                >
+                  <input
+                    type="radio"
+                    name="reject-code"
+                    value={r.code}
+                    checked={rejectCode === r.code}
+                    disabled={busy}
+                    onChange={() => setRejectCode(r.code)}
+                    style={{ marginTop: '3px' }}
+                  />
+                  <span>{r.textAr}</span>
+                </label>
+              ))}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-                <span style={{ fontSize: '11px', color: '#94a3b8' }}>{rejectReason.length} / 500</span>
+                              <span />
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button
                     type="button"

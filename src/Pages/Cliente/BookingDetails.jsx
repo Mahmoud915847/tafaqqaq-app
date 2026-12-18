@@ -260,9 +260,20 @@ export default function BookingDetails() {
               سبب تعديل السعر من الشركة: {b.priceReason}
             </div>
           )}
-          {b.rejectionReason && (
+                    {b.rejectionReason && (
             <div style={{ backgroundColor: '#fee2e2', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: '#991b1b', lineHeight: 1.6 }}>
               سبب رفض الشركة للطلب: {b.rejectionReason}
+              {b.canRebook && (
+                <div style={{ marginTop: '12px' }}>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/book-inspection?company=${b.office.id}`)}
+                    style={{ border: 'none', backgroundColor: '#0d6e75', color: '#ffffff', padding: '9px 18px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                  >
+                    اختر موعداً آخر لدى نفس المكتب
+                  </button>
+                </div>
+              )}
             </div>
           )}
           {b.isExpired && (
