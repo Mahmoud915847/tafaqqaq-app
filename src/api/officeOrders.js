@@ -41,9 +41,15 @@ export function acceptOrder(id, body) {
   return api(`/office/orders/${encodeURIComponent(id)}/accept`, { method: 'POST', body });
 }
 
-// POST /office/orders/{id}/reject { reason: 5-500 characters } -> { id, status, emailSent }
-export function rejectOrder(id, reason) {
-  return api(`/office/orders/${encodeURIComponent(id)}/reject`, { method: 'POST', body: { reason } });
+// GET /office/orders/rejection-reasons -> [{ code, textAr, allowsRebook }]
+export function getRejectionReasons() {
+  return api('/office/orders/rejection-reasons');
+}
+
+// POST /office/orders/{id}/reject { code } -> { id, status, emailSent }
+// code: DateUnavailable | ScheduleConflict | NoEngineerAvailable | Other (the client sees a fixed text)
+export function rejectOrder(id, code) {
+  return api(`/office/orders/${encodeURIComponent(id)}/reject`, { method: 'POST', body: { code } });
 }
 
 // Arabic label + colours of an order for the office
@@ -93,6 +99,7 @@ export function ordersLoadErrorMessage(err) {
 export function orderActionErrorMessage(err) {
   switch (err?.code) {
     case 'OFFICE_NOT_ACTIVE': return 'أكمل ملف المكتب (الختم والأسعار والمهندسين وساعات الدوام) قبل قبول الطلبات.';
+    case 'INVALID_REJECTION_CODE': return 'اختر سبب الرفض من القائمة.';
     case 'NOT_AWAITING_DECISION': return 'لم يعد هذا الطلب بانتظار قرارك. حدّثنا الصفحة.';
     case 'BOOKING_DATE_PASSED': return 'مرّ موعد الفحص، ولم يعد بالإمكان قبول هذا الطلب.';
     case 'PRICE_REASON_REQUIRED': return 'اكتب سبب تعديل السعر، فالسعر النهائي يختلف عن المبدئي.';
@@ -104,6 +111,6 @@ export function orderActionErrorMessage(err) {
   }
   if (err?.status === 409) return BOOKING_CHANGED_MESSAGE;
   if (err?.status === 404) return 'هذا الطلب غير موجود.';
-  if (err?.status === 400) return 'تأكد من البيانات: السعر بين 1 و10000، وسبب التعديل أو الرفض حتى 500 حرف (الرفض 5 أحرف على الأقل).';
+  if (err?.status === 400) return 'تأكد من البيانات: السعر بين 1 و10000، وسبب التعديل حتى 500 حرف.';
   return commonMessage(err) ?? 'تعذّر تنفيذ العملية. حاول مرة أخرى.';
 }
