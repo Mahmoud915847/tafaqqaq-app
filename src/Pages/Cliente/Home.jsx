@@ -5,7 +5,8 @@ import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import Reveal from '../../components/Reveal';
 import ScoreRing from '../../components/ScoreRing';
-import { listOffices, formatPricePerM2 } from '../../api/offices';
+import FeaturedOfficeCard from '../../components/FeaturedOfficeCard';
+import { listOffices, listFeaturedOffices, formatPricePerM2 } from '../../api/offices';
 import './Home.css';
 
 export default function Home() {
@@ -20,6 +21,17 @@ export default function Home() {
     listOffices({ sort: 'rating', pageSize: 3, minReviews: 3 })   // top rated needs at least 3 reviews
       .then((res) => { if (!ignore) setTop({ status: 'ok', items: res.items }); })
       .catch(() => { if (!ignore) setTop({ status: 'error', items: [] }); });
+    return () => { ignore = true; };
+  }, []);
+
+  // Featured (paid) offices: an extra section that stays hidden when there are none or the request fails
+  const [featured, setFeatured] = useState([]);
+
+  useEffect(() => {
+    let ignore = false;
+    listFeaturedOffices(3)
+      .then((res) => { if (!ignore) setFeatured(res.items ?? []); })
+      .catch(() => { /* nothing to show: the section just stays hidden */ });
     return () => { ignore = true; };
   }, []);
 
@@ -261,6 +273,29 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        {/* FEATURED: شركات مميزة (paid placement, hidden when empty) */}
+        {featured.length > 0 && (
+          <section aria-labelledby="featured-title" style={{ maxWidth: '1240px', margin: '0 auto', padding: '10px 24px 40px' }}>
+            <Reveal>
+              <div style={{ marginBottom: '28px' }}>
+                <h2 id="featured-title" style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>
+                  شركات مميزة
+                </h2>
+                <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>
+                  شركات اختارت الظهور هنا. لا يؤثر ذلك على تقييماتها ولا على ترتيب الأعلى تقييماً.
+                </p>
+              </div>
+            </Reveal>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '24px' }}>
+              {featured.map((c, idx) => (
+                <Reveal key={c.id} fill delay={idx * 120}>
+                  <FeaturedOfficeCard office={c} />
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* SECTION 3: شركات الأعلى تقييماً matching 01 Home.png */}
         <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '10px 24px 70px' }}>
