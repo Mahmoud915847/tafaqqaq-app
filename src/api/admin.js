@@ -12,8 +12,10 @@ function query(params) {
   return text ? `?${text}` : '';
 }
 
-// GET /admin/offices?status=&search=&page=&pageSize=
-// -> { total, page, pageSize, statusCounts: { Active, Incomplete, Suspended }, items: [...] }
+// GET /admin/offices?status=&search=&featured=&page=&pageSize=
+// featured=true: only the offices whose paid featured period is running now (any status; combines with status and search)
+// -> { total, page, pageSize, statusCounts: { Active, Incomplete, Suspended }, featuredCount, items: [...] }
+// featuredCount (offices featured right now) ignores the filters, like statusCounts
 // each item has featuredUntil (cut-off, UTC) and isFeatured (the paid featured period is still running)
 export function listAdminOffices(filters) {
   return api(`/admin/offices${query(filters)}`);

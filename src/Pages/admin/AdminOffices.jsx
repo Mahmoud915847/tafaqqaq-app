@@ -9,11 +9,14 @@ const PAGE_SIZE = 20;
 const REASON_MIN = 5;     // same limits as the backend (SuspendOfficeRequest)
 const REASON_MAX = 500;
 
+const FEATURED_TAB = 'Featured';   // not a status: the offices whose paid featured period is running (any status)
+
 const TABS = [
   { key: '', label: 'الكل' },
   { key: 'Active', label: 'نشطة' },
   { key: 'Incomplete', label: 'ملفه غير مكتمل' },
   { key: 'Suspended', label: 'موقوفة' },
+  { key: FEATURED_TAB, label: 'مميزة' },
 ];
 
 const BADGES = {
@@ -39,6 +42,7 @@ export default function AdminOffices() {
   const [reload, setReload] = useState(0);
   const [result, setResult] = useState({ key: null, data: null, error: null });
   const [counts, setCounts] = useState(null);          // kept while a new tab loads
+  const [featuredCount, setFeaturedCount] = useState(null);
 
   const [suspending, setSuspending] = useState(null);  // the office being suspended
   const [reason, setReason] = useState('');
@@ -56,11 +60,13 @@ export default function AdminOffices() {
 
   useEffect(() => {
     let ignore = false;
-    listAdminOffices({ status, search, page, pageSize: PAGE_SIZE })
+    const featuredTab = status === FEATURED_TAB;
+    listAdminOffices({ status: featuredTab ? '' : status, featured: featuredTab ? true : '', search, page, pageSize: PAGE_SIZE })
       .then((response) => {
         if (ignore) return;
         setResult({ key: requestKey, data: response, error: null });
         setCounts(response.statusCounts);
+        setFeaturedCount(response.featuredCount ?? 0);
       })
       .catch((err) => {
         if (ignore) return;
@@ -72,6 +78,7 @@ export default function AdminOffices() {
   }, [status, search, page, requestKey, navigate, location.pathname]);
 
   const countOf = (key) => {
+    if (key === FEATURED_TAB) return featuredCount;
     if (!counts) return null;
     return key ? counts[key] ?? 0 : Object.values(counts).reduce((sum, n) => sum + n, 0);
   };
@@ -226,22 +233,28 @@ export default function AdminOffices() {
       {/* Tabs + search */}
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              aria-pressed={status === tab.key}
-              onClick={() => chooseTab(tab.key)}
-              style={{
-                padding: '8px 16px', borderRadius: '20px', border: '1px solid', fontSize: '13px', fontWeight: '700', cursor: 'pointer',
-                backgroundColor: status === tab.key ? 'var(--primary-light)' : '#ffffff',
-                color: status === tab.key ? 'var(--primary)' : '#475569',
-                borderColor: status === tab.key ? 'var(--primary)' : '#cbd5e1',
-              }}
-            >
-              {tab.label}{countOf(tab.key) === null ? '' : ` (${countOf(tab.key)})`}
-            </button>
-          ))}
+          {TABS.map((tab) => {
+            const selected = status === tab.key;
+            // the featured tab is not a status, so it gets the amber of the "featured" badge
+            const colors = tab.key === FEATURED_TAB
+              ? { backgroundColor: selected ? '#fef3c7' : '#ffffff', color: '#b45309', borderColor: selected ? '#d97706' : '#fcd34d' }
+              : {
+                backgroundColor: selected ? 'var(--primary-light)' : '#ffffff',
+                color: selected ? 'var(--primary)' : '#475569',
+                borderColor: selected ? 'var(--primary)' : '#cbd5e1',
+              };
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => chooseTab(tab.key)}
+                style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid', fontSize: '13px', fontWeight: '700', cursor: 'pointer', ...colors }}
+              >
+                {tab.label}{countOf(tab.key) === null ? '' : ` (${countOf(tab.key)})`}
+              </button>
+            );
+          })}
         </div>
         <form onSubmit={submitSearch} role="search" style={{ display: 'flex', gap: '8px' }}>
           <input type="search" aria-label="بحث عن مكتب" placeholder="الاسم أو المدينة أو رقم الترخيص" value={searchText}
@@ -332,7 +345,7 @@ export default function AdminOffices() {
               <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>جارٍ التحميل…</td></tr>
             )}
             {data && data.items.length === 0 && (
-              <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>لا توجد مكاتب مطابقة.</td></tr>
+              <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>{status === FEATURED_TAB && !search ? 'لا توجد مكاتب مميزة حالياً.' : 'لا توجد مكاتب مطابقة.'}</td></tr>
             )}
             {data && data.items.map((office) => {
               const badge = BADGES[office.status] ?? { text: office.status, style: {} };
