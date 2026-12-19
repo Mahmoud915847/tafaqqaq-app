@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
+import Reveal from '../../components/Reveal';
 import { listOffices, formatPricePerM2 } from '../../api/offices';
 
 export default function Home() {
@@ -24,7 +25,7 @@ export default function Home() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
 
-      <main style={{ flex: 1 }}>
+      <main style={{ flex: 1, overflowX: 'clip' }}>
         {/* HERO SECTION matching 01 Home.png */}
         <section style={{
           maxWidth: '1240px',
@@ -36,6 +37,7 @@ export default function Home() {
           alignItems: 'center'
         }}>
           {/* Right Hero Content */}
+          <Reveal variant="right">
           <div>
             <div style={{
               display: 'inline-block',
@@ -109,7 +111,10 @@ export default function Home() {
             </div>
           </div>
 
+          </Reveal>
+
           {/* Left Hero Card matching 01 Home.png */}
+          <Reveal variant="left" delay={150}>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <div style={{
               backgroundColor: '#ffffff',
@@ -205,13 +210,16 @@ export default function Home() {
               </div>
             </div>
           </div>
+          </Reveal>
         </section>
 
         {/* SECTION 2: كيف بتشتغل المنصة matching 01 Home.png */}
         <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '30px 24px 70px' }}>
+          <Reveal>
           <h2 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', textAlign: 'center', marginBottom: '36px' }}>
             كيف بتشتغل المنصة
           </h2>
+          </Reveal>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
             {[
@@ -236,8 +244,8 @@ export default function Home() {
                 desc: 'تقرير مفصل بالصور، وقيّم الشركة بعد ما يخلص الفحص.'
               }
             ].map((step, idx) => (
+              <Reveal key={idx} fill delay={idx * 100}>
               <div
-                key={idx}
                 style={{
                   backgroundColor: '#ffffff',
                   borderRadius: '14px',
@@ -271,12 +279,14 @@ export default function Home() {
                   {step.desc}
                 </p>
               </div>
+              </Reveal>
             ))}
           </div>
         </section>
 
         {/* SECTION 3: شركات الأعلى تقييماً matching 01 Home.png */}
         <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '10px 24px 70px' }}>
+          <Reveal>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
             <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
               شركات الأعلى تقييماً
@@ -285,6 +295,7 @@ export default function Home() {
               عرض كل الشركات
             </Link>
           </div>
+          </Reveal>
 
           {top.status !== 'ok' || top.items.length === 0 ? (
             <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
@@ -294,9 +305,9 @@ export default function Home() {
             </div>
           ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
-            {top.items.map((c) => (
+            {top.items.map((c, idx) => (
+              <Reveal key={c.id} fill delay={idx * 120}>
               <div
-                key={c.id}
                 style={{
                   backgroundColor: '#ffffff',
                   borderRadius: '16px',
@@ -375,6 +386,7 @@ export default function Home() {
                   </button>
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
           )}
@@ -382,11 +394,14 @@ export default function Home() {
 
         {/* SECTION 4: ليش تفقّد؟ matching 01 Home.png */}
         <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '10px 24px 60px' }}>
+          <Reveal>
           <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', textAlign: 'center', marginBottom: '32px' }}>
             ليش تفقّد؟
           </h2>
+          </Reveal>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
+            <Reveal fill delay={0}>
             <div style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
@@ -401,7 +416,9 @@ export default function Home() {
                 بتدفع بعد ما تتفق على السعر النهائي.
               </p>
             </div>
+            </Reveal>
 
+            <Reveal fill delay={120}>
             <div style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
@@ -416,7 +433,9 @@ export default function Home() {
                 الأدمن بيراجع ترخيص الشركة وعضوية النقابة قبل ما تظهر بالمنصة.
               </p>
             </div>
+            </Reveal>
 
+            <Reveal fill delay={240}>
             <div style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
@@ -431,6 +450,7 @@ export default function Home() {
                 صور وتقييم لكل بند.
               </p>
             </div>
+            </Reveal>
           </div>
         </section>
       </main>

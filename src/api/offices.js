@@ -3,7 +3,7 @@ import { api } from './client';
 // ---------- public offices API (no login needed) ----------
 
 // GET /offices -> { total, page, pageSize, cities: [], items: [...] }
-// filters: { city, propertyType, maxPricePerM2, minRating, search, sort: 'rating'|'price'|'newest', page, pageSize }
+// filters: { city, propertyType, maxPricePerM2, minRating, search, sort (see SORT_OPTIONS), page, pageSize }
 // Empty values ('' / null / undefined) are left out of the URL.
 export function listOffices(filters = {}) {
   const params = new URLSearchParams();
@@ -68,8 +68,13 @@ export function weekdayLabel(value) {
 
 export const SORT_OPTIONS = [
   { value: 'rating', label: 'الأعلى تقييماً' },
+  { value: 'reviews', label: 'الأكثر تقييمات' },
   { value: 'price', label: 'الأقل سعراً' },
-  { value: 'newest', label: 'الأحدث' },
+  { value: 'price_desc', label: 'الأعلى سعراً' },
+  { value: 'engineers', label: 'الأكبر فريقاً' },
+  { value: 'capacity', label: 'الأعلى سعة يومية' },
+  { value: 'name', label: 'الاسم (أ - ي)' },
+  { value: 'newest', label: 'الأحدث انضماماً' },
 ];
 
 // ---------- formatting ----------

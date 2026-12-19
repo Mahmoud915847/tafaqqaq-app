@@ -41,6 +41,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu
   const [userOpen, setUserOpen] = useState(false); // user dropdown
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);     // slid up out of view while the page is scrolled down
   const userRef = useRef(null);
 
   // Check the saved token once. A bad or expired token logs the user out (api() clears the session on 401).
@@ -51,9 +52,16 @@ export default function Navbar() {
     });
   }, []);
 
-  // Soft shadow once the page is scrolled
+  // Soft shadow once the page is scrolled; the bar hides when scrolling down and comes back when scrolling up
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 4);
+      if (Math.abs(y - lastY) < 6) return;   // ignore tiny movements
+      setHidden(y > lastY && y > 90);
+      lastY = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -104,7 +112,10 @@ export default function Navbar() {
   const initial = (user?.fullName || '؟').trim().charAt(0);
 
   return (
-    <header className={`tq-nav${scrolled ? ' is-scrolled' : ''}`}>
+    <header
+      className={`tq-nav${scrolled ? ' is-scrolled' : ''}${hidden && !menuOpen && !userOpen ? ' is-hidden' : ''}`}
+      onFocusCapture={() => setHidden(false)}
+    >
       <div className="tq-nav__inner">
         {/* Logo (right side, RTL) */}
         <Link to="/" className="tq-nav__brand" aria-label="تفقد - الصفحة الرئيسية">

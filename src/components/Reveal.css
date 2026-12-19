@@ -1,0 +1,23 @@
+/* Scroll reveal (components/Reveal.jsx): the block fades in and slides a little when it enters the screen. */
+.tq-reveal {
+  opacity: 0;
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--tq-delay, 0ms);
+}
+.tq-reveal--up { transform: translateY(24px); }
+.tq-reveal--right { transform: translateX(32px); }   /* the page is RTL: «right» is where reading starts */
+.tq-reveal--left { transform: translateX(-32px); }
+.tq-reveal--zoom { transform: scale(0.96); }
+.tq-reveal--down { transform: translateY(-20px); }
+.tq-reveal.is-visible { opacity: 1; transform: none; }
+
+/* fill: the wrapper sits in a grid and its only child (a card) takes the full cell height */
+.tq-reveal--fill { display: flex; flex-direction: column; }
+.tq-reveal--fill > * { flex: 1; }
+
+/* the sideways slide must not make a horizontal scrollbar on narrow screens */
+#root main:not(.portal-main) { overflow-x: clip; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tq-reveal { opacity: 1; transform: none; transition: none; }
+}

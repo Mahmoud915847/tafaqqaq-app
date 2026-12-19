@@ -72,6 +72,51 @@ input, select, textarea {
   font-family: inherit;
 }
 
+/* Skeleton screens: a grey block with a soft shimmer (components/Skeleton.jsx) */
+@keyframes tq-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.tq-skeleton {
+  background: linear-gradient(90deg, #e9eff2 25%, #f5f8f9 50%, #e9eff2 75%);
+  background-size: 200% 100%;
+  animation: tq-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tq-skeleton { animation: none; }
+}
+
+/* Text for screen readers only */
+.tq-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Retry button on the «failed to load» card */
+.tq-btn-outline:hover { background-color: var(--primary-light) !important; }
+.tq-btn-outline:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Show / hide password button (components/PasswordInput.jsx), on the left side in RTL */
+.tq-pw-toggle {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+.tq-pw-toggle:hover { color: var(--primary); background-color: var(--bg-muted); }
+.tq-pw-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

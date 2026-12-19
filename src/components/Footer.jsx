@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Reveal from './Reveal';
 
 export default function Footer({ showCompanyBanner = false }) {
   return (
     <footer style={{ marginTop: 'auto', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       {showCompanyBanner && (
+        <Reveal variant="zoom">
         <div style={{
           maxWidth: '1240px',
           margin: '40px auto 40px',
@@ -52,6 +54,7 @@ export default function Footer({ showCompanyBanner = false }) {
             </Link>
           </div>
         </div>
+        </Reveal>
       )}
 
       {/* Dark Navy Footer matching Footer.png */}

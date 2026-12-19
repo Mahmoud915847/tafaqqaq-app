@@ -4,6 +4,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { api, saveSession } from '../../api/client';
 import { safeFrom } from '../../api/redirect';
+import { clearRegisterDraft } from '../../api/registerDraft';
 
 const MailIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a939f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -46,6 +47,13 @@ export default function VerifyOtp() {
     }, 1000);
     return () => clearInterval(interval);
   }, [timeLeft]);
+
+  // the green «new code sent» message goes away by itself after 7 seconds
+  useEffect(() => {
+    if (!info) return;
+    const timer = setTimeout(() => setInfo(''), 7000);
+    return () => clearTimeout(timer);
+  }, [info]);
 
   // Opened directly (no email from Register/Login): nothing to verify
   if (!email) return <Navigate to="/register" replace />;
@@ -123,6 +131,7 @@ export default function VerifyOtp() {
       // On success the backend logs the client in right away
       const data = await api('/auth/verify-otp', { method: 'POST', body: { email, code } });
       saveSession(data.token, data.user);
+      clearRegisterDraft();   // the account is confirmed: forget what was typed on the register page
       navigate(safeFrom(from) ?? '/bookings', { replace: true });
     } catch (err) {
       if (err.status === 400) setError('الرمز غير صحيح أو منتهي الصلاحية.');
@@ -321,7 +330,7 @@ export default function VerifyOtp() {
             <Link to="/login" state={{ from }} style={{ color: '#0d6e75', fontWeight: '600' }}>
               العودة لتسجيل الدخول
             </Link>
-            <Link to="/register" state={{ from }} style={{ color: '#0d6e75', fontWeight: '600' }}>
+            <Link to="/register" state={{ from, editing: true }} style={{ color: '#0d6e75', fontWeight: '600' }}>
               تعديل البريد الإلكتروني
             </Link>
           </div>

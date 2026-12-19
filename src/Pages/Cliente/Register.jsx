@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PasswordInput from '../../components/PasswordInput';
+import PasswordChecklist from '../../components/PasswordChecklist';
+import { useFocusWithin } from '../../hooks/useFocusWithin';
 import { api } from '../../api/client';
+import { getRegisterDraft, saveRegisterDraft } from '../../api/registerDraft';
+import { isPasswordValid, PASSWORD_MESSAGE } from '../../api/passwordRules';
 
 const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#0c232f', marginBottom: '6px' };
 const inputStyle = {
@@ -13,13 +18,17 @@ const ltrInput = { ...inputStyle, direction: 'ltr', textAlign: 'right' };
 
 export default function Register() {
   const navigate = useNavigate();
-  const from = useLocation().state?.from; // passed on from Login, used after the OTP step
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [agree, setAgree] = useState(false);
+  const routeState = useLocation().state;
+  const from = routeState?.from; // passed on from Login, used after the OTP step
+  // coming back from «تعديل البريد الإلكتروني» on the OTP page: the form is filled in again, only the email needs fixing
+  const draft = routeState?.editing ? getRegisterDraft() : null;
+  const [name, setName] = useState(draft?.name ?? '');
+  const [email, setEmail] = useState(draft?.email ?? '');
+  const [phone, setPhone] = useState(draft?.phone ?? '');
+  const [password, setPassword] = useState(draft?.password ?? '');
+  const [confirmPassword, setConfirmPassword] = useState(draft?.confirmPassword ?? '');
+  const [agree, setAgree] = useState(draft?.agree ?? false);
+  const pwFocus = useFocusWithin();   // the checklist shows while the user is in a password field
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -28,8 +37,7 @@ export default function Register() {
     setError('');
 
     if (!agree) return setError('يرجى الموافقة على الشروط وسياسة الخصوصية للمتابعة.');
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password))
-      return setError('كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف ورقم.');
+    if (!isPasswordValid(password)) return setError(PASSWORD_MESSAGE);
     if (password !== confirmPassword) return setError('كلمتا المرور غير متطابقتين.');
 
     setLoading(true);
@@ -39,6 +47,7 @@ export default function Register() {
         method: 'POST',
         body: { email: cleanEmail, password, fullName: name.trim(), phone: phone.trim() },
       });
+      saveRegisterDraft({ name, email: cleanEmail, phone, password, confirmPassword, agree });
       navigate('/verify-otp', { state: { email: cleanEmail, from } });
     } catch (err) {
       if (err.status === 0) setError(err.message);
@@ -75,7 +84,7 @@ export default function Register() {
 
             <div>
               <label style={labelStyle}>البريد الإلكتروني</label>
-              <input type="email" required placeholder="name@email.com" value={email} onChange={(e) => setEmail(e.target.value)} style={ltrInput} />
+              <input type="email" required autoFocus={!!draft} onFocus={(e) => { if (draft) e.target.select(); }} placeholder="name@email.com" value={email} onChange={(e) => setEmail(e.target.value)} style={ltrInput} />
             </div>
 
             <div>
@@ -83,19 +92,17 @@ export default function Register() {
               <input type="tel" required placeholder="07X XXX XXXX" value={phone} onChange={(e) => setPhone(e.target.value)} style={ltrInput} />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+            <div {...pwFocus.bind} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
               <div>
                 <label style={labelStyle}>كلمة المرور</label>
-                <input type="password" required placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} style={inputStyle} />
+                <PasswordInput required placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} style={inputStyle} />
               </div>
               <div>
                 <label style={labelStyle}>تأكيد كلمة المرور</label>
-                <input type="password" required placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} style={inputStyle} />
+                <PasswordInput required placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} style={inputStyle} />
               </div>
             </div>
-            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '-8px' }}>
-              8 أحرف على الأقل، وتحتوي على حرف ورقم.
-            </div>
+            <PasswordChecklist password={password} confirm={confirmPassword} visible={pwFocus.focused} style={{ marginTop: '-16px' }} />
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#475569' }}>
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: '15px', height: '15px', accentColor: '#0d6e75' }} />

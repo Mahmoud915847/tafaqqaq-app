@@ -8,6 +8,12 @@ import {
 } from '../../api/offices';
 import { useCompare, MAX_COMPARE, MIN_COMPARE } from '../../hooks/useCompare';
 import OfficeAvatar from '../../components/OfficeAvatar';
+import Skeleton, { SkeletonGroup } from '../../components/Skeleton';
+import LoadError from '../../components/LoadError';
+import Dropdown from '../../components/Dropdown';
+import RangeSlider from '../../components/RangeSlider';
+import StarFilter from '../../components/StarFilter';
+import SearchInput from '../../components/SearchInput';
 
 const PAGE_SIZE = 10;
 
@@ -16,23 +22,45 @@ const DEFAULT_FILTERS = {
   propertyType: '',  // '' = all types
   maxPricePerM2: '', // '' = any price
   minRating: '',     // '' = any rating
+  search: '',        // part of the office name
   sort: 'rating',
 };
 
-const MAX_PRICE_OPTIONS = [0.5, 1, 2, 5];   // JOD per m²
+// The price slider (JOD per m²). The far end of the slider means «any price».
+const PRICE_MIN = 0.1;
+const PRICE_MAX = 5;
+const PRICE_STEP = 0.1;
 
-const RATING_PILLS = [
-  { key: '', label: 'الكل' },
-  { key: '4', label: '4 فما فوق' },
-  { key: '4.5', label: '4.5 فما فوق' },
-];
-
-const selectStyle = {
-  width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1',
-  fontSize: '13px', outline: 'none', backgroundColor: '#fff', color: '#1e293b'
-};
+const TYPE_CHIPS = [{ value: '', label: 'الكل' }, ...PROPERTY_TYPES];
 
 const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' };
+
+// Placeholder shaped like one company card (same order as the real card), shown on the first load
+function CompanyCardSkeleton() {
+  return (
+    <div style={{
+      backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '18px 24px',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px',
+    }}>
+      <div style={{ display: 'flex', gap: '12px' }}>
+        <Skeleton width={110} height={36} radius={8} />
+        <Skeleton width={80} height={36} radius={8} />
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+        <Skeleton width={50} height={10} />
+        <Skeleton width={90} height={20} />
+      </div>
+      <Skeleton width={100} height={14} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <Skeleton width={150} height={16} />
+          <Skeleton width={210} height={11} />
+        </div>
+        <Skeleton width={44} height={44} radius={10} />
+      </div>
+    </div>
+  );
+}
 
 const pagerButton = (disabled) => ({
   padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
@@ -50,10 +78,29 @@ export default function Companies() {
   const [result, setResult] = useState({ key: null, data: null, error: '' }); // last answer from the API
   const [lastData, setLastData] = useState(null);   // kept while the next page loads (no flicker)
   const [compareMsg, setCompareMsg] = useState('');
+  // what the user sees in the search box and on the slider; the API is asked a moment after they stop typing / sliding
+  const [searchText, setSearchText] = useState('');
+  const [priceValue, setPriceValue] = useState(PRICE_MAX);
 
   // One key per request: when it differs from the last answer's key, we are loading
   const requestKey = JSON.stringify({ filters, page, reloadKey });
   const loading = result.key !== requestKey;
+
+  // search box -> filter, after a short pause so the API isn't asked on every key
+  useEffect(() => {
+    const next = searchText.trim();
+    if (next === filters.search) return undefined;
+    const timer = setTimeout(() => { setFilters((f) => ({ ...f, search: next })); setPage(1); }, 350);
+    return () => clearTimeout(timer);
+  }, [searchText, filters.search]);
+
+  // slider -> filter, same idea (the far end = no price limit)
+  useEffect(() => {
+    const next = priceValue >= PRICE_MAX ? '' : String(priceValue);
+    if (next === filters.maxPricePerM2) return undefined;
+    const timer = setTimeout(() => { setFilters((f) => ({ ...f, maxPricePerM2: next })); setPage(1); }, 350);
+    return () => clearTimeout(timer);
+  }, [priceValue, filters.maxPricePerM2]);
 
   // Load the list whenever the filters or the page change
   useEffect(() => {
@@ -79,6 +126,8 @@ export default function Companies() {
 
   const resetFilters = () => {
     setFilters(DEFAULT_FILTERS);
+    setSearchText('');
+    setPriceValue(PRICE_MAX);
     setPage(1);
   };
 
@@ -105,29 +154,21 @@ export default function Companies() {
               الشركات الهندسية
             </h1>
             <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>
-              {data ? `${total} شركة موثّقة تطابق بحثك` : 'جارٍ تحميل الشركات…'}
+              {data ? `${total} شركة موثّقة تطابق بحثك` : loading && !error ? <Skeleton width={180} height={14} style={{ marginTop: '4px' }} /> : null}
             </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '13px', color: '#64748b' }}>ترتيب حسب:</span>
-            <select
-              value={filters.sort}
-              onChange={(e) => setFilter('sort', e.target.value)}
-              style={{
-                padding: '8px 14px',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                backgroundColor: '#ffffff',
-                fontSize: '13px',
-                color: '#1e293b',
-                fontWeight: '600',
-                outline: 'none'
-              }}
-            >
-              {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
+            <div style={{ width: '190px' }}>
+              <Dropdown label="ترتيب حسب" value={filters.sort} onChange={(v) => setFilter('sort', v)} options={SORT_OPTIONS} />
+            </div>
           </div>
+        </div>
+
+        {/* Search by office name */}
+        <div style={{ marginBottom: '24px' }}>
+          <SearchInput value={searchText} onChange={setSearchText} placeholder="ابحث باسم الشركة…" label="ابحث باسم الشركة" />
         </div>
 
         {/* 2-Column Grid: Filter on right (280px), Companies List on left (1fr) */}
@@ -142,20 +183,14 @@ export default function Companies() {
 
             {/* Error */}
             {error && (
-              <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '14px', padding: '20px 24px', fontSize: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span>{error}</span>
-                <button type="button" onClick={() => setReloadKey((k) => k + 1)}
-                  style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #b91c1c', backgroundColor: '#ffffff', color: '#b91c1c', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
-                  إعادة المحاولة
-                </button>
-              </div>
+              <LoadError title="تعذّر تحميل الشركات" message={error} onRetry={() => setReloadKey((k) => k + 1)} />
             )}
 
             {/* First load */}
             {!error && loading && !data && (
-              <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '40px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
-                جارٍ تحميل الشركات…
-              </div>
+              <SkeletonGroup label="جارٍ تحميل الشركات…" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {Array.from({ length: 5 }, (_, i) => <CompanyCardSkeleton key={i} />)}
+              </SkeletonGroup>
             )}
 
             {/* Empty */}
@@ -317,58 +352,68 @@ export default function Companies() {
             {/* City (from the API) */}
             <div style={{ marginBottom: '18px' }}>
               <label style={labelStyle}>المدينة</label>
-              <select value={filters.city} onChange={(e) => setFilter('city', e.target.value)} style={selectStyle}>
-                <option value="">الكل</option>
-                {cities.map((city) => <option key={city} value={city}>{city}</option>)}
-              </select>
+              <Dropdown
+                label="المدينة"
+                value={filters.city}
+                onChange={(v) => setFilter('city', v)}
+                options={[{ value: '', label: 'كل المدن' }, ...cities.map((city) => ({ value: city, label: city }))]}
+              />
             </div>
 
             {/* Property Type */}
             <div style={{ marginBottom: '18px' }}>
               <label style={labelStyle}>نوع العقار</label>
-              <select value={filters.propertyType} onChange={(e) => setFilter('propertyType', e.target.value)} style={selectStyle}>
-                <option value="">الكل</option>
-                {PROPERTY_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-              </select>
-            </div>
-
-            {/* Max Price */}
-            <div style={{ marginBottom: '18px' }}>
-              <label style={labelStyle}>السعر الأقصى للمتر المربع</label>
-              <select value={filters.maxPricePerM2} onChange={(e) => setFilter('maxPricePerM2', e.target.value)} style={selectStyle}>
-                <option value="">أي سعر</option>
-                {MAX_PRICE_OPTIONS.map((p) => <option key={p} value={p}>{formatPricePerM2(p)}</option>)}
-              </select>
-            </div>
-
-            {/* Rating Pills matching 02 Offices.png */}
-            <div>
-              <label style={{ ...labelStyle, marginBottom: '8px' }}>التقييم</label>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                {RATING_PILLS.map((pill) => {
-                  const isSel = filters.minRating === pill.key;
+              <div role="group" aria-label="نوع العقار" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {TYPE_CHIPS.map((t) => {
+                  const isSel = filters.propertyType === t.value;
                   return (
                     <button
-                      key={pill.key || 'all'}
+                      key={t.value || 'all'}
                       type="button"
-                      onClick={() => setFilter('minRating', pill.key)}
+                      aria-pressed={isSel}
+                      onClick={() => setFilter('propertyType', t.value)}
                       style={{
-                        padding: '6px 12px',
-                        borderRadius: '16px',
-                        border: '1px solid',
+                        padding: '6px 12px', borderRadius: '16px', border: '1px solid',
                         borderColor: isSel ? '#0d6e75' : '#e2e8f0',
                         backgroundColor: isSel ? '#e0f0f2' : '#ffffff',
                         color: isSel ? '#0d6e75' : '#475569',
-                        fontSize: '12px',
-                        fontWeight: '700',
-                        cursor: 'pointer'
+                        fontSize: '12px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.15s ease'
                       }}
                     >
-                      {pill.label}
+                      {t.label}
                     </button>
                   );
                 })}
               </div>
+            </div>
+
+            {/* Max Price */}
+            <div style={{ marginBottom: '18px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <label style={labelStyle}>السعر الأقصى للمتر المربع</label>
+              </div>
+              <div style={{ fontSize: '13px', fontWeight: '800', color: '#0d6e75', marginBottom: '2px' }}>
+                {priceValue >= PRICE_MAX ? 'أي سعر' : `حتى ${formatPricePerM2(priceValue)}`}
+              </div>
+              <RangeSlider
+                label="السعر الأقصى للمتر المربع"
+                min={PRICE_MIN}
+                max={PRICE_MAX}
+                step={PRICE_STEP}
+                value={priceValue}
+                onChange={setPriceValue}
+                valueText={priceValue >= PRICE_MAX ? 'أي سعر' : formatPricePerM2(priceValue)}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94a3b8' }}>
+                <span>أي سعر</span>
+                <span>{formatPricePerM2(PRICE_MIN)}</span>
+              </div>
+            </div>
+
+            {/* Rating: the minimum number of stars */}
+            <div>
+              <label style={{ ...labelStyle, marginBottom: '8px' }}>التقييم</label>
+              <StarFilter value={filters.minRating} onChange={(v) => setFilter('minRating', v)} />
             </div>
           </div>
         </div>
