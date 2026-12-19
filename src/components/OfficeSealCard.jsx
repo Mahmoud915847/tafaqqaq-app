@@ -6,7 +6,7 @@ import {
   portalErrorMessage, sealErrorMessage,
 } from '../api/officePortal';
 
-// "ختم المكتب" on the "إدارة الملف" page (GET / PUT / DELETE /office/profile/seal).
+// "ختم المكتب" on the office's «حسابي» page, tab «بيانات المكتب» (GET / PUT / DELETE /office/profile/seal).
 // The office is visible to clients only while it has a seal; the seal is printed on the report PDF.
 
 const buttonStyle = { borderRadius: '8px', padding: '10px 22px', fontWeight: '700', fontSize: '14px', cursor: 'pointer' };

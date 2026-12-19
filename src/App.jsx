@@ -27,7 +27,6 @@ import RegisterCompany from './Pages/company/RegisterCompany';
 import RequestSubmitted from './Pages/company/RequestSubmitted';
 import CompanyDashboard from './Pages/company/CompanyDashboard';
 import CompanyOrders from './Pages/company/CompanyOrders';
-import OfficeInfo from './Pages/company/OfficeInfo';
 import OfficePrices from './Pages/company/OfficePrices';
 import OfficeSchedule from './Pages/company/OfficeSchedule';
 import OfficeEngineers from './Pages/company/OfficeEngineers';
@@ -35,7 +34,6 @@ import OfficeLayout from './components/OfficeLayout';
 import AdminLayout from './components/AdminLayout';
 import EngineerLayout from './components/EngineerLayout';
 import AdminAuditLogPage from './Pages/admin/AdminAuditLogPage';
-import EngineerProfile from './Pages/engineer/EngineerProfile';
 import AddEngineer from './Pages/company/AddEngineer';
 
 // Engineer Portal Pages
@@ -99,11 +97,11 @@ function App() {
             <Route path="/company/engineers" element={<OfficeEngineers />} />
             <Route path="/company/engineers/add" element={<AddEngineer />} />
             <Route path="/company/reviews" element={<OfficeReviews />} />
-            <Route path="/company/info" element={<OfficeInfo />} />
             <Route path="/company/account" element={<ProfilePage portal />} />
           </Route>
           {/* old addresses */}
-          <Route path="/company/profile" element={<Navigate to="/company/info" replace />} />
+          <Route path="/company/profile" element={<Navigate to="/company/account?tab=office" replace />} />
+          <Route path="/company/info" element={<Navigate to="/company/account?tab=office" replace />} />
           <Route path="/company/add-engineer" element={<Navigate to="/company/engineers/add" replace />} />
         </Route>
 
@@ -112,7 +110,7 @@ function App() {
           <Route element={<EngineerLayout />}>
             <Route path="/engineer/inspections" element={<EngineerInspections />} />
             <Route path="/engineer/write-report/:id" element={<WriteReport />} />
-            <Route path="/engineer/profile" element={<EngineerProfile />} />
+            <Route path="/engineer/profile" element={<Navigate to="/engineer/account" replace />} />
             <Route path="/engineer/account" element={<ProfilePage portal />} />
           </Route>
         </Route>

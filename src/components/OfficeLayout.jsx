@@ -26,7 +26,6 @@ const SECTIONS = [
 ];
 
 const BOTTOM = [
-  { label: 'إدارة الملف', path: '/company/info', icon: 'office' },
   { label: 'حسابي', path: '/company/account', icon: 'user' },
 ];
 

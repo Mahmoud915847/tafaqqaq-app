@@ -7,7 +7,7 @@ import { activityText, formatActivityTime } from '../../api/activity';
 
 // where each checklist item is completed
 const FIX_PAGE = {
-  SEAL: '/company/info',
+  SEAL: '/company/account?tab=office',
   ENGINEER: '/company/engineers',
   PRICE: '/company/prices',
   CAPACITY: '/company/schedule',
