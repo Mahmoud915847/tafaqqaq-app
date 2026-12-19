@@ -17,7 +17,7 @@ export default function Home() {
 
   useEffect(() => {
     let ignore = false;
-    listOffices({ sort: 'rating', pageSize: 3 })
+    listOffices({ sort: 'rating', pageSize: 3, minReviews: 3 })   // top rated needs at least 3 reviews
       .then((res) => { if (!ignore) setTop({ status: 'ok', items: res.items }); })
       .catch(() => { if (!ignore) setTop({ status: 'error', items: [] }); });
     return () => { ignore = true; };
@@ -279,7 +279,7 @@ export default function Home() {
             <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
               {top.status === 'loading' && 'جارٍ تحميل الشركات…'}
               {top.status === 'error' && 'تعذّر تحميل الشركات الآن. يمكنك تصفحها من صفحة الشركات.'}
-              {top.status === 'ok' && 'لا توجد شركات متاحة بعد.'}
+              {top.status === 'ok' && 'لا توجد شركات بتقييمات كافية بعد.'}
             </div>
           ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
