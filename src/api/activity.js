@@ -1,4 +1,5 @@
 import { formatPrice, formatPricePerM2, propertyTypeLabel } from './offices';
+import { formatLastFeaturedDay } from './admin';
 
 // Audit log rows -> Arabic. Used by the office dashboard (and later the admin log).
 // A row is { action, oldValue, newValue, createdAt (UTC) }.
@@ -34,6 +35,9 @@ const SENTENCES = {
   OfficeBackToIncomplete: () => 'صار ملف المكتب غير مكتمل ولم يعد ظاهراً للعملاء',
   OfficeSuspended: (r) => `أوقف الأدمن المكتب${r.newValue ? `، السبب: ${r.newValue}` : ''}`,
   OfficeReactivated: () => 'أعاد الأدمن تفعيل المكتب',
+  // newValue is the cut-off time (UTC); the text shows the last featured day
+  OfficeFeatured: (r) => `ميّز الأدمن المكتب حتى ${formatLastFeaturedDay(r.newValue)}`,
+  OfficeUnfeatured: () => 'ألغى الأدمن تمييز المكتب',
   OfficeNameChanged: (r) => `تغيّر اسم المكتب من «${r.oldValue}» إلى «${r.newValue}»`,
   OfficeSealUploaded: () => 'رفع المكتب ختمه',
   OfficeSealReplaced: () => 'غيّر المكتب ختمه',
@@ -81,6 +85,8 @@ const LABELS = {
   OfficeBackToIncomplete: 'ملف صار غير مكتمل',
   OfficeSuspended: 'إيقاف مكتب',
   OfficeReactivated: 'إعادة تفعيل مكتب',
+  OfficeFeatured: 'تمييز مكتب',
+  OfficeUnfeatured: 'إلغاء تمييز مكتب',
   OfficeNameChanged: 'تغيير اسم المكتب',
   OfficeSealUploaded: 'رفع ختم المكتب',
   OfficeSealReplaced: 'تغيير ختم المكتب',
