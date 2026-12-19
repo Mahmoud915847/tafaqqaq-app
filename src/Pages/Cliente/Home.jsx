@@ -4,7 +4,9 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import Reveal from '../../components/Reveal';
+import ScoreRing from '../../components/ScoreRing';
 import { listOffices, formatPricePerM2 } from '../../api/offices';
+import './Home.css';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -49,6 +51,7 @@ export default function Home() {
               fontWeight: '700',
               marginBottom: '20px'
             }}>
+              <span className="home-dot" aria-hidden="true" />
               شركات هندسية موثقة في الأردن
             </div>
 
@@ -76,6 +79,7 @@ export default function Home() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <button
                 type="button"
+                className="home-btn home-btn--solid"
                 onClick={() => navigate('/companies')}
                 style={{
                   backgroundColor: '#0d6e75',
@@ -94,6 +98,7 @@ export default function Home() {
 
               <button
                 type="button"
+                className="home-btn home-btn--outline"
                 onClick={() => navigate('/compare')}
                 style={{
                   backgroundColor: '#ffffff',
@@ -116,7 +121,7 @@ export default function Home() {
           {/* Left Hero Card matching 01 Home.png */}
           <Reveal variant="left" delay={150}>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <div style={{
+            <div className="home-float" style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
               border: '1px solid #e2e8f0',
@@ -151,35 +156,7 @@ export default function Home() {
                   </p>
                 </div>
 
-                {/* Circular Score Gauge */}
-                <div style={{ position: 'relative', width: '74px', height: '74px', flexShrink: 0 }}>
-                  <svg width="74" height="74" viewBox="0 0 74 74">
-                    <circle cx="37" cy="37" r="32" fill="none" stroke="#e2e8f0" strokeWidth="5" />
-                    <circle
-                      cx="37"
-                      cy="37"
-                      r="32"
-                      fill="none"
-                      stroke="#10b981"
-                      strokeWidth="5"
-                      strokeDasharray="201"
-                      strokeDashoffset="36"
-                      strokeLinecap="round"
-                      transform="rotate(-90 37 37)"
-                    />
-                  </svg>
-                  <div style={{
-                    position: 'absolute',
-                    inset: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <span style={{ fontSize: '20px', fontWeight: '800', color: '#0c232f', lineHeight: 1 }}>82</span>
-                    <span style={{ fontSize: '9px', color: '#64748b' }}>من 100</span>
-                  </div>
-                </div>
+                <ScoreRing score={82} />
               </div>
 
               {/* 5 Category Items */}
@@ -191,7 +168,7 @@ export default function Home() {
                   { name: 'العزل والرطوبة', status: 'حالة سيئة', bg: '#fee2e2', text: '#b91c1c' },
                   { name: 'التشطيبات', status: 'سليم', bg: '#e6f9f0', text: '#15803d' }
                 ].map((item, idx) => (
-                  <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div key={idx} className="home-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', animationDelay: `${600 + idx * 350}ms` }}>
                     <span style={{ fontSize: '13px', color: '#334155', fontWeight: '600' }}>
                       {item.name}
                     </span>
@@ -246,6 +223,7 @@ export default function Home() {
             ].map((step, idx) => (
               <Reveal key={idx} fill delay={idx * 100}>
               <div
+                className="home-card"
                 style={{
                   backgroundColor: '#ffffff',
                   borderRadius: '14px',
@@ -258,7 +236,7 @@ export default function Home() {
                   gap: '12px'
                 }}
               >
-                <div style={{
+                <div className="home-step" style={{
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
@@ -291,7 +269,7 @@ export default function Home() {
             <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
               شركات الأعلى تقييماً
             </h2>
-            <Link to="/companies" style={{ fontSize: '14px', fontWeight: '700', color: '#0d6e75' }}>
+            <Link to="/companies" className="home-link" style={{ fontSize: '14px', fontWeight: '700', color: '#0d6e75' }}>
               عرض كل الشركات
             </Link>
           </div>
@@ -308,6 +286,7 @@ export default function Home() {
             {top.items.map((c, idx) => (
               <Reveal key={c.id} fill delay={idx * 120}>
               <div
+                className="home-card"
                 style={{
                   backgroundColor: '#ffffff',
                   borderRadius: '16px',
@@ -370,6 +349,7 @@ export default function Home() {
 
                   <button
                     type="button"
+                    className="home-btn home-btn--solid home-btn--wide"
                     onClick={() => navigate(`/book-inspection?company=${c.id}`)}
                     style={{
                       width: '100%',
@@ -402,7 +382,7 @@ export default function Home() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
             <Reveal fill delay={0}>
-            <div style={{
+            <div className="home-card" style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
               border: '1px solid #e2e8f0',
@@ -419,7 +399,7 @@ export default function Home() {
             </Reveal>
 
             <Reveal fill delay={120}>
-            <div style={{
+            <div className="home-card" style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
               border: '1px solid #e2e8f0',
@@ -436,7 +416,7 @@ export default function Home() {
             </Reveal>
 
             <Reveal fill delay={240}>
-            <div style={{
+            <div className="home-card" style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
               border: '1px solid #e2e8f0',
