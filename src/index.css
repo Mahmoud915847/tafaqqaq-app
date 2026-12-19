@@ -72,6 +72,24 @@ input, select, textarea {
   font-family: inherit;
 }
 
+/* A page where the text can't be highlighted with the mouse and the cursor stays the normal arrow (the Home page).
+   Links and buttons keep the pointing hand so people can still tell what is clickable. */
+.tq-no-select,
+.tq-no-select * {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+.tq-no-select a,
+.tq-no-select a *,
+.tq-no-select button,
+.tq-no-select button * {
+  cursor: pointer;
+}
+.tq-no-select img {
+  -webkit-user-drag: none;
+}
+
 /* Skeleton screens: a grey block with a soft shimmer (components/Skeleton.jsx) */
 @keyframes tq-shimmer {
   0% { background-position: 100% 0; }

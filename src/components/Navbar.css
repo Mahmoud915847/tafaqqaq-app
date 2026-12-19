@@ -131,6 +131,15 @@
 .tq-btn--primary:hover {
   background: var(--primary-hover);
 }
+/* the big «حجز» button next to the bell */
+.tq-nav__book {
+  height: 46px;
+  padding: 0 34px;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 12px;
+  box-shadow: 0 8px 18px -8px rgba(13, 110, 117, 0.6);
+}
 .tq-btn--outline {
   background: #ffffff;
   color: var(--primary);
@@ -147,11 +156,12 @@
 .tq-user__chip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 44px;
-  padding-inline: 5px 12px;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 2px;
   border: 1px solid var(--border-color);
-  border-radius: 22px;
+  border-radius: 50%;
   background: #ffffff;
   color: var(--text-muted);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -204,6 +214,13 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
+}
+a.tq-user__head {
+  border-radius: 10px 10px 0 0;
+  transition: background-color 0.15s ease;
+}
+a.tq-user__head:hover {
+  background: var(--bg-muted);
 }
 .tq-user__head strong {
   font-size: 14px;

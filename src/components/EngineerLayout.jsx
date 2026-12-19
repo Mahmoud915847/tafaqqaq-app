@@ -11,7 +11,10 @@ const SECTIONS = [
   },
 ];
 
-const BOTTOM = [{ label: 'إدارة الملف', path: '/engineer/profile', icon: 'office' }];
+const BOTTOM = [
+  { label: 'إدارة الملف', path: '/engineer/profile', icon: 'office' },
+  { label: 'حسابي', path: '/engineer/account', icon: 'user' },
+];
 
 export default function EngineerLayout() {
   return <PortalLayout label="حساب مهندس" sections={SECTIONS} bottom={BOTTOM} />;

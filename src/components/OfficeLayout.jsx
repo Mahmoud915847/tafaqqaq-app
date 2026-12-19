@@ -25,7 +25,10 @@ const SECTIONS = [
   },
 ];
 
-const BOTTOM = [{ label: 'إدارة الملف', path: '/company/info', icon: 'office' }];
+const BOTTOM = [
+  { label: 'إدارة الملف', path: '/company/info', icon: 'office' },
+  { label: 'حسابي', path: '/company/account', icon: 'user' },
+];
 
 // The office portal: the shared layout with the office menu and the office name in the header.
 export default function OfficeLayout() {

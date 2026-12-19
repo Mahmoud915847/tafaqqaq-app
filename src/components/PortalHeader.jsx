@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getUser } from '../api/client';
+import { displayName, getUser, onUserChange } from '../api/client';
+import { profilePath, syncSavedUser } from '../api/profile';
+import Avatar from './Avatar';
 import './PortalHeader.css';
 
 // The top bar of the admin, office and engineer portals: logo + account type on the right,
@@ -9,7 +11,10 @@ import './PortalHeader.css';
 //   name  : defaults to the logged-in user's name (the office portal passes the office name)
 //   onMenu: only for a layout whose sidebar is a drawer on narrow screens
 export default function PortalHeader({ label, name, onMenu, menuOpen }) {
-  const shownName = name ?? getUser()?.fullName ?? '';
+  const [user, setUser] = useState(getUser());
+  useEffect(() => onUserChange(() => setUser(getUser())), []);   // the profile page changed the name or the photo
+  useEffect(() => { syncSavedUser().catch(() => {}); }, []);      // the photo may have been added on another device
+  const shownName = name ?? displayName(user);
 
   return (
     <header className={`portal-header${onMenu ? ' portal-header--menu' : ''}`}>
@@ -27,10 +32,10 @@ export default function PortalHeader({ label, name, onMenu, menuOpen }) {
         <span className="portal-header__pill">{label}</span>
       </div>
 
-      <div className="portal-header__side">
+      <Link to={profilePath(user?.role)} className="portal-header__side portal-header__me" aria-label="حسابي">
         <span className="portal-header__name">{shownName}</span>
-        <div className="portal-header__avatar">{shownName.trim().charAt(0)}</div>
-      </div>
+        <Avatar user={user} name={shownName} size={38} radius="8px" background="var(--primary)" color="#ffffff" />
+      </Link>
     </header>
   );
 }

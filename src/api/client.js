@@ -21,6 +21,26 @@ export function getUser() {
   }
 }
 
+// Changes some fields of the saved user (after the profile was edited) and tells the navbar / portal header.
+const USER_EVENT = 'tafaqqad-user-change';
+export function updateSavedUser(patch) {
+  const user = getUser();
+  if (!user) return;
+  localStorage.setItem(USER_KEY, JSON.stringify({ ...user, ...patch }));
+  window.dispatchEvent(new Event(USER_EVENT));
+}
+
+// Calls fn whenever updateSavedUser changes the saved user. Returns the function that stops listening.
+export function onUserChange(fn) {
+  window.addEventListener(USER_EVENT, fn);
+  return () => window.removeEventListener(USER_EVENT, fn);
+}
+
+// The name shown in the navbar and headers: the nickname when there is one, else the full name.
+export function displayName(user) {
+  return (user?.nickname || user?.fullName || '').trim();
+}
+
 export function clearSession() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
