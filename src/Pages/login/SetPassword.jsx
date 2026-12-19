@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PasswordChecklist from '../../components/PasswordChecklist';
+import { isPasswordValid, PASSWORD_MESSAGE } from '../../api/passwordRules';
+import { useFocusWithin } from '../../hooks/useFocusWithin';
 import { api } from '../../api/client';
 
 // Activation page for office managers and engineers.
@@ -16,7 +19,6 @@ const AlertIcon = () => (
 );
 
 // Same rule as the backend (TokenPasswordRequest): 8+ characters, at least one letter and one number
-const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,100}$/;
 
 const pageStyle = {
   minHeight: '100vh',
@@ -71,6 +73,7 @@ export default function SetPassword() {
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const pwFocus = useFocusWithin();   // the checklist shows while the user is in a password field
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [linkInvalid, setLinkInvalid] = useState(!token); // no token in the URL = broken link
@@ -79,8 +82,8 @@ export default function SetPassword() {
     e.preventDefault();
     setError('');
 
-    if (!PASSWORD_RULE.test(password)) {
-      setError('كلمة المرور يجب أن تكون 8 أحرف على الأقل، وتحتوي على حرف ورقم.');
+    if (!isPasswordValid(password)) {
+      setError(PASSWORD_MESSAGE);
       return;
     }
     if (password !== confirmPassword) {
@@ -225,6 +228,7 @@ export default function SetPassword() {
 
           {/* Form */}
           <form onSubmit={handleSubmit} style={{ textAlign: 'right' }}>
+            <div {...pwFocus.bind}>
             <div style={{ marginBottom: '14px' }}>
               <label style={labelStyle}>كلمة المرور الجديدة</label>
               <input
@@ -250,15 +254,10 @@ export default function SetPassword() {
                 style={inputStyle}
               />
             </div>
+            </div>
 
-            {/* Helper text */}
-            <p style={{
-              fontSize: '11.5px',
-              color: '#64748b',
-              marginBottom: '18px'
-            }}>
-              8 أحرف على الأقل، وتحتوي على حرف ورقم.
-            </p>
+            {/* the rules, live while typing */}
+            <PasswordChecklist password={password} confirm={confirmPassword} visible={pwFocus.focused} />
 
             {error && (
               <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', marginBottom: '14px' }}>

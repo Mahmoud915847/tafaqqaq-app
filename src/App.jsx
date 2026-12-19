@@ -50,10 +50,12 @@ import AdminRequestDetails from './Pages/admin/AdminRequestDetails';
 import AdminOffices from './Pages/admin/AdminOffices';
 import AdminReviews from './Pages/admin/AdminReviews';
 import RequireRole from './components/RequireRole';
+import AutoReveal from './components/AutoReveal';
 
 function App() {
   return (
     <BrowserRouter>
+      <AutoReveal />
       <Routes>
         {/* Landing & Public Pages */}
         <Route path="/" element={<Home />} />

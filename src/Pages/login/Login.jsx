@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PasswordInput from '../../components/PasswordInput';
 import { api, saveSession } from '../../api/client';
 import { safeFrom } from '../../api/redirect';
 import { authErrorMessage } from '../../api/auth';
@@ -131,8 +132,7 @@ export default function Login() {
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#0c232f', marginBottom: '6px' }}>
                 كلمة المرور
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 placeholder="••••••••"
                 value={password}
