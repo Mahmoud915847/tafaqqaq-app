@@ -15,6 +15,8 @@ const SECTIONS = [
   },
 ];
 
+const BOTTOM = [{ label: 'حسابي', path: '/admin/account', icon: 'user' }];
+
 export default function AdminLayout() {
-  return <PortalLayout label="حساب أدمن" sections={SECTIONS} />;
+  return <PortalLayout label="حساب أدمن" sections={SECTIONS} bottom={BOTTOM} />;
 }

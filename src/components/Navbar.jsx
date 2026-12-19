@@ -1,6 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { api, clearSession, getToken, getUser } from '../api/client';
+import { clearSession, displayName, getToken, getUser, onUserChange } from '../api/client';
+import { profilePath, ROLE_LABEL, syncSavedUser } from '../api/profile';
+import Avatar from './Avatar';
+import NotificationBell from './NotificationBell';
 import { useCompare } from '../hooks/useCompare';
 import './Navbar.css';
 
@@ -11,18 +14,10 @@ const HOME_BY_ROLE = {
   Engineer: { path: '/engineer/inspections', label: 'مهامي' },
 };
 
-const ROLE_LABEL = { Client: 'عميل', Office: 'حساب مكتب', Engineer: 'مهندس', Admin: 'أدمن' };
-
 const BuildingIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d="M4 21V5.5A1.5 1.5 0 0 1 5.5 4h8A1.5 1.5 0 0 1 15 5.5V21M15 10h3.5A1.5 1.5 0 0 1 20 11.5V21M2.5 21h19M8 8h3M8 12h3M8 16h3"
       stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-const ChevronIcon = ({ open }) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
-    style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}>
-    <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 const MenuIcon = ({ open }) => (
@@ -40,14 +35,18 @@ export default function Navbar() {
   const [user, setUser] = useState(getUser());
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu
   const [userOpen, setUserOpen] = useState(false); // user dropdown
+  const [bellOpen, setBellOpen] = useState(false); // notifications menu
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);     // slid up out of view while the page is scrolled down
   const userRef = useRef(null);
 
+  // The profile page changed the name or the photo
+  useEffect(() => onUserChange(() => setUser(getUser())), []);
+
   // Check the saved token once. A bad or expired token logs the user out (api() clears the session on 401).
   useEffect(() => {
     if (!getToken()) return;
-    api('/auth/me').catch((err) => {
+    syncSavedUser().catch((err) => {
       if (err.status === 401) setUser(null);
     });
   }, []);
@@ -73,6 +72,7 @@ export default function Navbar() {
     setMenuPath(location.pathname);
     setMenuOpen(false);
     setUserOpen(false);
+    setBellOpen(false);
   }
 
   // Close the user dropdown when clicking outside it or pressing Escape
@@ -87,6 +87,8 @@ export default function Navbar() {
       document.removeEventListener('keydown', onKey);
     };
   }, [userOpen]);
+
+  const closeBell = useCallback(() => setBellOpen(false), []);
 
   const handleLogout = () => {
     clearSession();
@@ -109,11 +111,9 @@ export default function Navbar() {
     ...(roleHome ? [{ to: roleHome.path, label: roleHome.label }] : []),
   ];
 
-  const initial = (user?.fullName || '؟').trim().charAt(0);
-
   return (
     <header
-      className={`tq-nav${scrolled ? ' is-scrolled' : ''}${hidden && !menuOpen && !userOpen ? ' is-hidden' : ''}`}
+      className={`tq-nav${scrolled ? ' is-scrolled' : ''}${hidden && !menuOpen && !userOpen && !bellOpen ? ' is-hidden' : ''}`}
       onFocusCapture={() => setHidden(false)}
     >
       <div className="tq-nav__inner">
@@ -148,26 +148,40 @@ export default function Navbar() {
         {/* Actions (left side) */}
         <div className="tq-nav__actions">
           {user ? (
+            <>
+            {/* clients: the big «حجز» button and the notifications bell (the page is right to left, so the avatar ends up on the left) */}
+            {user.role === 'Client' && (
+              <>
+                <Link to="/bookings" className="tq-btn tq-btn--primary tq-nav__book">حجز</Link>
+                <NotificationBell
+                  open={bellOpen}
+                  onToggle={() => { setBellOpen((o) => !o); setUserOpen(false); }}
+                  onClose={closeBell}
+                />
+              </>
+            )}
+
             <div className="tq-user" ref={userRef}>
               <button
                 type="button"
                 className="tq-user__chip"
-                onClick={() => setUserOpen((o) => !o)}
+                onClick={() => { setUserOpen((o) => !o); setBellOpen(false); }}
                 aria-haspopup="menu"
                 aria-expanded={userOpen}
+                aria-label={`حسابي: ${displayName(user)}`}
+                title={displayName(user)}
               >
-                <span className="tq-user__avatar">{initial}</span>
-                <span className="tq-user__name">{user.fullName}</span>
-                <ChevronIcon open={userOpen} />
+                <Avatar user={user} size={40} />
               </button>
 
               {userOpen && (
                 <div className="tq-user__menu" role="menu">
-                  <div className="tq-user__head">
-                    <strong>{user.fullName}</strong>
+                  <Link to={profilePath(user.role)} role="menuitem" className="tq-user__head" aria-label="فتح ملفي الشخصي">
+                    <strong>{displayName(user)}</strong>
                     <span className="tq-user__email">{user.email}</span>
                     <span className="tq-user__role">{ROLE_LABEL[user.role] ?? user.role}</span>
-                  </div>
+                  </Link>
+                  <Link to={profilePath(user.role)} role="menuitem" className="tq-user__item">ملفي الشخصي</Link>
                   {roleHome ? (
                     <Link to={roleHome.path} role="menuitem" className="tq-user__item">{roleHome.label}</Link>
                   ) : (
@@ -179,6 +193,7 @@ export default function Navbar() {
                 </div>
               )}
             </div>
+            </>
           ) : (
             <>
               <Link to="/register-company" className="tq-nav__office">

@@ -49,6 +49,8 @@ import AdminRequests from './Pages/admin/AdminRequests';
 import AdminRequestDetails from './Pages/admin/AdminRequestDetails';
 import AdminOffices from './Pages/admin/AdminOffices';
 import AdminReviews from './Pages/admin/AdminReviews';
+import ProfilePage from './Pages/Profile/ProfilePage';
+import Notifications from './Pages/Cliente/Notifications';
 import RequireRole from './components/RequireRole';
 import AutoReveal from './components/AutoReveal';
 
@@ -70,6 +72,8 @@ function App() {
           <Route path="/booking/:id" element={<BookingDetails />} />
           <Route path="/payment/:id" element={<Payment />} />
           <Route path="/report/:id" element={<InspectionReport />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/notifications" element={<Notifications />} />
         </Route>
 
         {/* Authentication & Onboarding */}
@@ -96,6 +100,7 @@ function App() {
             <Route path="/company/engineers/add" element={<AddEngineer />} />
             <Route path="/company/reviews" element={<OfficeReviews />} />
             <Route path="/company/info" element={<OfficeInfo />} />
+            <Route path="/company/account" element={<ProfilePage portal />} />
           </Route>
           {/* old addresses */}
           <Route path="/company/profile" element={<Navigate to="/company/info" replace />} />
@@ -108,6 +113,7 @@ function App() {
             <Route path="/engineer/inspections" element={<EngineerInspections />} />
             <Route path="/engineer/write-report/:id" element={<WriteReport />} />
             <Route path="/engineer/profile" element={<EngineerProfile />} />
+            <Route path="/engineer/account" element={<ProfilePage portal />} />
           </Route>
         </Route>
 
@@ -119,6 +125,7 @@ function App() {
             <Route path="/admin/offices" element={<AdminOffices />} />
             <Route path="/admin/reviews" element={<AdminReviews />} />
             <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
+            <Route path="/admin/account" element={<ProfilePage portal />} />
           </Route>
         </Route>
 

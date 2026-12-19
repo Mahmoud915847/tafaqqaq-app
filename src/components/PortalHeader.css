@@ -39,6 +39,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.portal-header__me {
+  padding: 4px 6px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.portal-header__me:hover {
+  background: var(--bg-muted);
+}
 .portal-header__avatar {
   width: 38px;
   height: 38px;

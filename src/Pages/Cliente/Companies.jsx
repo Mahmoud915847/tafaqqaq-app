@@ -14,6 +14,9 @@ import Dropdown from '../../components/Dropdown';
 import RangeSlider from '../../components/RangeSlider';
 import StarFilter from '../../components/StarFilter';
 import SearchInput from '../../components/SearchInput';
+import { useFavorites } from '../../hooks/useFavorites';
+import { getUser } from '../../api/client';
+import { profileErrorMessage } from '../../api/profile';
 
 const PAGE_SIZE = 10;
 
@@ -71,6 +74,9 @@ const pagerButton = (disabled) => ({
 export default function Companies() {
   const navigate = useNavigate();
   const compare = useCompare();
+  const favorites = useFavorites();
+  const role = getUser()?.role;                  // undefined = not logged in; only clients can have favourites
+  const [favMsg, setFavMsg] = useState('');
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
@@ -131,6 +137,16 @@ export default function Companies() {
     setPage(1);
   };
 
+  const toggleFavorite = async (id) => {
+    if (!role) {                                 // a heart needs an account: log in, then come back here
+      navigate('/login', { state: { from: '/companies' } });
+      return;
+    }
+    setFavMsg('');
+    const err = await favorites.toggle(id);
+    if (err) setFavMsg(profileErrorMessage(err));
+  };
+
   const toggleCompare = (id) => {
     const ok = compare.toggle(id);
     setCompareMsg(ok ? '' : `يمكنك مقارنة ${MAX_COMPARE} شركات كحد أقصى في وقت واحد.`);
@@ -175,6 +191,11 @@ export default function Companies() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: '28px', alignItems: 'start' }}>
           {/* Companies List (Left in RTL, Child 1) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', opacity: loading && data ? 0.6 : 1, transition: 'opacity 0.15s' }}>
+            {favMsg && (
+              <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', fontWeight: '600' }}>
+                {favMsg}
+              </div>
+            )}
             {compareMsg && (
               <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
                 {compareMsg}
@@ -230,6 +251,24 @@ export default function Companies() {
                 >
                   {/* Action Buttons on Left */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    {(!role || favorites.enabled) && (
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(c.id)}
+                        aria-pressed={favorites.has(c.id)}
+                        aria-label={favorites.has(c.id) ? `إزالة ${c.name} من المفضلة` : `إضافة ${c.name} إلى المفضلة`}
+                        title={favorites.has(c.id) ? 'إزالة من المفضلة' : 'أضف للمفضلة'}
+                        style={{
+                          width: '38px', height: '38px', borderRadius: '50%', border: '1.5px solid',
+                          borderColor: favorites.has(c.id) ? '#fecaca' : '#e2e8f0',
+                          backgroundColor: favorites.has(c.id) ? '#fef2f2' : '#ffffff',
+                          color: favorites.has(c.id) ? '#e11d48' : '#94a3b8',
+                          fontSize: '18px', lineHeight: 1, cursor: 'pointer', transition: 'all 0.15s ease'
+                        }}
+                      >
+                        {favorites.has(c.id) ? '♥' : '♡'}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => toggleCompare(c.id)}
@@ -267,7 +306,7 @@ export default function Companies() {
                   {/* Price */}
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '12px', color: '#64748b' }}>ابتداءً من</div>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#0d6e75' }}>
+                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#0d6e75', whiteSpace: 'nowrap' }}>
                       {formatPricePerM2(c.startingPricePerM2)}
                     </div>
                   </div>
