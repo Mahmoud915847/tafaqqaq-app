@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from './Reveal';
+import '../Pages/Cliente/Home.css';   // the banner button moves like the Home page buttons
 
 export default function Footer({ showCompanyBanner = false }) {
   return (
@@ -37,6 +38,7 @@ export default function Footer({ showCompanyBanner = false }) {
             </p>
             <Link
               to="/register-company"
+              className="home-btn home-btn--banner"
               style={{
                 backgroundColor: '#ffffff',
                 color: '#0d6e75',
@@ -46,7 +48,6 @@ export default function Footer({ showCompanyBanner = false }) {
                 fontSize: '15px',
                 marginTop: '8px',
                 display: 'inline-block',
-                transition: 'transform 0.15s',
                 textDecoration: 'none'
               }}
             >
