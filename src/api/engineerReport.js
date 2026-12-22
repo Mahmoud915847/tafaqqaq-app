@@ -15,7 +15,7 @@ export const RATINGS = [
   { key: 'Ok', label: 'سليم', color: '#10b981' },
   { key: 'NeedsMaintenance', label: 'يحتاج صيانة', color: '#f59e0b' },
   { key: 'Bad', label: 'حالة سيئة', color: '#ef4444' },
-  { key: 'NotApplicable', label: 'لا ينطبق', color: '#64748b' },   // the property has nothing of this kind
+  { key: 'NotApplicable', label: 'غير موجود', color: '#64748b' },   // the property has nothing of this kind
 ];
 
 const reportPath = (bookingId) => `/engineer/inspections/${encodeURIComponent(bookingId)}/report`;
@@ -101,7 +101,7 @@ export function missingLines(missing) {
   missing.forEach((m) => {
     if (m.startsWith('ITEM:')) return;
     if (m === 'SUMMARY') lines.push('اكتب الملخص العام');
-    else if (m === 'NOTHING_APPLICABLE') lines.push('كل العناصر «لا ينطبق»: قيّم عنصراً واحداً على الأقل');
+    else if (m === 'NOTHING_APPLICABLE') lines.push('كل العناصر «غير موجود»: قيّم عنصراً واحداً على الأقل');
     else if (m.startsWith('ITEM_NOTES:')) {
       const [section, item] = split(m.slice(11));
       lines.push(`اكتب ملاحظة لـ«${item}» في «${section}»`);

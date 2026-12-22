@@ -353,7 +353,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
           </div>
 
           <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 16px', lineHeight: 1.4 }}>
-            تُحسب من تقييم العناصر. البند «لا ينطبق» لا يدخل في الحساب.
+            تُحسب من تقييم العناصر. البند «غير موجود» لا يدخل في الحساب.
           </p>
 
           {/* Metrics (a report issued before the checklist has no items: count its sections) */}
