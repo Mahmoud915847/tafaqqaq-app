@@ -111,6 +111,17 @@ export function paymentStatusLabel(status) {
   }
 }
 
+// What the client gets back if they cancel a paid booking now (refundPreview from the booking details)
+export function refundPreviewText(preview) {
+  if (!preview) return '';
+  return preview.percent >= 100
+    ? `رح يرجعلك كامل المبلغ: ${formatPrice(preview.amount)}`
+    : `الإلغاء قريب من موعد الفحص، رح يرجعلك ${preview.percent}% بس: ${formatPrice(preview.amount)}`;
+}
+
+// Who cancelled a booking ("Client" / "Office"), as the client reads it
+export const CANCELLED_BY_LABELS = { Client: 'أنت', Office: 'الشركة' };
+
 // The note of a history row, in Arabic. The backend writes a few English system notes (matched here);
 // anything else is text the user or the office typed (a reason), shown as it is.
 export function historyNote(item) {
@@ -121,6 +132,13 @@ export function historyNote(item) {
   if (m) return `المبلغ ${formatPrice(Number(m[1]))} عبر ${PAYMENT_METHOD_LABELS[m[2]] ?? m[2]}`;
   m = /^Report (.+) issued$/.exec(note);
   if (m) return `رقم التقرير ${m[1]}`;
+  // a paid booking that was cancelled: "<reason or Cancelled> (refund 25 JOD, 50%)"
+  m = /^(.*) \(refund ([\d.]+) JOD, (\d+)%\)$/s.exec(note);
+  if (m) {
+    const refund = `استُرجع ${formatPrice(Number(m[2]))} (${m[3]}%)`;
+    const reason = m[1].trim();
+    return reason && reason !== 'Cancelled' ? `السبب: ${reason} · ${refund}` : refund;
+  }
   if (item.toStatus === 'Cancelled' || item.toStatus === 'Rejected') return `السبب: ${note}`;
   if (item.toStatus === 'PriceProposed') return `سبب تعديل السعر: ${note}`;
   return note;
@@ -246,6 +264,8 @@ export function bookingActionErrorMessage(err) {
     case 'NOT_AWAITING_APPROVAL': return 'لم يعد هذا الطلب بانتظار موافقتك على السعر.';
     case 'BOOKING_DATE_PASSED': return 'مرّ موعد الفحص، ولم يعد بالإمكان إتمام هذا الطلب.';
     case 'CANNOT_CANCEL': return 'لا يمكن إلغاء هذا الطلب الآن.';
+    case 'REFUND_FAILED': return 'تعذّر استرجاع المبلغ، حاول مرة ثانية.';
+    case 'CANCEL_IN_PROGRESS': return 'الحجز قيد التحديث، حاول بعد لحظات.';
     default: break;
   }
   if (err?.status === 409) return BOOKING_CHANGED_MESSAGE;      // someone changed it at the same moment

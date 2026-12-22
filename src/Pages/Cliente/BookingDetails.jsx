@@ -9,7 +9,7 @@ import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
   getMyBooking, approvePrice, cancelBooking, clientStatusBadge, bookingNumber, formatBookingDate,
   formatUtcDate, formatUtcDateTime, HISTORY_LABELS, ROLE_LABELS, historyNote, paymentStatusLabel,
-  bookingLoadErrorMessage, bookingActionErrorMessage,
+  bookingLoadErrorMessage, bookingActionErrorMessage, refundPreviewText, CANCELLED_BY_LABELS,
 } from '../../api/bookings';
 
 // GET /client/bookings/{id}, POST …/approve-price, POST …/cancel
@@ -99,14 +99,14 @@ export default function BookingDetails() {
   const b = loading ? (lastData?.id === id ? lastData : null) : result.data;
   const error = loading ? null : result.error;
 
-  // approve / cancel, then reload the booking
+  // approve / cancel, then reload the booking; successText may be a function of the response
   const run = async (call, successText) => {
     setBusy(true);
     setActionError('');
     setNotice('');
     try {
-      await call();
-      setNotice(successText);
+      const res = await call();
+      setNotice(typeof successText === 'function' ? successText(res) : successText);
       setCancelOpen(false);
       setReason('');
       setReloadKey((k) => k + 1);
@@ -281,6 +281,12 @@ export default function BookingDetails() {
               مرّ موعد الفحص قبل إتمام هذا الطلب، لذلك أُغلق ولا يمكن اتخاذ أي إجراء عليه.
             </div>
           )}
+          {b.status === 'Cancelled' && b.cancelledBy && (
+            <div style={{ backgroundColor: '#f1f5f9', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: '#475569', lineHeight: 1.6 }}>
+              <div style={{ fontWeight: '700', color: '#334155' }}>ألغى الحجز: {CANCELLED_BY_LABELS[b.cancelledBy] ?? b.cancelledBy}</div>
+              {b.cancellationReason && <div>السبب: {b.cancellationReason}</div>}
+            </div>
+          )}
           {waitingForOffice && (
             <div style={{ backgroundColor: '#e0f2fe', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px', fontSize: '13px', color: '#075985', lineHeight: 1.6 }}>
               الطلب بانتظار الشركة: ستحدد السعر النهائي وتعيّن المهندس.
@@ -342,6 +348,19 @@ export default function BookingDetails() {
 
           {cancelOpen && b.canCancel && (
             <div style={{ border: '1px solid #fecaca', backgroundColor: '#fff5f5', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+              {b.refundPreview && (
+                <div
+                  role="note"
+                  style={{
+                    marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', lineHeight: 1.6,
+                    ...(b.refundPreview.percent >= 100
+                      ? { backgroundColor: '#e6f9f0', color: '#15803d', border: '1px solid #bbf7d0' }
+                      : { backgroundColor: '#fef3c7', color: '#b45309', border: '1px solid #fde68a' })
+                  }}
+                >
+                  {refundPreviewText(b.refundPreview)}
+                </div>
+              )}
               <label htmlFor="cancel-reason" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#0c232f', marginBottom: '8px' }}>
                 {b.canApprovePrice ? 'سبب رفض السعر (اختياري)' : 'سبب الإلغاء (اختياري)'}
               </label>
@@ -358,7 +377,10 @@ export default function BookingDetails() {
                 <button
                   type="button"
                   disabled={disabled}
-                  onClick={() => run(() => cancelBooking(b.id, reason), 'تم إلغاء الحجز.')}
+                  onClick={() => run(
+                    () => cancelBooking(b.id, reason),
+                    (res) => (res?.refund ? `تم إلغاء الحجز واسترجاع ${formatPrice(res.refund.amount)}` : 'تم إلغاء الحجز.'),
+                  )}
                   style={{ padding: '9px 20px', borderRadius: '8px', backgroundColor: '#dc2626', color: '#ffffff', fontSize: '13px', fontWeight: '700', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1 }}
                 >
                   {busy ? 'جارٍ الإلغاء…' : 'تأكيد الإلغاء'}
@@ -451,6 +473,8 @@ export default function BookingDetails() {
                 <InfoRow label="الحالة" value={paymentStatusLabel(b.payment.status)} />
                 <InfoRow label="المبلغ" value={formatPrice(b.payment.amount)} />
                 {b.payment.paidAt && <InfoRow label="تاريخ الدفع" value={formatUtcDateTime(b.payment.paidAt)} />}
+                {b.payment.refundAmount != null && <InfoRow label="المبلغ المسترد" value={formatPrice(b.payment.refundAmount)} />}
+                {b.payment.refundedAt && <InfoRow label="تاريخ الاسترجاع" value={formatUtcDateTime(b.payment.refundedAt)} />}
               </div>
             </div>
           )}
