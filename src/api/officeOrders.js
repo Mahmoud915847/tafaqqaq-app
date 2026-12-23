@@ -31,7 +31,8 @@ export function getOrder(id) {
   return api(`/office/orders/${encodeURIComponent(id)}`);
 }
 
-// GET /office/orders/{id}/available-engineers -> { date, items: [{ id, fullName, specialty, yearsExperience, isAvailable }] }
+// GET /office/orders/{id}/available-engineers -> { date, items: [{ id, fullName, specialty, yearsExperience,
+//   maxDailyInspections, assignedThatDay, remaining, isAvailable }] }  (isAvailable = false: his day is full)
 export function getAvailableEngineers(id) {
   return api(`/office/orders/${encodeURIComponent(id)}/available-engineers`);
 }
@@ -61,6 +62,13 @@ export function getCancelReasons() {
 // Allowed while the order is PriceProposed, PriceApproved or Paid (canCancel); a paid order is refunded in full.
 export function cancelOrder(id, code) {
   return api(`/office/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: { code } });
+}
+
+// "باقي له X فحوصات" for the engineer list when accepting an order
+export function remainingText(remaining) {
+  if (remaining === 1) return 'باقي له فحص واحد';
+  if (remaining === 2) return 'باقي له فحصان';
+  return `باقي له ${remaining} فحوصات`;
 }
 
 // Arabic label + colours of an order for the office
@@ -120,7 +128,7 @@ export function orderActionErrorMessage(err) {
     case 'PRICE_REASON_REQUIRED': return 'اكتب سبب تعديل السعر، فالسعر النهائي يختلف عن المبدئي.';
     case 'ENGINEER_NOT_FOUND': return 'هذا المهندس ليس من مكتبك.';
     case 'ENGINEER_INACTIVE': return 'هذا المهندس لا يستطيع استلام فحوصات الآن. اختر مهندساً آخر.';
-    case 'ENGINEER_BUSY': return 'لدى هذا المهندس فحص آخر في نفس اليوم. اختر مهندساً آخر.';
+    case 'ENGINEER_BUSY': return 'المهندس وصل حده لهذا اليوم. اختر مهندساً آخر.';
     case 'ENGINEER_BUSY_TRY_AGAIN': return 'الطلب قيد المعالجة، حاول مرة أخرى بعد لحظات.';
     default: break;
   }

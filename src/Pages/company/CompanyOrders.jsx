@@ -9,7 +9,7 @@ import {
 import {
   OFFICE_TABS, listOrders, getOrder, getAvailableEngineers, acceptOrder, rejectOrder, getRejectionReasons, officeStatusBadge,
   getCancelReasons, cancelOrder,
-  ordersLoadErrorMessage, orderActionErrorMessage,
+  ordersLoadErrorMessage, orderActionErrorMessage, remainingText,
 } from '../../api/officeOrders';
 
 // GET /office/orders, GET /office/orders/{id}, GET …/available-engineers, POST …/accept, POST …/reject, POST …/cancel
@@ -186,9 +186,15 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                     <span style={{ color: '#64748b', fontSize: '13px' }}>
                       · {eng.specialty} · {eng.yearsExperience} سنة خبرة
                     </span>
-                    {!eng.isAvailable && (
+                    {eng.isAvailable ? (
+                      eng.remaining != null && (
+                        <span style={{ marginInlineStart: 'auto', fontSize: '11px', fontWeight: '700', color: '#15803d', backgroundColor: '#e6f9f0', padding: '2px 8px', borderRadius: '10px' }}>
+                          {remainingText(eng.remaining)}
+                        </span>
+                      )
+                    ) : (
                       <span style={{ marginInlineStart: 'auto', fontSize: '11px', fontWeight: '700', color: '#b45309', backgroundColor: '#fef3c7', padding: '2px 8px', borderRadius: '10px' }}>
-                        مشغول في هذا اليوم
+                        {eng.maxDailyInspections != null ? `وصل حده لهذا اليوم (${eng.assignedThatDay}/${eng.maxDailyInspections})` : 'مشغول في هذا اليوم'}
                       </span>
                     )}
                   </div>
