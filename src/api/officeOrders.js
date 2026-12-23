@@ -52,6 +52,17 @@ export function rejectOrder(id, code) {
   return api(`/office/orders/${encodeURIComponent(id)}/reject`, { method: 'POST', body: { code } });
 }
 
+// GET /office/orders/cancel-reasons -> [{ code, textAr }]  (EngineerUnavailable | OfficeEmergency | Other)
+export function getCancelReasons() {
+  return api('/office/orders/cancel-reasons');
+}
+
+// POST /office/orders/{id}/cancel { code } -> { id, status: 'Cancelled', refund: { percent: 100, amount } | null }
+// Allowed while the order is PriceProposed, PriceApproved or Paid (canCancel); a paid order is refunded in full.
+export function cancelOrder(id, code) {
+  return api(`/office/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: { code } });
+}
+
 // Arabic label + colours of an order for the office
 export function officeStatusBadge({ status, isExpired }) {
   const grey = { bg: '#f1f5f9', color: '#475569' };
@@ -95,11 +106,15 @@ export function ordersLoadErrorMessage(err) {
   return commonMessage(err) ?? 'تعذّر تحميل الطلبات. حاول مرة أخرى.';
 }
 
-// Arabic message for accept and reject. A 409 without a code means the booking changed at the same moment.
+// Arabic message for accept, reject and cancel. A 409 without a code means the booking changed at the same moment.
 export function orderActionErrorMessage(err) {
   switch (err?.code) {
     case 'OFFICE_NOT_ACTIVE': return 'أكمل ملف المكتب (الختم والأسعار والمهندسين وساعات الدوام) قبل قبول الطلبات.';
     case 'INVALID_REJECTION_CODE': return 'اختر سبب الرفض من القائمة.';
+    case 'INVALID_CANCEL_CODE': return 'اختر سبب الإلغاء.';
+    case 'CANNOT_CANCEL': return 'ما بتقدر تلغي هالحجز هلأ.';
+    case 'REFUND_FAILED': return 'تعذّر استرجاع المبلغ، حاول مرة ثانية.';
+    case 'CANCEL_IN_PROGRESS': return 'الحجز قيد التحديث، حاول بعد لحظات.';
     case 'NOT_AWAITING_DECISION': return 'لم يعد هذا الطلب بانتظار قرارك. حدّثنا الصفحة.';
     case 'BOOKING_DATE_PASSED': return 'مرّ موعد الفحص، ولم يعد بالإمكان قبول هذا الطلب.';
     case 'PRICE_REASON_REQUIRED': return 'اكتب سبب تعديل السعر، فالسعر النهائي يختلف عن المبدئي.';

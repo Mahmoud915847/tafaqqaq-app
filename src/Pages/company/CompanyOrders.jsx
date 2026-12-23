@@ -8,10 +8,11 @@ import {
 } from '../../api/bookings';
 import {
   OFFICE_TABS, listOrders, getOrder, getAvailableEngineers, acceptOrder, rejectOrder, getRejectionReasons, officeStatusBadge,
+  getCancelReasons, cancelOrder,
   ordersLoadErrorMessage, orderActionErrorMessage,
 } from '../../api/officeOrders';
 
-// GET /office/orders, GET /office/orders/{id}, GET …/available-engineers, POST …/accept, POST …/reject
+// GET /office/orders, GET /office/orders/{id}, GET …/available-engineers, POST …/accept, POST …/reject, POST …/cancel
 
 const PAGE_SIZE = 10;
 
@@ -55,6 +56,9 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
   const [rejecting, setRejecting] = useState(false);
     const [rejectCode, setRejectCode] = useState('');
   const [reasons, setReasons] = useState(null);   // the fixed reasons, loaded the first time the office opens the reject form
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelCode, setCancelCode] = useState('');
+  const [cancelReasons, setCancelReasons] = useState(null);   // loaded the first time the office opens the cancel form
 
   
   const [busy, setBusy] = useState(false);
@@ -65,17 +69,24 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
       .then(setReasons)
       .catch(() => setError('تعذّر تحميل أسباب الرفض. حاول مرة أخرى.'));
   }, [rejecting, reasons]);
+  useEffect(() => {
+    if (!cancelling || cancelReasons) return;
+    getCancelReasons()
+      .then(setCancelReasons)
+      .catch(() => setError('تعذّر تحميل أسباب الإلغاء. حاول مرة أخرى.'));
+  }, [cancelling, cancelReasons]);
 
   const priceNumber = Number(finalPrice);
   const priceChanged = finalPrice !== '' && priceNumber !== Number(order.initialPrice);
 
-  // runs accept / reject; after a 409 the order is reloaded so the real state shows
+  // runs accept / reject / cancel; after a 409 the order is reloaded so the real state shows.
+  // successText may be a function of the response.
   const run = async (call, successText) => {
     setBusy(true);
     setError('');
     try {
-      await call();
-      onDone(successText);
+      const res = await call();
+      onDone(typeof successText === 'function' ? successText(res) : successText);
     } catch (err) {
       if (err.status === 401) { onDone(null, true); return; }
       setError(orderActionErrorMessage(err));
@@ -99,6 +110,16 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
     const sendReject = () => {
     if (!rejectCode) { setError('اختر سبب الرفض.'); return; }
     run(() => rejectOrder(order.id, rejectCode), 'تم رفض الطلب وإبلاغ العميل بالسبب.');
+  };
+
+  const sendCancel = () => {
+    if (!cancelCode) { setError('اختر سبب الإلغاء.'); return; }
+    run(
+      () => cancelOrder(order.id, cancelCode),
+      (res) => (res?.refund
+        ? `تم إلغاء الحجز واسترجاع ${formatPrice(res.refund.amount)} للعميل، ووصله إيميل بالسبب.`
+        : 'تم إلغاء الحجز وإبلاغ العميل بالسبب.'),
+    );
   };
 
   const heading = `${propertyTypeLabel(order.property.type)}، ${order.property.address} · ${formatBookingDate(order.scheduledDate)}`;
@@ -327,6 +348,71 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
           {order.isExpired && (
             <div style={{ backgroundColor: '#f1f5f9', color: '#475569', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '20px' }}>
               انتهى موعد هذا الطلب قبل إتمامه، ولا يمكن اتخاذ أي إجراء عليه.
+            </div>
+          )}
+
+          {order.canCancel && (
+            <div style={{ marginBottom: '20px' }}>
+              {error && (
+                <div role="alert" style={{ marginBottom: '12px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
+                  {error}
+                </div>
+              )}
+              {cancelling ? (
+                <div style={{ border: '1px solid #fecaca', borderRadius: '10px', padding: '14px', backgroundColor: '#fffafa' }}>
+                  <div style={labelStyle}>سبب الإلغاء (يصل للعميل بالإيميل)</div>
+                  {!cancelReasons && <div style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل الأسباب…</div>}
+                  {cancelReasons?.map((r) => (
+                    <label
+                      key={r.code}
+                      style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px 0', fontSize: '13px', color: '#0c232f', cursor: busy ? 'not-allowed' : 'pointer' }}
+                    >
+                      <input
+                        type="radio"
+                        name="cancel-code"
+                        value={r.code}
+                        checked={cancelCode === r.code}
+                        disabled={busy}
+                        onChange={() => setCancelCode(r.code)}
+                        style={{ marginTop: '3px' }}
+                      />
+                      <span>{r.textAr}</span>
+                    </label>
+                  ))}
+                  <div style={{ marginTop: '8px', backgroundColor: '#fef3c7', color: '#b45309', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', fontWeight: '700', lineHeight: 1.6 }}>
+                    رح يرجع للعميل كامل المبلغ، وبيوصله إيميل بالسبب.
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => { setCancelling(false); setCancelCode(''); setError(''); }}
+                      style={{ border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
+                    >
+                      تراجع
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={sendCancel}
+                      style={{ border: 'none', backgroundColor: '#dc2626', color: '#ffffff', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
+                    >
+                      {busy ? 'جارٍ الإلغاء…' : 'تأكيد الإلغاء'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => { setCancelling(true); setError(''); }}
+                  style={{
+                    backgroundColor: '#ffffff', color: '#dc2626', border: '1px solid #ef4444', padding: '10px 20px',
+                    borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer'
+                  }}
+                >
+                  إلغاء الحجز
+                </button>
+              )}
             </div>
           )}
 
