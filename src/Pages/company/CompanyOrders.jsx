@@ -113,7 +113,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
   };
 
   const sendCancel = () => {
-    if (!cancelCode) { setError('اختر سبب الإلغاء.'); return; }
+    if (!cancelCode) return;   // the confirm button stays disabled until a reason is chosen
     run(
       () => cancelOrder(order.id, cancelCode),
       (res) => (res?.refund
@@ -325,6 +325,16 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
             {order.finalPrice != null && <InfoRow label="السعر النهائي" value={formatPrice(order.finalPrice)} />}
             {order.priceReason && <InfoRow label="سبب تعديل السعر" value={order.priceReason} />}
             {order.rejectionReason && <InfoRow label="سبب الرفض" value={order.rejectionReason} />}
+            {order.status === 'Cancelled' && order.cancelledBy && (
+              <InfoRow label="ألغاه" value={order.cancelledBy === 'Office' ? 'المكتب' : 'العميل'} />
+            )}
+            {order.status === 'Cancelled' && order.cancellationReason && <InfoRow label="سبب الإلغاء" value={order.cancellationReason} />}
+            {order.payment?.refundAmount != null && (
+              <InfoRow
+                label="المبلغ المسترد للعميل"
+                value={`${formatPrice(order.payment.refundAmount)}${order.payment.refundedAt ? ` · ${formatUtcDate(order.payment.refundedAt)}` : ''}`}
+              />
+            )}
             {order.engineer && <InfoRow label="المهندس" value={`${order.engineer.fullName} · ${order.engineer.specialty}`} />}
             {order.payment && (
               <InfoRow
@@ -393,9 +403,9 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                     </button>
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy || !cancelCode}
                       onClick={sendCancel}
-                      style={{ border: 'none', backgroundColor: '#dc2626', color: '#ffffff', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
+                      style={{ border: 'none', backgroundColor: '#dc2626', color: '#ffffff', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy || !cancelCode ? 'not-allowed' : 'pointer', opacity: busy || !cancelCode ? 0.6 : 1 }}
                     >
                       {busy ? 'جارٍ الإلغاء…' : 'تأكيد الإلغاء'}
                     </button>

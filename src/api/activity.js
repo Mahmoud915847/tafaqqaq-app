@@ -55,6 +55,10 @@ const SENTENCES = {
     const date = /^\d{4}-\d{2}-\d{2}$/.test(r.oldValue ?? '') ? r.oldValue : null;
     return `رفض المكتب طلب فحص${date ? ` بتاريخ ${date}` : ''}${r.newValue ? `، السبب: ${r.newValue}` : ''}`;
   },
+  BookingCancelledByOffice: (r) => {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(r.oldValue ?? '') ? r.oldValue : null;
+    return `ألغى المكتب حجزاً${date ? ` بتاريخ ${date}` : ''}${r.newValue ? `، السبب: ${r.newValue}` : ''}`;
+  },
   ReportIssued: (r) => {
     const p = reportParts(r.newValue);
     return p
@@ -90,6 +94,7 @@ const LABELS = {
   EngineerReactivated: 'إعادة تفعيل مهندس',
   BookingAccepted: 'قبول طلب فحص',
   BookingRejected: 'رفض طلب فحص',
+  BookingCancelledByOffice: 'إلغاء حجز من المكتب',
   ReportIssued: 'إصدار تقرير',
   ReviewCommentHidden: 'إخفاء تعليق تقييم',
 };
