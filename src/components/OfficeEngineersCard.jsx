@@ -170,6 +170,7 @@ export default function OfficeEngineersCard() {
               <th style={thStyle}>الاسم</th>
               <th style={thStyle}>التخصص</th>
               <th style={thStyle}>الخبرة (سنوات)</th>
+              <th style={thStyle}>فحوصات/اليوم</th>
               <th style={thStyle}>الحالة</th>
               <th style={{ ...thStyle, textAlign: 'center' }}>إجراءات</th>
             </tr>
@@ -186,6 +187,7 @@ export default function OfficeEngineersCard() {
                   </td>
                   <td style={tdStyle}>{eng.specialty}</td>
                   <td style={tdStyle}>{eng.yearsExperience}</td>
+                  <td style={tdStyle}>{eng.maxDailyInspections ?? '—'}</td>
                   <td style={{ padding: '14px 16px' }}>
                     <span style={{ backgroundColor: status.background, color: status.color, fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
                       {status.label}

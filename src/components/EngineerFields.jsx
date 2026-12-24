@@ -1,5 +1,5 @@
 import React from 'react';
-import { SPECIALTIES } from '../api/officePortal';
+import { SPECIALTIES, MAX_DAILY_OPTIONS } from '../api/officePortal';
 
 // The engineer inputs, shared by "إضافة مهندس" and the edit form on the company profile page.
 // The email is only asked when adding: the backend doesn't allow changing it.
@@ -38,6 +38,12 @@ export default function EngineerFields({ values, onChange, withEmail = false }) 
         <span style={labelStyle}>سنوات الخبرة</span>
         <input name="yearsExperience" type="number" inputMode="numeric" min="0" max="60" placeholder="مثال: 10"
           value={values.yearsExperience} onChange={set('yearsExperience')} style={ltrInput} />
+      </label>
+      <label>
+        <span style={labelStyle}>أقصى عدد فحوصات باليوم</span>
+        <select name="maxDailyInspections" value={values.maxDailyInspections} onChange={set('maxDailyInspections')} style={inputStyle}>
+          {MAX_DAILY_OPTIONS.map((n) => <option key={n} value={String(n)}>{n}</option>)}
+        </select>
       </label>
       <label>
         <span style={labelStyle}>رقم الهاتف</span>

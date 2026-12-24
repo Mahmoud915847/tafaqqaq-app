@@ -83,7 +83,7 @@ export function updateOfficeSchedule(body) {
 // ---------- engineers ----------
 
 // GET /office/engineers -> [{ id, fullName, email, phone, specialty, yearsExperience, syndicateNo,
-//                             status: 'Active' | 'Deactivated', isActivated }]
+//                             maxDailyInspections (1–8), status: 'Active' | 'Deactivated', isActivated }]
 export function listEngineers() {
   return api('/office/engineers');
 }
@@ -106,13 +106,19 @@ export function engineerAction(id, action) {
 
 export const SPECIALTIES = ['إنشائي', 'معماري', 'كهرباء', 'ميكانيك'];
 
+// How many inspections an engineer can take on one day (backend: 1–8, default 3)
+export const MAX_DAILY_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8];
+export const DEFAULT_MAX_DAILY = 3;
+
 export const EMPTY_ENGINEER = {
   fullName: '', email: '', phone: '', specialty: SPECIALTIES[0], yearsExperience: '', syndicateNo: '',
+  maxDailyInspections: String(DEFAULT_MAX_DAILY),
 };
 
 export const toEngineerForm = (e) => ({
   fullName: e.fullName, email: e.email, phone: e.phone ?? '', specialty: e.specialty,
   yearsExperience: String(e.yearsExperience), syndicateNo: e.syndicateNo,
+  maxDailyInspections: String(e.maxDailyInspections ?? DEFAULT_MAX_DAILY),
 });
 
 export const toEngineerBody = (form) => ({
@@ -121,6 +127,7 @@ export const toEngineerBody = (form) => ({
   specialty: form.specialty,
   yearsExperience: Number(form.yearsExperience),
   syndicateNo: form.syndicateNo.trim(),
+  maxDailyInspections: Number(form.maxDailyInspections),
 });
 
 // Same rules as the backend. Returns an Arabic message for the first problem, or ''.
@@ -132,6 +139,8 @@ export function findEngineerProblem(form, { withEmail = false } = {}) {
   if (String(form.yearsExperience).trim() === '' || !Number.isInteger(years) || years < 0 || years > 60) {
     return 'سنوات الخبرة يجب أن تكون عدداً صحيحاً بين 0 و 60.';
   }
+  const max = Number(form.maxDailyInspections);
+  if (!Number.isInteger(max) || max < 1 || max > 8) return 'عدد الفحوصات باليوم يجب أن يكون بين 1 و 8.';
   if (withEmail && !/^[^\s@]+@[^\s@]+$/.test(form.email.trim())) return 'أدخل بريداً إلكترونياً صحيحاً.';
   return '';
 }
