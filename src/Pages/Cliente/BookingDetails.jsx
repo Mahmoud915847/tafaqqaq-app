@@ -283,8 +283,17 @@ export default function BookingDetails() {
           )}
           {b.status === 'Cancelled' && b.cancelledBy && (
             <div style={{ backgroundColor: '#f1f5f9', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: '#475569', lineHeight: 1.6 }}>
-              <div style={{ fontWeight: '700', color: '#334155' }}>ألغى الحجز: {CANCELLED_BY_LABELS[b.cancelledBy] ?? b.cancelledBy}</div>
-              {b.cancellationReason && <div>السبب: {b.cancellationReason}</div>}
+              {b.cancelledBy === 'Office' ? (
+                <div style={{ fontWeight: '700', color: '#334155' }}>
+                  ألغى المكتب الموعد{b.cancellationReason ? `: ${b.cancellationReason}` : ''}
+                </div>
+              ) : (
+                <>
+                  <div style={{ fontWeight: '700', color: '#334155' }}>ألغى الحجز: {CANCELLED_BY_LABELS[b.cancelledBy] ?? b.cancelledBy}</div>
+                  {b.cancellationReason && <div>السبب: {b.cancellationReason}</div>}
+                </>
+              )}
+              {b.payment?.refundAmount != null && <div>المبلغ المسترد: {formatPrice(b.payment.refundAmount)}</div>}
             </div>
           )}
           {waitingForOffice && (
