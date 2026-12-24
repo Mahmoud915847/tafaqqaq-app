@@ -14,6 +14,13 @@ export function listOffices(filters = {}) {
   return api(`/offices${query ? `?${query}` : ''}`);
 }
 
+// GET /offices/featured?count=4 -> { items: [...] } (count 1 to 8, default 4)
+// Active offices whose paid featured period is still running, in a random order each time.
+// The items have the same shape as the ones in listOffices. The list is empty when nobody is featured.
+export function listFeaturedOffices(count = 4) {
+  return api(`/offices/featured?count=${encodeURIComponent(count)}`);
+}
+
 // GET /offices/{id} -> details with prices [{ id, propertyType, pricePerM2 }], startingPricePerM2 and workingHours (from Saturday)
 // A non-Active or unknown office returns 404.
 export function getOffice(id) {

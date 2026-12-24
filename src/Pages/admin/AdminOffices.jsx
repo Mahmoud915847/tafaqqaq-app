@@ -1,16 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { listAdminOffices, suspendOffice, reactivateOffice, adminErrorMessage } from '../../api/admin';
+import {
+  listAdminOffices, suspendOffice, reactivateOffice, featureOffice, unfeatureOffice,
+  adminErrorMessage, ammanDay, FEATURE_MAX_DAYS, lastFeaturedDay, formatLastFeaturedDay,
+} from '../../api/admin';
 
 const PAGE_SIZE = 20;
 const REASON_MIN = 5;     // same limits as the backend (SuspendOfficeRequest)
 const REASON_MAX = 500;
+
+const FEATURED_TAB = 'Featured';   // not a status: the offices whose paid featured period is running (any status)
 
 const TABS = [
   { key: '', label: 'الكل' },
   { key: 'Active', label: 'نشطة' },
   { key: 'Incomplete', label: 'ملفه غير مكتمل' },
   { key: 'Suspended', label: 'موقوفة' },
+  { key: FEATURED_TAB, label: 'مميزة' },
 ];
 
 const BADGES = {
@@ -36,10 +42,14 @@ export default function AdminOffices() {
   const [reload, setReload] = useState(0);
   const [result, setResult] = useState({ key: null, data: null, error: null });
   const [counts, setCounts] = useState(null);          // kept while a new tab loads
+  const [featuredCount, setFeaturedCount] = useState(null);
 
   const [suspending, setSuspending] = useState(null);  // the office being suspended
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
+  const [featuring, setFeaturing] = useState(null);   // the office being featured
+  const [until, setUntil] = useState('');              // last featured day, yyyy-MM-dd
+  const [untilError, setUntilError] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);          // { ok, text }
 
@@ -50,11 +60,13 @@ export default function AdminOffices() {
 
   useEffect(() => {
     let ignore = false;
-    listAdminOffices({ status, search, page, pageSize: PAGE_SIZE })
+    const featuredTab = status === FEATURED_TAB;
+    listAdminOffices({ status: featuredTab ? '' : status, featured: featuredTab ? true : '', search, page, pageSize: PAGE_SIZE })
       .then((response) => {
         if (ignore) return;
         setResult({ key: requestKey, data: response, error: null });
         setCounts(response.statusCounts);
+        setFeaturedCount(response.featuredCount ?? 0);
       })
       .catch((err) => {
         if (ignore) return;
@@ -66,6 +78,7 @@ export default function AdminOffices() {
   }, [status, search, page, requestKey, navigate, location.pathname]);
 
   const countOf = (key) => {
+    if (key === FEATURED_TAB) return featuredCount;
     if (!counts) return null;
     return key ? counts[key] ?? 0 : Object.values(counts).reduce((sum, n) => sum + n, 0);
   };
@@ -74,6 +87,7 @@ export default function AdminOffices() {
     setStatus(key);
     setPage(1);
     setSuspending(null);
+    setFeaturing(null);
     setNotice(null);
   };
 
@@ -82,9 +96,11 @@ export default function AdminOffices() {
     setSearch(searchText.trim());
     setPage(1);
     setSuspending(null);
+    setFeaturing(null);
   };
 
   const openSuspend = (office) => {
+    setFeaturing(null);
     setSuspending(office);
     setReason('');
     setReasonError('');
@@ -105,6 +121,7 @@ export default function AdminOffices() {
     // what is on screen is out of date
     if (err.status === 409 || err.status === 404) {
       setSuspending(null);
+      setFeaturing(null);
       refresh();
     }
   };
@@ -151,6 +168,55 @@ export default function AdminOffices() {
     }
   };
 
+  // Featured placement: the deal is made outside the platform, the admin only enters the last featured day
+  const openFeature = (office) => {
+    setSuspending(null);
+    setFeaturing(office);
+    setUntil(office.isFeatured ? lastFeaturedDay(office.featuredUntil) : ammanDay(30));
+    setUntilError('');
+    setNotice(null);
+  };
+
+  const confirmFeature = async (e) => {
+    e.preventDefault();
+    if (!until) {
+      setUntilError('اختر آخر يوم للتمييز.');
+      return;
+    }
+    if (until < ammanDay(0) || until > ammanDay(FEATURE_MAX_DAYS)) {
+      setUntilError('اختر يوماً من اليوم وحتى سنة من الآن.');
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      const response = await featureOffice(featuring.id, until);
+      setNotice({ ok: true, text: `صار ${featuring.name} مميزاً حتى ${formatLastFeaturedDay(response.featuredUntil)}.` });
+      setFeaturing(null);
+      refresh();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unfeature = async (office) => {
+    setBusy(true);
+    setNotice(null);
+    setSuspending(null);
+    setFeaturing(null);
+    try {
+      await unfeatureOffice(office.id);
+      setNotice({ ok: true, text: `أُلغي تمييز ${office.name}.` });
+      refresh();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
 
   return (
@@ -160,29 +226,35 @@ export default function AdminOffices() {
           المكاتب
         </h1>
         <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
-          إدارة حسابات المكاتب: إيقافها وإعادة تفعيلها.
+          إدارة حسابات المكاتب: إيقافها وإعادة تفعيلها وتمييزها.
         </p>
       </div>
 
       {/* Tabs + search */}
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              aria-pressed={status === tab.key}
-              onClick={() => chooseTab(tab.key)}
-              style={{
-                padding: '8px 16px', borderRadius: '20px', border: '1px solid', fontSize: '13px', fontWeight: '700', cursor: 'pointer',
-                backgroundColor: status === tab.key ? 'var(--primary-light)' : '#ffffff',
-                color: status === tab.key ? 'var(--primary)' : '#475569',
-                borderColor: status === tab.key ? 'var(--primary)' : '#cbd5e1',
-              }}
-            >
-              {tab.label}{countOf(tab.key) === null ? '' : ` (${countOf(tab.key)})`}
-            </button>
-          ))}
+          {TABS.map((tab) => {
+            const selected = status === tab.key;
+            // the featured tab is not a status, so it gets the amber of the "featured" badge
+            const colors = tab.key === FEATURED_TAB
+              ? { backgroundColor: selected ? '#fef3c7' : '#ffffff', color: '#b45309', borderColor: selected ? '#d97706' : '#fcd34d' }
+              : {
+                backgroundColor: selected ? 'var(--primary-light)' : '#ffffff',
+                color: selected ? 'var(--primary)' : '#475569',
+                borderColor: selected ? 'var(--primary)' : '#cbd5e1',
+              };
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => chooseTab(tab.key)}
+                style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid', fontSize: '13px', fontWeight: '700', cursor: 'pointer', ...colors }}
+              >
+                {tab.label}{countOf(tab.key) === null ? '' : ` (${countOf(tab.key)})`}
+              </button>
+            );
+          })}
         </div>
         <form onSubmit={submitSearch} role="search" style={{ display: 'flex', gap: '8px' }}>
           <input type="search" aria-label="بحث عن مكتب" placeholder="الاسم أو المدينة أو رقم الترخيص" value={searchText}
@@ -228,6 +300,33 @@ export default function AdminOffices() {
         </form>
       )}
 
+      {/* Feature: shows the office in the "featured" section of the home page until the chosen day */}
+      {featuring && (
+        <form onSubmit={confirmFeature} aria-label="تمييز المكتب"
+          style={{ backgroundColor: '#fff', border: '1.5px solid #fcd34d', borderRadius: '12px', padding: '20px', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>
+            {featuring.isFeatured ? 'تعديل تمييز' : 'تمييز'} {featuring.name}
+          </h2>
+          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '10px' }}>
+            يظهر المكتب في قسم «شركات مميزة» بالصفحة الرئيسية حتى نهاية اليوم الذي تختاره (بتوقيت الأردن).
+          </p>
+          <label htmlFor="feature-until" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+            آخر يوم للتمييز
+          </label>
+          <input id="feature-until" type="date" value={until} min={ammanDay(0)} max={ammanDay(FEATURE_MAX_DAYS)}
+            onChange={(e) => { setUntil(e.target.value); setUntilError(''); }}
+            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', fontFamily: 'inherit' }} />
+          {untilError && <div role="alert" style={{ color: '#b91c1c', fontSize: '13px', marginTop: '6px' }}>{untilError}</div>}
+          <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+            <button type="submit" disabled={busy}
+              style={{ backgroundColor: '#d97706', color: '#fff', border: 'none', borderRadius: '8px', padding: '9px 20px', fontWeight: '700', fontSize: '13px', cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.7 : 1 }}>
+              {busy ? 'جارٍ الحفظ…' : 'تأكيد التمييز'}
+            </button>
+            <button type="button" onClick={() => setFeaturing(null)} style={outlineButton}>إلغاء</button>
+          </div>
+        </form>
+      )}
+
       {/* Offices Table Card */}
       <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right', fontSize: '14px' }}>
@@ -246,7 +345,7 @@ export default function AdminOffices() {
               <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>جارٍ التحميل…</td></tr>
             )}
             {data && data.items.length === 0 && (
-              <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>لا توجد مكاتب مطابقة.</td></tr>
+              <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>{status === FEATURED_TAB && !search ? 'لا توجد مكاتب مميزة حالياً.' : 'لا توجد مكاتب مطابقة.'}</td></tr>
             )}
             {data && data.items.map((office) => {
               const badge = BADGES[office.status] ?? { text: office.status, style: {} };
@@ -265,6 +364,12 @@ export default function AdminOffices() {
                     <span style={{ padding: '4px 12px', borderRadius: '16px', fontSize: '12px', fontWeight: '700', whiteSpace: 'nowrap', ...badge.style }}>
                       {badge.text}
                     </span>
+                    {office.isFeatured && (
+                      <div style={{ marginTop: '6px', fontSize: '12px', fontWeight: '700', color: '#b45309' }}>
+                        مميّز حتى {formatLastFeaturedDay(office.featuredUntil)}
+                        {office.status !== 'Active' && ' (لا يظهر الآن لأن المكتب غير نشط)'}
+                      </div>
+                    )}
                   </td>
                   <td style={{ padding: '16px 20px', textAlign: 'center' }}>
                     {office.status === 'Suspended' ? (
@@ -275,6 +380,18 @@ export default function AdminOffices() {
                       <button type="button" disabled={busy} onClick={() => openSuspend(office)} style={{ ...actionStyle, color: '#dc2626' }}>
                         تعليق الحساب
                       </button>
+                    )}
+                    {office.status === 'Active' && (
+                      <div style={{ marginTop: '6px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                        <button type="button" disabled={busy} onClick={() => openFeature(office)} style={{ ...actionStyle, color: '#b45309' }}>
+                          {office.isFeatured ? 'تعديل التمييز' : 'تمييز المكتب'}
+                        </button>
+                        {office.isFeatured && (
+                          <button type="button" disabled={busy} onClick={() => unfeature(office)} style={{ ...actionStyle, color: '#64748b' }}>
+                            إلغاء التمييز
+                          </button>
+                        )}
+                      </div>
                     )}
                   </td>
                 </tr>
