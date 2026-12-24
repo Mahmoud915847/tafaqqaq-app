@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import Avatar from '../../components/Avatar';
@@ -6,6 +7,8 @@ import AvatarCropper from '../../components/AvatarCropper';
 import LoadError from '../../components/LoadError';
 import Skeleton, { SkeletonGroup } from '../../components/Skeleton';
 import OfficePage from '../../components/OfficePage';
+import OfficeProfileCard from '../../components/OfficeProfileCard';
+import OfficeSealCard from '../../components/OfficeSealCard';
 import ProfileInfoForm from './ProfileInfoForm';
 import ProfilePasswordForm from './ProfilePasswordForm';
 import ProfileReviews from './ProfileReviews';
@@ -21,10 +24,12 @@ import { card, errorBox } from './profileStyles';
 // The logged-in person's profile page. One page for every role:
 //   <ProfilePage />          clients: inside the public navbar and footer (route /profile)
 //   <ProfilePage portal />   office, engineer, admin: inside their portal layout (/company/account, ...)
-// Clients also get «تقييماتي» and «شركاتي المفضلة».
+// Clients also get «تقييماتي» and «شركاتي المفضلة»; the office gets «بيانات المكتب» (details and seal).
+// The tab is in the address (?tab=office), so other pages can link straight to it.
 
 const TABS_FOR = (role) => [
   { key: 'info', label: 'معلوماتي' },
+  ...(role === 'Office' ? [{ key: 'office', label: 'بيانات المكتب' }] : []),
   ...(role === 'Client' ? [{ key: 'reviews', label: 'تقييماتي' }, { key: 'favorites', label: 'شركاتي المفضلة' }] : []),
   { key: 'security', label: 'كلمة المرور' },
 ];
@@ -131,7 +136,9 @@ function ProfileHeader({ profile, onChange }) {
 
 function ProfileBody() {
   const { data: profile, error, loading, reload, setData } = useLoad(getProfile);
-  const [tab, setTab] = useState('info');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') ?? 'info';
+  const setTab = (key) => setParams(key === 'info' ? {} : { tab: key }, { replace: true });
 
   if (loading) return <><HeaderSkeleton /><SkeletonGroup style={card}><Skeleton width={160} height={18} style={{ marginBottom: '20px' }} /><Skeleton height={40} style={{ marginBottom: '16px' }} /><Skeleton height={40} style={{ marginBottom: '16px' }} /><Skeleton height={90} /></SkeletonGroup></>;
   if (error) return <LoadError message={profileErrorMessage(error)} onRetry={reload} />;
@@ -160,6 +167,7 @@ function ProfileBody() {
 
       <div role="tabpanel">
         {current === 'info' && <ProfileInfoForm profile={profile} onSaved={(next) => setData((old) => ({ ...old, ...next }))} />}
+        {current === 'office' && <><OfficeProfileCard /><OfficeSealCard /></>}
         {current === 'reviews' && <ProfileReviews />}
         {current === 'favorites' && <ProfileFavorites />}
         {current === 'security' && <ProfilePasswordForm />}

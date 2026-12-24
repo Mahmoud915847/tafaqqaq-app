@@ -97,7 +97,7 @@ export default function ProfileInfoForm({ profile, onSaved }) {
 
       {profile.role === 'Office' && (
         <div style={{ ...hintStyle, marginBottom: '18px' }}>
-          بيانات المكتب العامة (الاسم والوصف والشعار) تُعدَّل من <Link to="/company/info" style={{ color: '#0d6e75', fontWeight: '700' }}>إدارة الملف</Link>.
+          بيانات المكتب العامة (الاسم والوصف والشعار) تُعدَّل من <Link to="/company/account?tab=office" style={{ color: '#0d6e75', fontWeight: '700' }}>بيانات المكتب</Link>.
         </div>
       )}
 

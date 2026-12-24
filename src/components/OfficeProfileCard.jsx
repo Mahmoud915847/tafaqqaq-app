@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { getOfficeProfile, updateOfficeProfile, portalErrorMessage } from '../api/officePortal';
 import { useOffice } from '../hooks/useOffice';
 
-// "البيانات الأساسية" on the "إدارة الملف" page (GET / PUT /office/profile)
+// "البيانات الأساسية" on the office's «حسابي» page, tab «بيانات المكتب» (GET / PUT /office/profile)
 
 const EMPTY_FORM = { name: '', city: '', phone: '', description: '' };
 

@@ -12,7 +12,6 @@ const SECTIONS = [
 ];
 
 const BOTTOM = [
-  { label: 'إدارة الملف', path: '/engineer/profile', icon: 'office' },
   { label: 'حسابي', path: '/engineer/account', icon: 'user' },
 ];
 

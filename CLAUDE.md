@@ -50,7 +50,7 @@ My current job: **link the React pages to the backend endpoints that already exi
 - `src/api/officePortal.js` – profile, prices, schedule, engineers, dashboard, activity; `portalErrorMessage`,
   engineer form helpers.
 - `src/api/officePortal.js` also has the office seal: `SEAL_PATH` (show it with `AuthImage`), `uploadSeal`, `deleteSeal`,
-  `missingStepLabel`, `sealErrorMessage`; `components/OfficeSealCard.jsx` is the card on `/company/info`.
+  `missingStepLabel`, `sealErrorMessage`; `components/OfficeSealCard.jsx` is the card on `/company/account?tab=office`.
 - `src/api/admin.js` – admin offices (list, suspend, reactivate), audit logs; `adminErrorMessage`.
 - `src/api/activity.js` – audit rows → Arabic (`activityText`, `actionLabel`, `formatActivityTime`).
 - `src/api/bookings.js` – `createBooking`, `bookableDates(workingHours)`, `formatBookingDate`, `bookingNumber`,
@@ -87,9 +87,9 @@ ForgotPasswordSent, ResetPassword, ResetLinkInvalid, RegisterCompany, RequestSub
 CompanyDetails, CompareCompanies, BookInspection, AdminRequests, AdminRequestDetails, AdminOffices, CompanyProfile,
 AddEngineer, CompanyDashboard, and the booking flow (C1–C6): MyBookings, BookingDetails, Payment, CompanyOrders,
 EngineerInspections, WriteReport, and InspectionReport (D1).
-Since then CompanyProfile was split into `/company/info`, `/company/prices`, `/company/schedule`,
-`/company/engineers`; the admin log has its own page `/admin/audit-log`; engineers got a read-only
-`/engineer/profile`. The office dashboard now shows the real booking numbers (B2).
+Since then CompanyProfile was split into the office details (now the «بيانات المكتب» tab of `/company/account`; the
+«إدارة الملف» pages of the office and the engineer were removed), `/company/prices`, `/company/schedule`,
+`/company/engineers`; the admin log has its own page `/admin/audit-log`. The office dashboard now shows the real booking numbers (B2).
 
 **No mock screens left.** InspectionReport (D1): `/report/:id` (the id is the **booking** id) is the client's read-only
 report from `GET /client/bookings/{id}/report` (issued reports only; 404 `REPORT_NOT_READY` before that) and the
@@ -104,7 +104,7 @@ button that suggests the summary was proposed and **cancelled** – don't build 
 an amber notice says the request was sent to the office and is **not accepted yet**.
 
 **Office seal (S1–S2, made by Person B and a friend, merged in backend and frontend):** every office uploads a seal image
-(JPG or PNG, 2 MB) on `/company/info` (`PUT/GET/DELETE /api/office/profile/seal`). Without a seal the office stays
+(JPG or PNG, 2 MB) on `/company/account?tab=office` (`PUT/GET/DELETE /api/office/profile/seal`). Without a seal the office stays
 `Incomplete` (profile `completeness.missing` has `SEAL`, `hasSeal`), and accepting an order returns 403 `OFFICE_NOT_ACTIVE`.
 Issuing a report copies the seal into the report and prints it on the PDF; an office without a seal makes issuing fail with
 409 `OFFICE_SEAL_MISSING` (Arabic messages exist for both). Changing the seal later never changes an issued report.
