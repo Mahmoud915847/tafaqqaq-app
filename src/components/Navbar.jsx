@@ -138,6 +138,7 @@ export default function Navbar() {
     { to: '/companies', label: 'الشركات' },
         { to: '/compare', label: 'قارن', badge: compare.count },
     ...(!user || user.role === 'Client' ? [{ to: '/bookings', label: 'حجوزاتي', also: '/booking/' }] : []),
+    ...(user?.role === 'Client' ? [{ to: '/my-properties', label: 'عقاراتي' }] : []),
     ...(roleHome ? [{ to: roleHome.path, label: roleHome.label }] : []),
   ];
 

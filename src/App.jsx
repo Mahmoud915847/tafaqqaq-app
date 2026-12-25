@@ -8,6 +8,7 @@ import CompanyDetails from './Pages/Cliente/CompanyDetails';
 import CompareCompanies from './Pages/Cliente/CompareCompanies';
 import BookInspection from './Pages/Cliente/BookInspection';
 import MyBookings from './Pages/Cliente/MyBookings';
+import MyProperties from './Pages/Cliente/MyProperties';
 import BookingDetails from './Pages/Cliente/BookingDetails';
 import Payment from './Pages/Cliente/Payment';
 import InspectionReport from './Pages/Cliente/InspectionReport';
@@ -73,6 +74,7 @@ function App() {
         <Route element={<RequireRole roles={['Client']} />}>
           <Route path="/book-inspection" element={<BookInspection />} />
           <Route path="/bookings" element={<MyBookings />} />
+          <Route path="/my-properties" element={<MyProperties />} />
           <Route path="/booking/:id" element={<BookingDetails />} />
           <Route path="/payment/:id" element={<Payment />} />
           <Route path="/report/:id" element={<InspectionReport />} />

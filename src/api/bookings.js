@@ -324,6 +324,7 @@ export function bookingActionErrorMessage(err) {
 // Arabic message for every error POST /client/bookings can return
 export function bookingErrorMessage(err) {
   switch (err?.code) {
+    case 'PROPERTY_NOT_FOUND': return 'هذا العقار غير موجود في عقاراتك. افتح «عقاراتي» واختر من جديد.';
     case 'PRICE_NOT_FOUND': return 'خيار السعر الذي اخترته لم يعد متاحاً. حدّثنا قائمة الأسعار، اختر من جديد.';
     case 'LOCATION_REQUIRED': return 'حدّد موقع العقار على الخريطة أو الصق رابط الموقع.';
     case 'INVALID_LOCATION_URL': return 'رابط الموقع يجب أن يكون من خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.';
