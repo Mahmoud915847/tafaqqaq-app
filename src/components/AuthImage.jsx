@@ -30,17 +30,17 @@ export default function AuthImage({ src, alt = '', style }) {
 
   const box = {
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    minHeight: '80px', borderRadius: '8px', fontSize: '12px', color: '#64748b', textAlign: 'center',
+    minHeight: '80px', borderRadius: '8px', fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center',
     ...style,
   };
 
   if (loading) {
-    return <div aria-busy="true" style={{ ...box, backgroundColor: '#f1f5f9' }} />;
+    return <div aria-busy="true" style={{ ...box, backgroundColor: 'var(--bg-muted)' }} />;
   }
   if (result.error) {
     return (
       <div role="img" aria-label={alt || 'تعذّر تحميل الصورة'}
-        style={{ ...box, backgroundColor: '#f8fafc', border: '1px dashed #cbd5e1' }}>
+        style={{ ...box, backgroundColor: 'var(--bg-muted)', border: '1px dashed var(--border-strong)' }}>
         تعذّر تحميل الصورة
       </div>
     );

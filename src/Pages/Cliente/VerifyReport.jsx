@@ -120,7 +120,7 @@ export default function VerifyReport() {
       <main style={{ maxWidth: '460px', margin: '0 auto', padding: '28px 16px 48px' }}>
         <div style={{ textAlign: 'center', marginBottom: '22px' }}>
           <Link to="/" aria-label="تفقّد، الصفحة الرئيسية">
-            <img src="/tafaqqad-logo.svg" alt="" style={{ height: '38px' }} />
+            <img src="/tafaqqad-logo.svg" alt="" className="tq-logo-adaptive" style={{ height: '38px' }} />
           </Link>
           <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', marginTop: '8px' }}>التحقق من تقرير الفحص</div>
         </div>

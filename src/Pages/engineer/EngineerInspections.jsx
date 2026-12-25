@@ -12,24 +12,24 @@ import {
 
 const PAGE_SIZE = 10;
 
-const card = { backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' };
+const card = { backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' };
 
 const pagerButton = (disabled) => ({
-  padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
-  color: disabled ? '#94a3b8' : '#0d6e75', fontSize: '13px', fontWeight: '700',
+  padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)',
+  color: disabled ? 'var(--text-faint)' : 'var(--primary-text)', fontSize: '13px', fontWeight: '700',
   cursor: disabled ? 'not-allowed' : 'pointer'
 });
 
 // the badge of one inspection, from the API fields
 function badgeOf(item) {
-  if (item.status === 'Completed') return { text: 'مكتمل', style: { backgroundColor: '#e6f7f0', color: '#059669' } };
+  if (item.status === 'Completed') return { text: 'مكتمل', style: { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)' } };
   if (item.status === 'InProgress') {
     return item.reportStatus === 'Draft'
-      ? { text: 'مسودة التقرير', style: { backgroundColor: '#fffbeb', color: '#d97706' } }
-      : { text: 'بانتظار التقرير', style: { backgroundColor: '#fffbeb', color: '#d97706' } };
+      ? { text: 'مسودة التقرير', style: { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)' } }
+      : { text: 'بانتظار التقرير', style: { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)' } };
   }
-  if (item.isToday) return { text: 'اليوم', style: { backgroundColor: '#dcfce7', color: '#15803d' } };
-  return { text: 'موعد قادم', style: { backgroundColor: '#e0f2fe', color: '#0369a1' } };
+  if (item.isToday) return { text: 'اليوم', style: { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)' } };
+  return { text: 'موعد قادم', style: { backgroundColor: 'var(--info-bg)', color: 'var(--info-text)' } };
 }
 
 const primaryButton = {
@@ -110,22 +110,22 @@ export default function EngineerInspections() {
     <div style={{ maxWidth: '960px' }}>
       {/* Header */}
       <div style={{ marginBottom: '32px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#0f172a', margin: '0 0 8px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 8px' }}>
           فحوصاتي
         </h1>
-        <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
           أهلاً {getUser()?.fullName}، هذه الفحوصات المسندة لك من المكتب.
         </p>
       </div>
 
       {/* Stat Counters (from the API counts) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' }}>
+      <div className="tq-r-many" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' }}>
         {stats.map((s) => (
           <div key={s.label} style={{ ...card, padding: '24px', textAlign: 'center' }}>
-            <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '8px', fontWeight: '600' }}>
+            <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: '600' }}>
               {s.label}
             </div>
-            <div style={{ fontSize: '36px', fontWeight: '800', color: '#0f172a' }}>
+            <div style={{ fontSize: '36px', fontWeight: '800', color: 'var(--text-main)' }}>
               {s.value ?? '—'}
             </div>
           </div>
@@ -144,7 +144,7 @@ export default function EngineerInspections() {
               onClick={() => chooseTab(t.key)}
               style={{
                 padding: '6px 16px', borderRadius: '20px', border: 'none', fontSize: '13px', fontWeight: '700', cursor: 'pointer',
-                backgroundColor: isSelected ? '#dcfce7' : '#e0f0f2', color: isSelected ? '#15803d' : '#0d6e75'
+                backgroundColor: isSelected ? 'var(--success-bg)' : 'var(--primary-light)', color: isSelected ? 'var(--success-text)' : 'var(--primary-text)'
               }}
             >
               {t.label}{count !== undefined ? ` (${count})` : ''}
@@ -154,18 +154,18 @@ export default function EngineerInspections() {
       </div>
 
       {startError && (
-        <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', marginBottom: '16px' }}>
+        <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', marginBottom: '16px' }}>
           {startError}
         </div>
       )}
 
       {error && (
-        <div role="alert" style={{ ...card, border: '1px solid #fecaca', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+        <div role="alert" style={{ ...card, border: '1px solid var(--danger-border)', padding: '24px', color: 'var(--danger-text)', fontSize: '14px' }}>
           <p style={{ margin: '0 0 12px' }}>{inspectionsLoadErrorMessage(error)}</p>
           <button
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
-            style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
+            style={{ color: 'var(--primary-text)', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
           >
             إعادة المحاولة
           </button>
@@ -173,13 +173,13 @@ export default function EngineerInspections() {
       )}
 
       {!error && !data && (
-        <div style={{ ...card, padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+        <div style={{ ...card, padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
           جارٍ تحميل فحوصاتك…
         </div>
       )}
 
       {!error && data && items.length === 0 && (
-        <div style={{ ...card, padding: '40px 24px', textAlign: 'center', color: '#475569', fontSize: '15px', opacity: loading ? 0.6 : 1 }}>
+        <div style={{ ...card, padding: '40px 24px', textAlign: 'center', color: 'var(--text-sub)', fontSize: '15px', opacity: loading ? 0.6 : 1 }}>
           لا توجد فحوصات في هذا التصنيف.
         </div>
       )}
@@ -197,13 +197,13 @@ export default function EngineerInspections() {
               >
                 {/* Info (Right side in RTL) */}
                 <div style={{ minWidth: 0 }}>
-                  <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: '0 0 6px' }}>
+                  <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
                     {propertyTypeLabel(item.propertyType)}، {item.address}
-                    <span style={{ fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginInlineStart: '10px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-faint)', marginInlineStart: '10px' }}>
                       #{bookingNumber(item.id)}
                     </span>
                   </h3>
-                  <p style={{ fontSize: '14px', color: '#64748b', margin: 0 }}>
+                  <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>
                     {formatAppointment(item)} · {item.clientName}
                     {item.clientPhone ? ` (${item.clientPhone})` : ''} · {propertyTypeLabel(item.propertyType)} {item.areaM2} م²
                   </p>
@@ -232,7 +232,7 @@ export default function EngineerInspections() {
                   )}
 
                   {item.status === 'Paid' && !item.canStart && (
-                    <span style={{ fontSize: '12px', color: '#94a3b8' }}>يمكن البدء يوم الفحص</span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-faint)' }}>يمكن البدء يوم الفحص</span>
                   )}
 
                   <span style={{ padding: '6px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: '700', ...badge.style }}>
@@ -249,7 +249,7 @@ export default function EngineerInspections() {
               <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} style={pagerButton(page <= 1 || loading)}>
                 السابق
               </button>
-              <span style={{ fontSize: '13px', color: '#475569', fontWeight: '600' }}>صفحة {page} من {totalPages}</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-sub)', fontWeight: '600' }}>صفحة {page} من {totalPages}</span>
               <button type="button" disabled={page >= totalPages || loading} onClick={() => setPage((p) => p + 1)} style={pagerButton(page >= totalPages || loading)}>
                 التالي
               </button>

@@ -3,21 +3,21 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../api/client';
 
 const BADGES = {
-  Pending: { text: 'قيد المراجعة', style: { backgroundColor: '#fffbeb', color: '#d97706', border: '1px solid #fde68a' } },
-  InfoRequested: { text: 'معلومات مطلوبة', style: { backgroundColor: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd' } },
-  Approved: { text: 'مقبولة', style: { backgroundColor: '#e6f7f0', color: '#059669', border: '1px solid #a7f3d0' } },
-  Rejected: { text: 'مرفوضة', style: { backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca' } },
+  Pending: { text: 'قيد المراجعة', style: { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1px solid var(--warning-border)' } },
+  InfoRequested: { text: 'معلومات مطلوبة', style: { backgroundColor: 'var(--info-bg)', color: 'var(--info-text)', border: '1px solid var(--info-bg)' } },
+  Approved: { text: 'مقبولة', style: { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', border: '1px solid var(--success-border)' } },
+  Rejected: { text: 'مرفوضة', style: { backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)' } },
 };
 
 const DOC_LABELS = { License: 'صورة الترخيص', CommercialReg: 'السجل التجاري', Logo: 'شعار المكتب' };
 
-const cardStyle = { backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' };
+const cardStyle = { backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' };
 
 function Field({ title, ltr, children }) {
   return (
     <div>
-      <div style={{ color: '#64748b', fontSize: '12px', marginBottom: '4px' }}>{title}</div>
-      <div style={{ fontWeight: '600', color: '#1e293b', ...(ltr ? { direction: 'ltr', textAlign: 'right' } : {}) }}>{children}</div>
+      <div style={{ color: 'var(--text-muted)', fontSize: '12px', marginBottom: '4px' }}>{title}</div>
+      <div style={{ fontWeight: '600', color: 'var(--text-main)', ...(ltr ? { direction: 'ltr', textAlign: 'right' } : {}) }}>{children}</div>
     </div>
   );
 }
@@ -25,7 +25,7 @@ function Field({ title, ltr, children }) {
 
 function Chip({ ok, children }) {
   return (
-    <span style={{ backgroundColor: ok ? '#e6f7f0' : '#fee2e2', color: ok ? '#059669' : '#b91c1c', padding: '6px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: '700' }}>
+    <span style={{ backgroundColor: ok ? 'var(--success-bg)' : 'var(--danger-bg)', color: ok ? 'var(--success-text)' : 'var(--danger-text)', padding: '6px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: '700' }}>
       {ok ? '✓' : '✗'} {children}
     </span>
   );
@@ -127,28 +127,28 @@ export default function AdminRequestDetails() {
 
   const badge = data ? BADGES[data.status] ?? BADGES.Pending : null;
   const noticeColors = {
-    success: { bg: '#e6f7f0', color: '#059669', border: '#a7f3d0' },
-    warn: { bg: '#fffbeb', color: '#b45309', border: '#fde68a' },
-    error: { bg: '#fee2e2', color: '#b91c1c', border: '#fecaca' },
+    success: { bg: '#e6f7f0', color: 'var(--success-text)', border: 'var(--success-border)' },
+    warn: { bg: '#fffbeb', color: 'var(--warning-text)', border: 'var(--warning-border)' },
+    error: { bg: '#fee2e2', color: 'var(--danger-text)', border: 'var(--danger-border)' },
   };
 
   return (
     <div style={{ maxWidth: '1020px' }}>
-      <div style={{ fontSize: '14px', color: '#64748b', marginBottom: '16px' }}>
+      <div style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '16px' }}>
         <Link to="/admin/requests" style={{ color: 'var(--primary)', fontWeight: '600' }}>طلبات الحسابات</Link>
         <span style={{ margin: '0 8px' }}>/</span>
-        <span style={{ color: '#0f172a', fontWeight: '600', fontFamily: 'monospace' }}>{data?.referenceNo ?? '...'}</span>
+        <span style={{ color: 'var(--text-main)', fontWeight: '600', fontFamily: 'monospace' }}>{data?.referenceNo ?? '...'}</span>
       </div>
 
       {loadError && (
-        <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', padding: '10px 14px', fontSize: '13px' }}>{loadError}</div>
+        <div style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)', borderRadius: '8px', padding: '10px 14px', fontSize: '13px' }}>{loadError}</div>
       )}
-      {!data && !loadError && <div style={{ color: '#64748b' }}>جارٍ التحميل...</div>}
+      {!data && !loadError && <div style={{ color: 'var(--text-muted)' }}>جارٍ التحميل...</div>}
 
       {data && (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px' }}>
-            <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a', margin: 0, fontFamily: 'monospace' }}>{data.referenceNo}</h1>
+            <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: 0, fontFamily: 'monospace' }}>{data.referenceNo}</h1>
             <span style={{ padding: '4px 14px', borderRadius: '16px', fontSize: '13px', fontWeight: '700', ...badge.style }}>{badge.text}</span>
           </div>
 
@@ -159,18 +159,18 @@ export default function AdminRequestDetails() {
           )}
 
           {data.previousReferenceNo && (
-            <div style={{ backgroundColor: '#f1f5f9', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', color: '#334155', marginBottom: '20px', lineHeight: 1.6 }}>
+            <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', color: 'var(--text-sub)', marginBottom: '20px', lineHeight: 1.6 }}>
               هذا طلب مُعاد بعد رفض الطلب السابق <b style={{ fontFamily: 'monospace' }}>{data.previousReferenceNo}</b>
               {data.previousAdminNotes && <> — سبب الرفض السابق: {data.previousAdminNotes}</>}
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '28px', alignItems: 'start' }}>
+          <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '28px', alignItems: 'start' }}>
             {/* Office info, documents, automatic checks */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div style={{ ...cardStyle, padding: '28px' }}>
-                <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '20px' }}>بيانات المكتب</h2>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px 24px', fontSize: '14px' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '20px' }}>بيانات المكتب</h2>
+                <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px 24px', fontSize: '14px' }}>
                   <Field title="اسم المكتب">{data.officeName}</Field>
                   <Field title="رقم السجل التجاري">{data.commercialRegNo}</Field>
                   <Field title="رقم ترخيص النقابة">{data.licenseNo}</Field>
@@ -181,33 +181,33 @@ export default function AdminRequestDetails() {
                   <Field title="تاريخ التقديم">{new Date(data.submittedAt).toLocaleString('en-GB')}</Field>
                 </div>
                 {data.description && (
-                  <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #f1f5f9' }}>
-                    <div style={{ color: '#64748b', fontSize: '12px', marginBottom: '4px' }}>الوصف</div>
-                    <p style={{ color: '#334155', fontSize: '14px', lineHeight: 1.6, margin: 0 }}>{data.description}</p>
+                  <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border-light)' }}>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '12px', marginBottom: '4px' }}>الوصف</div>
+                    <p style={{ color: 'var(--text-sub)', fontSize: '14px', lineHeight: 1.6, margin: 0 }}>{data.description}</p>
                   </div>
                 )}
               </div>
 
               <div style={{ ...cardStyle, padding: '24px 28px' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a', marginBottom: '16px' }}>المستندات المرفقة</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '16px' }}>المستندات المرفقة</h3>
+                <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   {data.documents.map((doc) => (
                     <div
                       key={doc.id}
                       onClick={() => openDocument(doc)}
-                      style={{ backgroundColor: '#e2e8f0', borderRadius: '12px', padding: '28px 16px', textAlign: 'center', color: '#475569', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}
+                      style={{ backgroundColor: 'var(--border-color)', borderRadius: '12px', padding: '28px 16px', textAlign: 'center', color: 'var(--text-sub)', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}
                     >
                       {DOC_LABELS[doc.type] ?? doc.type} 📄
                       <div style={{ fontSize: '11px', fontWeight: '500', marginTop: '6px', direction: 'ltr', wordBreak: 'break-all' }}>{doc.fileName}</div>
                       <div style={{ fontSize: '12px', color: 'var(--primary)', marginTop: '6px' }}>اضغط للمعاينة</div>
                     </div>
                   ))}
-                  {data.documents.length === 0 && <div style={{ color: '#64748b', fontSize: '13px' }}>لا توجد مستندات.</div>}
+                  {data.documents.length === 0 && <div style={{ color: 'var(--text-muted)', fontSize: '13px' }}>لا توجد مستندات.</div>}
                 </div>
               </div>
 
               <div style={{ ...cardStyle, padding: '24px 28px' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a', marginBottom: '14px' }}>فحوصات تلقائية</h3>
+                <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px' }}>فحوصات تلقائية</h3>
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                   <Chip ok={data.autoChecks.licenseNotUsedByOffice}>رقم الترخيص غير مكرر</Chip>
                   <Chip ok={data.autoChecks.emailNotUsedByUser}>البريد غير مستخدم</Chip>
@@ -218,23 +218,23 @@ export default function AdminRequestDetails() {
 
             {/* Decision panel */}
             <div style={{ ...cardStyle, position: 'sticky', top: '24px', padding: '28px 24px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '20px' }}>قرار الأدمن</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '20px' }}>قرار الأدمن</h3>
 
               {(data.status === 'Pending' || data.status === 'InfoRequested') ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   {data.status === 'InfoRequested' && (
-                    <div style={{ fontSize: '13px', color: '#0369a1', backgroundColor: '#e0f2fe', borderRadius: '8px', padding: '10px 12px', lineHeight: 1.6 }}>
+                    <div style={{ fontSize: '13px', color: 'var(--info-text)', backgroundColor: 'var(--info-bg)', borderRadius: '8px', padding: '10px 12px', lineHeight: 1.6 }}>
                       بانتظار رد المكتب على طلب المعلومات الإضافية.
                     </div>
                   )}
 
                   {data.status === 'Pending' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#1e293b', fontWeight: '600', cursor: 'pointer' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: 'var(--text-main)', fontWeight: '600', cursor: 'pointer' }}>
                         <input type="checkbox" checked={verifiedSyndicate} onChange={(e) => setVerifiedSyndicate(e.target.checked)} style={{ width: '16px', height: '16px', accentColor: 'var(--primary)' }} />
                         <span>تحققت من الترخيص مع نقابة المهندسين</span>
                       </label>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#1e293b', fontWeight: '600', cursor: 'pointer' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: 'var(--text-main)', fontWeight: '600', cursor: 'pointer' }}>
                         <input type="checkbox" checked={verifiedCR} onChange={(e) => setVerifiedCR(e.target.checked)} style={{ width: '16px', height: '16px', accentColor: 'var(--primary)' }} />
                         <span>تحققت من السجل التجاري</span>
                       </label>
@@ -242,14 +242,14 @@ export default function AdminRequestDetails() {
                   )}
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' }}>ملاحظات أو سبب الرفض</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' }}>ملاحظات أو سبب الرفض</label>
                     <textarea
                       rows={3}
                       maxLength={500}
                       placeholder="اكتب سبب الرفض أو المعلومات المطلوبة"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', outline: 'none', resize: 'vertical' }}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', outline: 'none', resize: 'vertical' }}
                     />
                   </div>
 
@@ -265,17 +265,17 @@ export default function AdminRequestDetails() {
                           قبول وإنشاء الحساب
                         </button>
                         {!data.canApprove && (
-                          <div style={{ fontSize: '12px', color: '#b91c1c' }}>لا يمكن القبول: أحد الفحوصات التلقائية فشل.</div>
+                          <div style={{ fontSize: '12px', color: 'var(--danger-text)' }}>لا يمكن القبول: أحد الفحوصات التلقائية فشل.</div>
                         )}
                         {data.canApprove && (!verifiedSyndicate || !verifiedCR) && (
-                          <div style={{ fontSize: '12px', color: '#64748b' }}>فعّل خانتي التحقق أولاً لتفعيل زر القبول.</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>فعّل خانتي التحقق أولاً لتفعيل زر القبول.</div>
                         )}
 
                         <button
                           type="button"
                           onClick={handleRequestInfo}
                           disabled={busy}
-                          style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1.5px solid var(--primary)', backgroundColor: '#ffffff', color: 'var(--primary)', fontSize: '14px', fontWeight: '700', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}
+                          style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1.5px solid var(--primary)', backgroundColor: 'var(--bg-card)', color: 'var(--primary)', fontSize: '14px', fontWeight: '700', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}
                         >
                           طلب معلومات إضافية
                         </button>
@@ -286,34 +286,34 @@ export default function AdminRequestDetails() {
                       type="button"
                       onClick={handleReject}
                       disabled={busy}
-                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #fecaca', backgroundColor: '#ffffff', color: '#dc2626', fontSize: '14px', fontWeight: '700', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}
+                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--danger-border)', backgroundColor: 'var(--bg-card)', color: 'var(--danger-text)', fontSize: '14px', fontWeight: '700', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}
                     >
                       رفض الطلب
                     </button>
                   </div>
 
                   {data.status === 'Pending' && (
-                    <p style={{ fontSize: '11px', color: '#64748b', lineHeight: 1.5, margin: '6px 0 0', textAlign: 'center' }}>
+                    <p style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.5, margin: '6px 0 0', textAlign: 'center' }}>
                       عند القبول، بيرسل للمكتب رابط لتعيين كلمة المرور (صالح 48 ساعة). المكتب ما بيظهر للعملاء قبل ما يكمّل ملفه.
                     </p>
                   )}
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', color: 'var(--text-sub)', lineHeight: 1.6 }}>
                   <div>
                     {data.status === 'Approved' ? 'تمت الموافقة على هذا الطلب.' : 'تم رفض هذا الطلب.'}
                   </div>
                   {data.reviewedBy && <div>بواسطة: <b>{data.reviewedBy}</b></div>}
                   {data.reviewedAt && <div>بتاريخ: {new Date(data.reviewedAt).toLocaleString('en-GB')}</div>}
                   {data.adminNotes && (
-                    <div style={{ backgroundColor: '#f1f5f9', borderRadius: '8px', padding: '10px 12px' }}>{data.adminNotes}</div>
+                    <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '8px', padding: '10px 12px' }}>{data.adminNotes}</div>
                   )}
                   {data.status === 'Approved' && (
                     <button
                       type="button"
                       onClick={handleResend}
                       disabled={busy}
-                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1.5px solid var(--primary)', backgroundColor: '#ffffff', color: 'var(--primary)', fontSize: '14px', fontWeight: '700', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}
+                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1.5px solid var(--primary)', backgroundColor: 'var(--bg-card)', color: 'var(--primary)', fontSize: '14px', fontWeight: '700', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}
                     >
                       إعادة إرسال رابط التفعيل
                     </button>

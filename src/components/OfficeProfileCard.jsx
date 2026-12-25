@@ -87,7 +87,7 @@ export default function OfficeProfileCard() {
       padding: '28px',
       boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
     }}>
-      <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '20px' }}>
+      <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '20px' }}>
         البيانات الأساسية
       </h2>
 
@@ -105,7 +105,7 @@ export default function OfficeProfileCard() {
 
       {profile && (
       <form onSubmit={handleSave} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+        <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' }}>
               اسم الشركة
@@ -132,7 +132,7 @@ export default function OfficeProfileCard() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+        <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' }}>
               المدينة
@@ -179,7 +179,7 @@ export default function OfficeProfileCard() {
           </div>
         )}
         {saved && (
-          <div role="status" style={{ backgroundColor: '#e6f7f0', color: '#047857', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
+          <div role="status" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
             تم حفظ البيانات الأساسية.
           </div>
         )}

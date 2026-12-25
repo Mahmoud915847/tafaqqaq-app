@@ -27,14 +27,14 @@ async function withSealStep(dashboard) {
 }
 
 const cardStyle = {
-  backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0',
+  backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)',
   padding: '20px 24px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
 };
 const gridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '20px' };
-const cardLabel = { fontSize: '13px', color: '#64748b', fontWeight: '600', marginBottom: '10px' };
+const cardLabel = { fontSize: '13px', color: 'var(--text-muted)', fontWeight: '600', marginBottom: '10px' };
 const cardNumber = { fontSize: '32px', fontWeight: '800', color: 'var(--primary)' };
-const cardNote = { fontSize: '12px', color: '#64748b', marginTop: '4px' };
-const sectionTitle = { fontSize: '18px', fontWeight: '800', color: '#0c232f', marginBottom: '16px' };
+const cardNote = { fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' };
+const sectionTitle = { fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '16px' };
 
 function StatCard({ label, value, note, to }) {
   const content = (
@@ -67,13 +67,13 @@ function StatusCard({ dashboard }) {
   }
   const done = dashboard.checklist.filter((c) => c.done).length;
   return (
-    <div style={{ ...cardStyle, backgroundColor: '#fffbeb', borderColor: '#fcd34d', marginBottom: '20px' }}>
+    <div style={{ ...cardStyle, backgroundColor: 'var(--warning-bg)', borderColor: 'var(--warning-border)', marginBottom: '20px' }}>
       <h2 style={{ ...sectionTitle, marginBottom: '4px' }}>أكمل ملف مكتبك ({done} من {dashboard.checklist.length})</h2>
-      <p style={{ fontSize: '13px', color: '#92400e', margin: '0 0 14px' }}>لن يظهر المكتب للعملاء قبل إكمال هذه الخطوات.</p>
+      <p style={{ fontSize: '13px', color: 'var(--warning-text)', margin: '0 0 14px' }}>لن يظهر المكتب للعملاء قبل إكمال هذه الخطوات.</p>
       <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {dashboard.checklist.map((item) => (
           <li key={item.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', fontSize: '14px' }}>
-            <span style={{ color: item.done ? 'var(--success-text)' : '#0c232f', fontWeight: '600' }}>
+            <span style={{ color: item.done ? 'var(--success-text)' : 'var(--text-main)', fontWeight: '600' }}>
               {item.done ? '✓' : '○'} {item.label}
             </span>
             {!item.done && FIX_PAGE[item.key] && (
@@ -119,19 +119,19 @@ export default function CompanyDashboard() {
   return (
     <div style={{ maxWidth: '1040px' }}>
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
           {dashboard ? `أهلاً، ${dashboard.name}` : 'لوحة التحكم'}
         </h1>
-        <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>ملخص نشاط مكتبك</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>ملخص نشاط مكتبك</p>
       </div>
 
       {loading && <div style={cardStyle}>جارٍ تحميل لوحة التحكم…</div>}
 
       {loadError && (
-        <div role="alert" style={{ ...cardStyle, color: '#b91c1c', fontSize: '14px' }}>
+        <div role="alert" style={{ ...cardStyle, color: 'var(--danger-text)', fontSize: '14px' }}>
           <p style={{ margin: '0 0 12px' }}>{portalErrorMessage(loadError)}</p>
           <button type="button" onClick={() => setReloadKey((k) => k + 1)}
-            style={{ color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: '#fff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}>
+            style={{ color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}>
             إعادة المحاولة
           </button>
         </div>
@@ -168,14 +168,14 @@ export default function CompanyDashboard() {
           <div style={cardStyle}>
             <h2 style={sectionTitle}>آخر النشاطات</h2>
             {result.activity.length === 0 ? (
-              <p style={{ fontSize: '13px', color: '#64748b' }}>لا توجد نشاطات بعد.</p>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>لا توجد نشاطات بعد.</p>
             ) : (
               <ul style={{ listStyle: 'none' }}>
                 {result.activity.map((row, index) => (
                   <li key={`${row.createdAt}-${index}`} data-testid="activity-row"
-                    style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid #f1f5f9' : 'none' }}>
-                    <span style={{ fontSize: '14px', color: '#0c232f' }}>{activityText(row)}</span>
-                    <span style={{ fontSize: '12px', color: '#64748b' }}>{formatActivityTime(row.createdAt)}</span>
+                    style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid var(--border-light)' : 'none' }}>
+                    <span style={{ fontSize: '14px', color: 'var(--text-main)' }}>{activityText(row)}</span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{formatActivityTime(row.createdAt)}</span>
                   </li>
                 ))}
               </ul>

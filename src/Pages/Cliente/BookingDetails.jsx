@@ -220,7 +220,7 @@ export default function BookingDetails() {
       </div>
 
       {/* 2-Column Layout matching 11 Booking Details.png */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '24px', alignItems: 'start' }}>
+      <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '24px', alignItems: 'start' }}>
         {/* Price and actions */}
         <div style={{
           backgroundColor: 'var(--bg-card)',
@@ -261,7 +261,7 @@ export default function BookingDetails() {
             </div>
           )}
                     {b.rejectionReason && (
-            <div style={{ backgroundColor: 'var(--danger-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: '#991b1b', lineHeight: 1.6 }}>
+            <div style={{ backgroundColor: 'var(--danger-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: 'var(--danger-text)', lineHeight: 1.6 }}>
               {isTimedOut(b) ? 'انتهت المهلة' : 'سبب رفض الشركة للطلب'}: {b.rejectionReason}
               {b.canRebook && (
                 <div style={{ marginTop: '12px' }}>
@@ -302,7 +302,7 @@ export default function BookingDetails() {
             </div>
           )}
           {waitingForOffice && (
-            <div style={{ backgroundColor: 'var(--info-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px', fontSize: '13px', color: '#075985', lineHeight: 1.6 }}>
+            <div style={{ backgroundColor: 'var(--info-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px', fontSize: '13px', color: 'var(--info-text)', lineHeight: 1.6 }}>
               الطلب بانتظار الشركة: ستحدد السعر النهائي وتعيّن المهندس.
             </div>
           )}

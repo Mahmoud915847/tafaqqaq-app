@@ -5,8 +5,7 @@ const SECTIONS = [
   {
     links: [
       { label: 'فحوصاتي', path: '/engineer/inspections', icon: 'orders' },
-      // the report screens are still sample data (they wait for the bookings backend)
-      { label: 'كتابة تقرير', path: '/engineer/write-report/1038', icon: 'report', also: '/engineer/write-report' },
+      { label: 'كتابة تقرير', path: '/engineer/write-report', icon: 'report' },
     ],
   },
 ];

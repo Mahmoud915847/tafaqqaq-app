@@ -1,6 +1,7 @@
-import React from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import React, { useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { clearSession } from '../api/client';
+import ConfirmDialog from './ConfirmDialog';
 
 // The sidebar of every portal. It is placed and styled by PortalLayout (PortalLayout.css).
 //   sections: [{ heading?, links: [{ label, path, icon, also? }] }]
@@ -31,6 +32,15 @@ const ICONS = {
 
 export default function PortalSidebar({ sections, bottom = [], open, onNavigate }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+
+  const logout = () => {
+    setConfirmLogout(false);
+    onNavigate?.();
+    clearSession();
+    navigate('/login');
+  };
 
   const item = ({ label, path, icon, also }) => (
     <NavLink key={path} to={path} onClick={onNavigate}
@@ -55,11 +65,21 @@ export default function PortalSidebar({ sections, bottom = [], open, onNavigate 
 
       <div className="portal-sidebar__group portal-sidebar__bottom">
         {bottom.map(item)}
-        <Link to="/login" onClick={clearSession} className="portal-link portal-link--logout">
+        <button type="button" onClick={() => setConfirmLogout(true)} className="portal-link portal-link--logout" style={{ width: '100%', textAlign: 'start' }}>
           {ICONS.logout}
           <span>تسجيل الخروج</span>
-        </Link>
+        </button>
       </div>
+
+      <ConfirmDialog
+        open={confirmLogout}
+        title="تسجيل الخروج"
+        message="هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟"
+        confirmLabel="تسجيل الخروج"
+        cancelLabel="البقاء"
+        onConfirm={logout}
+        onCancel={() => setConfirmLogout(false)}
+      />
     </aside>
   );
 }

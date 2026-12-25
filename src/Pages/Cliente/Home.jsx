@@ -41,7 +41,7 @@ export default function Home() {
 
       <main style={{ flex: 1, overflowX: 'clip' }}>
         {/* HERO SECTION matching 01 Home.png */}
-        <section style={{
+        <section className="tq-r-stack tq-r-hero" style={{
           maxWidth: '1240px',
           margin: '0 auto',
           padding: '60px 24px 70px',
@@ -68,7 +68,7 @@ export default function Home() {
             </div>
 
             <h1 style={{
-              fontSize: '46px',
+              fontSize: 'clamp(32px, 9vw, 46px)',
               fontWeight: '900',
               color: 'var(--text-main)',
               lineHeight: 1.3,
@@ -210,7 +210,7 @@ export default function Home() {
           </h2>
           </Reveal>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
+          <div className="tq-r-many" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
             {[
               {
                 num: '1',
@@ -317,7 +317,7 @@ export default function Home() {
               {top.status === 'ok' && 'لا توجد شركات بتقييمات كافية بعد.'}
             </div>
           ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
+          <div className="tq-r-many" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
             {top.items.map((c, idx) => (
               <Reveal key={c.id} fill delay={idx * 120}>
               <div
@@ -360,7 +360,7 @@ export default function Home() {
                 </div>
 
                 {/* Rating */}
-                <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? 'var(--warning-text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   {c.ratingCount > 0 ? (
                     <>
                       <span>★</span>
@@ -415,7 +415,7 @@ export default function Home() {
           </h2>
           </Reveal>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
+          <div className="tq-r-many" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
             <Reveal fill delay={0}>
             <div className="home-card" style={{
               backgroundColor: 'var(--bg-card)',

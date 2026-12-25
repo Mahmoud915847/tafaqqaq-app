@@ -97,7 +97,8 @@ export default function CompareCompanies() {
   } else {
     // Keep the order in which the client selected the offices
     const offices = [...data.offices].sort((a, b) => compare.ids.indexOf(a.id) - compare.ids.indexOf(b.id));
-    const columns = `180px repeat(${offices.length}, 1fr)`;
+    const columns = `130px repeat(${offices.length}, minmax(130px, 1fr))`;
+    const tableMinWidth = `${130 + offices.length * 130}px`;   // narrow screens scroll the table sideways
     const anyRatings = offices.some((o) => o.ratingCount > 0);
 
     const rows = [
@@ -132,12 +133,13 @@ export default function CompareCompanies() {
         borderRadius: '16px',
         border: '1px solid var(--border-color)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-        overflow: 'hidden'
+        overflowX: 'auto'
       }}>
         {/* Header row with companies (the label column is first = on the right in RTL) */}
         <div style={{
           display: 'grid',
           gridTemplateColumns: columns,
+          minWidth: tableMinWidth,
           borderBottom: '1px solid var(--border-color)',
           padding: '28px 20px 24px',
           alignItems: 'center'
@@ -185,6 +187,7 @@ export default function CompareCompanies() {
             style={{
               display: 'grid',
               gridTemplateColumns: columns,
+          minWidth: tableMinWidth,
               padding: '16px 20px',
               borderBottom: i === rows.length - 1 ? 'none' : '1px solid var(--border-light)',
               alignItems: 'center',

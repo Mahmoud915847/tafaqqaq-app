@@ -10,17 +10,17 @@ import {
 // Engineers are never deleted: deactivating blocks their login and keeps their names on old reports.
 
 const thStyle = { padding: '12px 16px', fontWeight: '600' };
-const tdStyle = { padding: '14px 16px', color: '#475569' };
+const tdStyle = { padding: '14px 16px', color: 'var(--text-sub)' };
 const actionStyle = { fontWeight: '600', cursor: 'pointer', background: 'none', border: 'none', fontSize: '13px' };
 const outlineButton = {
-  color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: '#fff', borderRadius: '8px',
+  color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: 'var(--bg-card)', borderRadius: '8px',
   padding: '8px 18px', fontWeight: '700', fontSize: '13px', cursor: 'pointer'
 };
 
 function statusOf(engineer) {
-  if (engineer.status === 'Deactivated') return { label: 'معطّل', color: '#64748b', background: '#f1f5f9' };
-  if (!engineer.isActivated) return { label: 'بانتظار تفعيل الحساب', color: '#d97706', background: '#fffbeb' };
-  return { label: 'متاح', color: '#059669', background: '#e6f7f0' };
+  if (engineer.status === 'Deactivated') return { label: 'معطّل', color: 'var(--text-muted)', background: 'var(--bg-muted)' };
+  if (!engineer.isActivated) return { label: 'بانتظار تفعيل الحساب', color: 'var(--warning-text)', background: 'var(--warning-bg)' };
+  return { label: 'متاح', color: 'var(--success-text)', background: 'var(--success-bg)' };
 }
 
 export default function OfficeEngineersCard() {
@@ -118,11 +118,11 @@ export default function OfficeEngineersCard() {
 
   return (
     <div style={{
-      backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0',
+      backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)',
       padding: '28px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+        <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
           المهندسون {ready ? `(${engineers.length})` : ''}
         </h2>
 
@@ -137,28 +137,28 @@ export default function OfficeEngineersCard() {
         </Link>
       </div>
 
-      {loading && !ready && <p style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل المهندسين…</p>}
+      {loading && !ready && <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>جارٍ تحميل المهندسين…</p>}
 
       {loadError && (
-        <div role="alert" style={{ fontSize: '13px', color: '#b91c1c' }}>
+        <div role="alert" style={{ fontSize: '13px', color: 'var(--danger-text)' }}>
           <p style={{ margin: '0 0 12px' }}>{portalErrorMessage(loadError)}</p>
           <button type="button" onClick={() => setReloadKey((k) => k + 1)} style={outlineButton}>إعادة المحاولة</button>
         </div>
       )}
 
       {error && (
-        <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', marginBottom: '12px' }}>
+        <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', marginBottom: '12px' }}>
           {error}
         </div>
       )}
       {notice && (
-        <div role="status" style={{ backgroundColor: '#e6f7f0', color: '#047857', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', marginBottom: '12px' }}>
+        <div role="status" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', marginBottom: '12px' }}>
           {notice}
         </div>
       )}
 
       {ready && engineers.length === 0 && (
-        <p style={{ fontSize: '13px', color: '#b45309', backgroundColor: '#fffbeb', borderRadius: '8px', padding: '10px 12px', margin: 0, lineHeight: 1.6 }}>
+        <p style={{ fontSize: '13px', color: 'var(--warning-text)', backgroundColor: 'var(--warning-bg)', borderRadius: '8px', padding: '10px 12px', margin: 0, lineHeight: 1.6 }}>
           لا يوجد مهندسون. يحتاج المكتب إلى مهندس مفعّل واحد على الأقل حتى يظهر للعملاء.
         </p>
       )}
@@ -166,7 +166,7 @@ export default function OfficeEngineersCard() {
       {ready && engineers.length > 0 && (
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right', fontSize: '14px' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b' }}>
+            <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
               <th style={thStyle}>الاسم</th>
               <th style={thStyle}>التخصص</th>
               <th style={thStyle}>الخبرة (سنوات)</th>
@@ -180,10 +180,10 @@ export default function OfficeEngineersCard() {
               const status = statusOf(eng);
               const busy = busyId === eng.id;
               return (
-                <tr key={eng.id} style={{ borderBottom: '1px solid #f1f5f9', opacity: busy ? 0.6 : 1 }}>
+                <tr key={eng.id} style={{ borderBottom: '1px solid var(--border-light)', opacity: busy ? 0.6 : 1 }}>
                   <td style={{ padding: '14px 16px' }}>
-                    <div style={{ fontWeight: '700', color: '#0f172a' }}>{eng.fullName}</div>
-                    <div style={{ fontSize: '12px', color: '#64748b', direction: 'ltr', textAlign: 'right' }}>{eng.email}</div>
+                    <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>{eng.fullName}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', direction: 'ltr', textAlign: 'right' }}>{eng.email}</div>
                   </td>
                   <td style={tdStyle}>{eng.specialty}</td>
                   <td style={tdStyle}>{eng.yearsExperience}</td>
@@ -204,11 +204,11 @@ export default function OfficeEngineersCard() {
                         </button>
                       )}
                       {eng.status === 'Active' ? (
-                        <button type="button" disabled={busy} onClick={() => runAction(eng, 'deactivate')} style={{ ...actionStyle, color: '#dc2626' }}>
+                        <button type="button" disabled={busy} onClick={() => runAction(eng, 'deactivate')} style={{ ...actionStyle, color: 'var(--danger-text)' }}>
                           تعطيل
                         </button>
                       ) : (
-                        <button type="button" disabled={busy} onClick={() => runAction(eng, 'reactivate')} style={{ ...actionStyle, color: '#059669' }}>
+                        <button type="button" disabled={busy} onClick={() => runAction(eng, 'reactivate')} style={{ ...actionStyle, color: 'var(--success-text)' }}>
                           تفعيل
                         </button>
                       )}
@@ -223,11 +223,11 @@ export default function OfficeEngineersCard() {
 
       {editing && (
         <form onSubmit={saveEdit} noValidate aria-label="تعديل المهندس"
-          style={{ marginTop: '20px', border: '1px solid var(--primary-border)', backgroundColor: '#f8fafc', borderRadius: '12px', padding: '20px' }}>
-          <h3 style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', margin: '0 0 14px' }}>تعديل بيانات المهندس</h3>
+          style={{ marginTop: '20px', border: '1px solid var(--primary-border)', backgroundColor: 'var(--bg-muted)', borderRadius: '12px', padding: '20px' }}>
+          <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 14px' }}>تعديل بيانات المهندس</h3>
           <EngineerFields values={editing.form} onChange={changeEdit} />
           {editError && (
-            <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', marginTop: '14px' }}>
+            <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', marginTop: '14px' }}>
               {editError}
             </div>
           )}
@@ -241,7 +241,7 @@ export default function OfficeEngineersCard() {
         </form>
       )}
 
-      <p style={{ fontSize: '12px', color: '#64748b', marginTop: '20px', lineHeight: 1.5, textAlign: 'center' }}>
+      <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '20px', lineHeight: 1.5, textAlign: 'center' }}>
         تغيير السعر أو عدد المهندسين بيتسجل ويظهر للأدمن. الحذف غير متاح للمهندسين: بنعطل الحساب عشان تظل أسماؤهم على التقارير القديمة.
       </p>
     </div>

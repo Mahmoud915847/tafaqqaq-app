@@ -164,7 +164,7 @@ export default function Companies() {
 
       <main style={{ maxWidth: '1240px', margin: '0 auto', padding: '36px 24px 80px', width: '100%', flex: 1 }}>
         {/* Header row matching 02 Offices.png */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '28px' }}>
           <div>
             <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
               الشركات الهندسية
@@ -188,9 +188,11 @@ export default function Companies() {
         </div>
 
         {/* 2-Column Grid: Filter on right (280px), Companies List on left (1fr) */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: '28px', alignItems: 'start' }}>
+        <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: '28px', alignItems: 'stretch' }}>
           {/* Companies List (Left in RTL, Child 1) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', opacity: loading && data ? 0.6 : 1, transition: 'opacity 0.15s' }}>
+          {/* The list scrolls inside a box as tall as the filter card, so it never makes the page longer */}
+          <div className="tq-r-listbox" style={{ position: 'relative', minHeight: '420px' }}>
+          <div className="tq-r-listinner" style={{ position: 'absolute', inset: 0, overflowY: 'auto', paddingInlineEnd: '4px', display: 'flex', flexDirection: 'column', gap: '14px', opacity: loading && data ? 0.6 : 1, transition: 'opacity 0.15s' }}>
             {favMsg && (
               <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', fontWeight: '600' }}>
                 {favMsg}
@@ -238,6 +240,7 @@ export default function Companies() {
               return (
                 <div
                   key={c.id}
+                  className="tq-r-card"
                   style={{
                     backgroundColor: 'var(--bg-card)',
                     borderRadius: '14px',
@@ -250,7 +253,7 @@ export default function Companies() {
                   }}
                 >
                   {/* Action Buttons on Left */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div className="tq-r-card-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     {(!role || favorites.enabled) && (
                       <button
                         type="button"
@@ -304,7 +307,7 @@ export default function Companies() {
                   </div>
 
                   {/* Price */}
-                  <div style={{ textAlign: 'center' }}>
+                  <div className="tq-r-card-price" style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>ابتداءً من</div>
                     <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--primary-text)', whiteSpace: 'nowrap' }}>
                       {formatPricePerM2(c.startingPricePerM2)}
@@ -312,7 +315,7 @@ export default function Companies() {
                   </div>
 
                   {/* Rating */}
-                  <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <div className="tq-r-card-rating" style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? 'var(--warning-text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     {c.ratingCount > 0 ? (
                       <>
                         <span>★</span>
@@ -324,7 +327,7 @@ export default function Companies() {
                   </div>
 
                   {/* Company Info & Avatar on Right */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <div className="tq-r-card-info" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
                         <span style={{
@@ -366,6 +369,7 @@ export default function Companies() {
                 </button>
               </div>
             )}
+          </div>
           </div>
 
           {/* Filters Card (Right in RTL, Child 2) */}

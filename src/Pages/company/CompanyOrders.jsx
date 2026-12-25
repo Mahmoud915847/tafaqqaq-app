@@ -16,13 +16,13 @@ import {
 
 const PAGE_SIZE = 10;
 
-const card = { backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' };
-const inputStyle = { width: '100%', padding: '11px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', color: '#0c232f', outline: 'none', boxSizing: 'border-box' };
-const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' };
+const card = { backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' };
+const inputStyle = { width: '100%', padding: '11px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', color: 'var(--text-main)', outline: 'none', boxSizing: 'border-box' };
+const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' };
 
 const pagerButton = (disabled) => ({
-  padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
-  color: disabled ? '#94a3b8' : '#0d6e75', fontSize: '12px', fontWeight: '700',
+  padding: '6px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)',
+  color: disabled ? 'var(--text-faint)' : 'var(--primary-text)', fontSize: '12px', fontWeight: '700',
   cursor: disabled ? 'not-allowed' : 'pointer'
 });
 
@@ -38,8 +38,8 @@ function Badge({ order }) {
 function InfoRow({ label, value }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '13px' }}>
-      <span style={{ color: '#64748b', flexShrink: 0 }}>{label}</span>
-      <span style={{ fontWeight: '600', color: '#0c232f', textAlign: 'left' }}>{value}</span>
+      <span style={{ color: 'var(--text-muted)', flexShrink: 0 }}>{label}</span>
+      <span style={{ fontWeight: '600', color: 'var(--text-main)', textAlign: 'left' }}>{value}</span>
     </div>
   );
 }
@@ -127,15 +127,15 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
   return (
     <div style={{ ...card, padding: '28px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-        <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: 0 }}>{heading}</h2>
+        <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>{heading}</h2>
         <Badge order={order} />
       </div>
-      <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '16px' }}>
+      <div style={{ fontSize: '12px', color: 'var(--text-faint)', marginBottom: '16px' }}>
         طلب #{bookingNumber(order.id)} · وصل {formatUtcDateTime(order.createdAt)}
       </div>
 
       {/* what the office needs to know about the job */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px', padding: '14px 16px', backgroundColor: '#f8fafc', borderRadius: '10px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px', padding: '14px 16px', backgroundColor: 'var(--bg-muted)', borderRadius: '10px' }}>
         <InfoRow label="العميل" value={`${order.client.fullName}${order.client.phone ? ` · ${order.client.phone}` : ''}`} />
         <InfoRow label="العقار" value={`${propertyTypeLabel(order.property.type)} · ${order.property.areaM2} م²`} />
         {order.property.floor != null && <InfoRow label="الطابق" value={order.property.floor} />}
@@ -150,13 +150,13 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
 
       {order.needsDecision ? (
         <>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600', marginBottom: '14px' }}>
+          <div style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: '600', marginBottom: '14px' }}>
             المهندسون المتاحون بهذا اليوم
           </div>
 
           {(engineers?.items.length ?? 0) === 0 ? (
-            <div style={{ marginBottom: '24px', fontSize: '13px', color: '#b45309', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', padding: '12px 14px' }}>
-              لا يوجد مهندسون فعّالون في مكتبك. <Link to="/company/engineers" style={{ color: '#0d6e75', fontWeight: '700' }}>أضف مهندساً</Link> ثم عد إلى هنا.
+            <div style={{ marginBottom: '24px', fontSize: '13px', color: 'var(--warning-text)', backgroundColor: 'var(--warning-bg)', border: '1px solid var(--warning-border)', borderRadius: '10px', padding: '12px 14px' }}>
+              لا يوجد مهندسون فعّالون في مكتبك. <Link to="/company/engineers" style={{ color: 'var(--primary-text)', fontWeight: '700' }}>أضف مهندساً</Link> ثم عد إلى هنا.
             </div>
           ) : (
             <div role="radiogroup" aria-label="المهندس" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
@@ -170,8 +170,8 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                     aria-disabled={!eng.isAvailable}
                     onClick={() => { if (eng.isAvailable && !busy) setEngineerId(eng.id); }}
                     style={{
-                      border: isSelected ? '1.5px solid #0d6e75' : '1px solid #e2e8f0',
-                      backgroundColor: isSelected ? '#f0f9fa' : '#ffffff',
+                      border: isSelected ? '1.5px solid #0d6e75' : '1px solid var(--border-color)',
+                      backgroundColor: isSelected ? 'var(--bg-muted)' : 'var(--bg-card)',
                       borderRadius: '10px',
                       padding: '12px 16px',
                       display: 'flex',
@@ -181,19 +181,19 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                       opacity: eng.isAvailable ? 1 : 0.55,
                     }}
                   >
-                    <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: isSelected ? '5px solid #0d6e75' : '2px solid #cbd5e1', backgroundColor: '#ffffff', flexShrink: 0 }} />
-                    <span style={{ fontWeight: '700', color: '#0c232f', fontSize: '14px' }}>{eng.fullName}</span>
-                    <span style={{ color: '#64748b', fontSize: '13px' }}>
+                    <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: isSelected ? '5px solid #0d6e75' : '2px solid var(--border-strong)', backgroundColor: 'var(--bg-card)', flexShrink: 0 }} />
+                    <span style={{ fontWeight: '700', color: 'var(--text-main)', fontSize: '14px' }}>{eng.fullName}</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
                       · {eng.specialty} · {eng.yearsExperience} سنة خبرة
                     </span>
                     {eng.isAvailable ? (
                       eng.remaining != null && (
-                        <span style={{ marginInlineStart: 'auto', fontSize: '11px', fontWeight: '700', color: '#15803d', backgroundColor: '#e6f9f0', padding: '2px 8px', borderRadius: '10px' }}>
+                        <span style={{ marginInlineStart: 'auto', fontSize: '11px', fontWeight: '700', color: 'var(--success-text)', backgroundColor: 'var(--success-bg)', padding: '2px 8px', borderRadius: '10px' }}>
                           {remainingText(eng.remaining)}
                         </span>
                       )
                     ) : (
-                      <span style={{ marginInlineStart: 'auto', fontSize: '11px', fontWeight: '700', color: '#b45309', backgroundColor: '#fef3c7', padding: '2px 8px', borderRadius: '10px' }}>
+                      <span style={{ marginInlineStart: 'auto', fontSize: '11px', fontWeight: '700', color: 'var(--warning-text)', backgroundColor: 'var(--warning-bg)', padding: '2px 8px', borderRadius: '10px' }}>
                         {eng.maxDailyInspections != null ? `وصل حده لهذا اليوم (${eng.assignedThatDay}/${eng.maxDailyInspections})` : 'مشغول في هذا اليوم'}
                       </span>
                     )}
@@ -204,10 +204,10 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
           )}
 
           {/* Price Adjustment */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', paddingTop: '16px', borderTop: '1px solid #f1f5f9' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', paddingTop: '16px', borderTop: '1px solid var(--border-light)' }}>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>السعر المبدئي</div>
-              <div style={{ fontSize: '22px', fontWeight: '800', color: '#0c232f' }}>{formatPrice(order.initialPrice)}</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>السعر المبدئي</div>
+              <div style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-main)' }}>{formatPrice(order.initialPrice)}</div>
             </div>
             <div style={{ width: '150px' }}>
               <label htmlFor="final-price" style={labelStyle}>السعر النهائي (د.أ)</label>
@@ -241,19 +241,19 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
           </div>
 
           {error && (
-            <div role="alert" style={{ marginBottom: '14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
+            <div role="alert" style={{ marginBottom: '14px', backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
               {error}
             </div>
           )}
 
           {rejecting && (
-            <div style={{ marginBottom: '14px', border: '1px solid #fecaca', borderRadius: '10px', padding: '14px', backgroundColor: '#fffafa' }}>
+            <div style={{ marginBottom: '14px', border: '1px solid var(--danger-border)', borderRadius: '10px', padding: '14px', backgroundColor: 'var(--danger-bg)' }}>
                            <div style={labelStyle}>سبب الرفض (يظهر للعميل كما هو)</div>
-              {!reasons && <div style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل الأسباب…</div>}
+              {!reasons && <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>جارٍ تحميل الأسباب…</div>}
               {reasons?.map((r) => (
                 <label
                   key={r.code}
-                  style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px 0', fontSize: '13px', color: '#0c232f', cursor: busy ? 'not-allowed' : 'pointer' }}
+                  style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px 0', fontSize: '13px', color: 'var(--text-main)', cursor: busy ? 'not-allowed' : 'pointer' }}
                 >
                   <input
                     type="radio"
@@ -274,7 +274,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                     type="button"
                     disabled={busy}
                     onClick={() => { setRejecting(false); setError(''); }}
-                    style={{ border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
+                    style={{ border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
                   >
                     تراجع
                   </button>
@@ -310,7 +310,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                 disabled={busy}
                 onClick={() => { setRejecting(true); setError(''); }}
                 style={{
-                  backgroundColor: '#ffffff', color: '#dc2626', border: '1px solid #ef4444', padding: '12px 20px',
+                  backgroundColor: 'var(--bg-card)', color: 'var(--danger-text)', border: '1px solid #ef4444', padding: '12px 20px',
                   borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer'
                 }}
               >
@@ -319,7 +319,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
             )}
           </div>
 
-          <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
             بعد الإرسال، يصل العميل إشعار للموافقة على السعر قبل الدفع.
           </p>
         </>
@@ -361,14 +361,14 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
               />
             )}
             {order.report && (
-              <Link to={`/company/orders/${order.id}/report`} style={{ alignSelf: 'flex-start', color: '#0d6e75', fontSize: '13px', fontWeight: '700', textDecoration: 'none' }}>
+              <Link to={`/company/orders/${order.id}/report`} style={{ alignSelf: 'flex-start', color: 'var(--primary-text)', fontSize: '13px', fontWeight: '700', textDecoration: 'none' }}>
                 عرض التقرير كاملاً ←
               </Link>
             )}
           </div>
 
           {order.isExpired && (
-            <div style={{ backgroundColor: '#f1f5f9', color: '#475569', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '20px' }}>
+            <div style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-sub)', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '20px' }}>
               انتهى موعد هذا الطلب قبل إتمامه، ولا يمكن اتخاذ أي إجراء عليه.
             </div>
           )}
@@ -376,18 +376,18 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
           {order.canCancel && (
             <div style={{ marginBottom: '20px' }}>
               {error && (
-                <div role="alert" style={{ marginBottom: '12px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
+                <div role="alert" style={{ marginBottom: '12px', backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
                   {error}
                 </div>
               )}
               {cancelling ? (
-                <div style={{ border: '1px solid #fecaca', borderRadius: '10px', padding: '14px', backgroundColor: '#fffafa' }}>
+                <div style={{ border: '1px solid var(--danger-border)', borderRadius: '10px', padding: '14px', backgroundColor: 'var(--danger-bg)' }}>
                   <div style={labelStyle}>سبب الإلغاء (يصل للعميل بالإيميل)</div>
-                  {!cancelReasons && <div style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل الأسباب…</div>}
+                  {!cancelReasons && <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>جارٍ تحميل الأسباب…</div>}
                   {cancelReasons?.map((r) => (
                     <label
                       key={r.code}
-                      style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px 0', fontSize: '13px', color: '#0c232f', cursor: busy ? 'not-allowed' : 'pointer' }}
+                      style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px 0', fontSize: '13px', color: 'var(--text-main)', cursor: busy ? 'not-allowed' : 'pointer' }}
                     >
                       <input
                         type="radio"
@@ -401,7 +401,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                       <span>{r.textAr}</span>
                     </label>
                   ))}
-                  <div style={{ marginTop: '8px', backgroundColor: '#fef3c7', color: '#b45309', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', fontWeight: '700', lineHeight: 1.6 }}>
+                  <div style={{ marginTop: '8px', backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', fontWeight: '700', lineHeight: 1.6 }}>
                     رح يرجع للعميل كامل المبلغ، وبيوصله إيميل بالسبب.
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
@@ -409,7 +409,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                       type="button"
                       disabled={busy}
                       onClick={() => { setCancelling(false); setCancelCode(''); setError(''); }}
-                      style={{ border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
+                      style={{ border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: busy ? 'not-allowed' : 'pointer' }}
                     >
                       تراجع
                     </button>
@@ -428,7 +428,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                   type="button"
                   onClick={() => { setCancelling(true); setError(''); }}
                   style={{
-                    backgroundColor: '#ffffff', color: '#dc2626', border: '1px solid #ef4444', padding: '10px 20px',
+                    backgroundColor: 'var(--bg-card)', color: 'var(--danger-text)', border: '1px solid #ef4444', padding: '10px 20px',
                     borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer'
                   }}
                 >
@@ -438,16 +438,16 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
             </div>
           )}
 
-          <div style={{ fontSize: '13px', fontWeight: '800', color: '#0c232f', marginBottom: '10px' }}>سجل الطلب</div>
+          <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '10px' }}>سجل الطلب</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {order.history.map((h, i) => {
               const note = historyNote(h);
               return (
-                <div key={`${h.toStatus}-${h.changedAt}-${i}`} style={{ fontSize: '12px', color: '#475569', borderInlineStart: '3px solid #cbd5e1', paddingInlineStart: '10px' }}>
-                  <div style={{ fontWeight: '700', color: '#0c232f' }}>
+                <div key={`${h.toStatus}-${h.changedAt}-${i}`} style={{ fontSize: '12px', color: 'var(--text-sub)', borderInlineStart: '3px solid var(--border-strong)', paddingInlineStart: '10px' }}>
+                  <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>
                     {historyLabel(h)} ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
                   </div>
-                  <div style={{ color: '#94a3b8' }}>{formatUtcDateTime(h.changedAt)}</div>
+                  <div style={{ color: 'var(--text-faint)' }}>{formatUtcDateTime(h.changedAt)}</div>
                   {note && <div>{note}</div>}
                 </div>
               );
@@ -555,16 +555,16 @@ export default function CompanyOrders() {
     <div style={{ maxWidth: '1040px' }}>
       {/* Header */}
       <div style={{ marginBottom: '20px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
           الطلبات وتعيين المهندس
         </h1>
-        <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
           اقبل الطلب، عيّن مهندس، وحدد السعر النهائي ليوافق عليه العميل.
         </p>
       </div>
 
       {notice && (
-        <div role="status" style={{ backgroundColor: '#e6f9f0', border: '1px solid #a7f3d0', color: '#15803d', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>
+        <div role="status" style={{ backgroundColor: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>
           {notice}
         </div>
       )}
@@ -586,8 +586,8 @@ export default function CompanyOrders() {
                 fontSize: '13px',
                 fontWeight: '700',
                 cursor: 'pointer',
-                backgroundColor: isSelected ? '#dcfce7' : '#e0f0f2',
-                color: isSelected ? '#15803d' : '#0d6e75',
+                backgroundColor: isSelected ? 'var(--success-bg)' : 'var(--primary-light)',
+                color: isSelected ? 'var(--success-text)' : 'var(--primary-text)',
                 transition: 'all 0.2s'
               }}
             >
@@ -597,19 +597,19 @@ export default function CompanyOrders() {
         })}
 
         <div style={{ marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <label htmlFor="orders-date" style={{ fontSize: '12px', fontWeight: '600', color: '#64748b' }}>يوم الفحص</label>
+          <label htmlFor="orders-date" style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>يوم الفحص</label>
           <input
             id="orders-date"
             type="date"
             value={date}
             onChange={(e) => changeDate(e.target.value)}
-            style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', color: '#0c232f' }}
+            style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', color: 'var(--text-main)' }}
           />
           {date && (
             <button
               type="button"
               onClick={() => changeDate('')}
-              style={{ color: '#0d6e75', fontSize: '12px', fontWeight: '700', cursor: 'pointer', backgroundColor: 'transparent' }}
+              style={{ color: 'var(--primary-text)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', backgroundColor: 'transparent' }}
             >
               مسح
             </button>
@@ -618,12 +618,12 @@ export default function CompanyOrders() {
       </div>
 
       {listError && (
-        <div role="alert" style={{ ...card, border: '1px solid #fecaca', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+        <div role="alert" style={{ ...card, border: '1px solid var(--danger-border)', padding: '24px', color: 'var(--danger-text)', fontSize: '14px' }}>
           <p style={{ margin: '0 0 12px' }}>{ordersLoadErrorMessage(listError)}</p>
           <button
             type="button"
             onClick={reload}
-            style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
+            style={{ color: 'var(--primary-text)', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
           >
             إعادة المحاولة
           </button>
@@ -631,20 +631,20 @@ export default function CompanyOrders() {
       )}
 
       {!listError && !list && (
-        <div style={{ ...card, padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+        <div style={{ ...card, padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
           جارٍ تحميل الطلبات…
         </div>
       )}
 
       {!listError && list && items.length === 0 && (
-        <div style={{ ...card, padding: '40px 24px', textAlign: 'center', color: '#475569', fontSize: '15px', opacity: listLoading ? 0.6 : 1 }}>
+        <div style={{ ...card, padding: '40px 24px', textAlign: 'center', color: 'var(--text-sub)', fontSize: '15px', opacity: listLoading ? 0.6 : 1 }}>
           {date ? 'لا توجد طلبات في هذا التصنيف بهذا اليوم.' : 'لا توجد طلبات في هذا التصنيف.'}
         </div>
       )}
 
       {/* 2-Column Grid: In RTL, Item 1 is Right Column (Orders List), Item 2 is Left Column (Details) */}
       {!listError && items.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '24px', alignItems: 'start' }}>
+        <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '24px', alignItems: 'start' }}>
           {/* Right Column in RTL: Orders List Cards */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', opacity: listLoading ? 0.6 : 1, transition: 'opacity 0.15s' }}>
             {items.map((o) => {
@@ -658,22 +658,22 @@ export default function CompanyOrders() {
                   onKeyDown={(e) => { if (e.key === 'Enter') { setSelectedId(o.id); setNotice(''); } }}
                   style={{
                     ...card,
-                    border: isSelected ? '2px solid #0d6e75' : '1px solid #e2e8f0',
+                    border: isSelected ? '2px solid #0d6e75' : '1px solid var(--border-color)',
                     padding: '18px 20px',
                     cursor: 'pointer',
                     transition: 'all 0.2s'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+                    <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
                       {propertyTypeLabel(o.propertyType)}، {o.address}
                     </h3>
                     <Badge order={o} />
                   </div>
-                  <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '4px' }}>
                     {o.clientName} · {formatAppointment(o)}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#94a3b8' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-faint)' }}>
                     {propertyTypeLabel(o.propertyType)} · {o.areaM2} م² · {formatPrice(o.finalPrice ?? o.initialPrice)}
                     {o.engineerName ? ` · ${o.engineerName}` : ''}
                   </div>
@@ -686,7 +686,7 @@ export default function CompanyOrders() {
                 <button type="button" disabled={page <= 1 || listLoading} onClick={() => { setPage((p) => p - 1); setSelectedId(null); }} style={pagerButton(page <= 1 || listLoading)}>
                   السابق
                 </button>
-                <span style={{ fontSize: '12px', color: '#475569', fontWeight: '600' }}>{page} / {totalPages}</span>
+                <span style={{ fontSize: '12px', color: 'var(--text-sub)', fontWeight: '600' }}>{page} / {totalPages}</span>
                 <button type="button" disabled={page >= totalPages || listLoading} onClick={() => { setPage((p) => p + 1); setSelectedId(null); }} style={pagerButton(page >= totalPages || listLoading)}>
                   التالي
                 </button>
@@ -697,19 +697,19 @@ export default function CompanyOrders() {
           {/* Left Column in RTL: Selected Order Assignment Details */}
           <div>
             {detailError && (
-              <div role="alert" style={{ ...card, border: '1px solid #fecaca', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+              <div role="alert" style={{ ...card, border: '1px solid var(--danger-border)', padding: '24px', color: 'var(--danger-text)', fontSize: '14px' }}>
                 <p style={{ margin: '0 0 12px' }}>{ordersLoadErrorMessage(detailError)}</p>
                 <button
                   type="button"
                   onClick={reload}
-                  style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
+                  style={{ color: 'var(--primary-text)', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
                 >
                   إعادة المحاولة
                 </button>
               </div>
             )}
             {!detailError && !detail && (
-              <div style={{ ...card, padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+              <div style={{ ...card, padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
                 جارٍ تحميل تفاصيل الطلب…
               </div>
             )}

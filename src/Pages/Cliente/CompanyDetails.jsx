@@ -203,14 +203,14 @@ export default function CompanyDetails() {
         )}
 
         {/* 4 Metric Cards matching 03 Office Profile.png */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
+        <div className="tq-r-many" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
           <div style={metricCard}>
             <div style={metricLabel}>التقييم</div>
             {office.ratingCount > 0 ? (
               <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                 <span>({office.ratingCount})</span>
                 <span>{Number(office.ratingAvg).toFixed(1)}</span>
-                <span style={{ color: '#d97706' }}>★</span>
+                <span style={{ color: 'var(--warning-text)' }}>★</span>
               </div>
             ) : (
               <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-muted)', paddingTop: '4px' }}>لا تقييمات بعد</div>
@@ -234,7 +234,7 @@ export default function CompanyDetails() {
         </div>
 
         {/* 2-Column Section matching 03 Office Profile.png */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '20px', marginBottom: '36px', alignItems: 'start' }}>
+        <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '20px', marginBottom: '36px', alignItems: 'start' }}>
           {/* Right Column: About & Working Days (Child 1 in RTL) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Card: عن الشركة */}

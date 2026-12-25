@@ -1,14 +1,11 @@
 // Light / dark theme of the client pages. The choice is saved in this browser; until the user picks one we follow the device.
-// Office, engineer and admin pages are light only (their colours are not converted yet).
 
 const KEY = 'tafaqqad_theme';
 const EVENT = 'tafaqqad-theme-change';
 
-// Same list as the inline script in index.html
-const LIGHT_ONLY = /^\/(admin|engineer)(\/|$)|^\/company\/(dashboard|orders|prices|schedule|engineers|reviews|account|profile|info|add-engineer)(\/|$)/;
-
-export function supportsDark(pathname) {
-  return !LIGHT_ONLY.test(pathname);
+// Every page supports dark mode now (kept as a function so callers don't change)
+export function supportsDark() {
+  return true;
 }
 
 // 'light' | 'dark': what the user chose, else what the device prefers

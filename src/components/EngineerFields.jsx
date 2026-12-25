@@ -4,10 +4,10 @@ import { SPECIALTIES, MAX_DAILY_OPTIONS } from '../api/officePortal';
 // The engineer inputs, shared by "إضافة مهندس" and the edit form on the company profile page.
 // The email is only asked when adding: the backend doesn't allow changing it.
 
-const labelStyle = { display: 'block', fontSize: '13px', fontWeight: '700', color: '#1e293b', marginBottom: '6px' };
+const labelStyle = { display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '6px' };
 const inputStyle = {
-  width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #cbd5e1',
-  fontSize: '14px', outline: 'none', backgroundColor: '#ffffff'
+  width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-strong)',
+  fontSize: '14px', outline: 'none', backgroundColor: 'var(--bg-card)'
 };
 const ltrInput = { ...inputStyle, direction: 'ltr', textAlign: 'right' };
 
@@ -17,7 +17,7 @@ export default function EngineerFields({ values, onChange, withEmail = false }) 
   const options = SPECIALTIES.includes(values.specialty) ? SPECIALTIES : [values.specialty, ...SPECIALTIES];
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px' }}>
+    <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px' }}>
       <label>
         <span style={labelStyle}>الاسم الكامل</span>
         <input name="fullName" type="text" maxLength={150} placeholder="مثال: م. أحمد" value={values.fullName}
