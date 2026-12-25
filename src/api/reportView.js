@@ -19,6 +19,13 @@ export function getOfficeReport(bookingId) {
   return api(`/office/orders/${encodeURIComponent(bookingId)}/report`);
 }
 
+// GET /reports/verify/{token} (public, no login): what the QR on a report opens
+// -> { reportNo, officeName, officeCity (of the office, not the property), engineerName, issuedAt, overallScore, propertyType }
+// 404 REPORT_NOT_FOUND: a wrong code, or a report that was never issued
+export function verifyReport(token) {
+  return api(`/reports/verify/${encodeURIComponent(token)}`);
+}
+
 // Downloads the PDF (needs the login token, so it is fetched and saved from a blob)
 export async function downloadReportPdf(report) {
   const blob = await apiBlob(report.pdfUrl);
@@ -79,6 +86,11 @@ export function reportViewErrorMessage(err, role = 'client') {
   if (err?.status === 404) return 'هذا التقرير غير موجود.';
   if (err?.status === 403) return 'ليس لديك صلاحية لعرض هذا التقرير.';
   return commonMessage(err) ?? 'تعذّر تحميل التقرير. حاول مرة أخرى.';
+}
+
+// Arabic message when the verify page can't get an answer (a 404 is an answer: the page shows it itself)
+export function verifyErrorMessage(err) {
+  return commonMessage(err) ?? 'تعذّر التحقق من التقرير الآن. حاول مرة أخرى.';
 }
 
 // Arabic message when the PDF download fails
