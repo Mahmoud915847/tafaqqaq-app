@@ -1,5 +1,5 @@
 import { api } from './client';
-import { BOOKING_CHANGED_MESSAGE } from './bookings';
+import { BOOKING_CHANGED_MESSAGE, isTimedOut } from './bookings';
 
 // ---------- office orders (Office role only) ----------
 
@@ -72,13 +72,15 @@ export function remainingText(remaining) {
 }
 
 // Arabic label + colours of an order for the office
-export function officeStatusBadge({ status, isExpired }) {
+export function officeStatusBadge(order) {
+  const { status, isExpired } = order;
   const grey = { bg: '#f1f5f9', color: '#475569' };
   const amber = { bg: '#fef3c7', color: '#b45309' };
   const blue = { bg: '#e0f0f2', color: '#0d6e75' };
   const green = { bg: '#e6f9f0', color: '#15803d' };
   const red = { bg: '#fee2e2', color: '#b91c1c' };
   if (isExpired) return { text: 'منتهي', ...grey };
+  if (isTimedOut(order)) return { text: 'انتهت المهلة', ...grey };
   switch (status) {
     case 'Requested':
     case 'Accepted': return { text: 'جديد', ...amber };

@@ -5,7 +5,7 @@ import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
-  listMyBookings, CLIENT_TABS, clientStatusBadge, formatBookingDate, bookingNumber, myBookingsErrorMessage,
+  listMyBookings, CLIENT_TABS, clientStatusBadge, formatAppointment, bookingNumber, myBookingsErrorMessage,
 } from '../../api/bookings';
 
 // GET /client/bookings?tab=&page=&pageSize=
@@ -244,7 +244,7 @@ export default function MyBookings() {
                         {b.address}
                       </div>
                       <div style={{ fontSize: '12px', color: '#64748b' }}>
-                        المهندس: {b.engineerName ?? 'لم يُعيَّن بعد'} • {formatBookingDate(b.scheduledDate)}
+                        المهندس: {b.engineerName ?? 'لم يُعيَّن بعد'} • {formatAppointment(b)}
                       </div>
                     </div>
                   </div>

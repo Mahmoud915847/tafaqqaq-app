@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import LocationView from '../../components/LocationView';
 import {
-  formatBookingDate, bookingNumber, formatUtcDate, formatUtcDateTime, HISTORY_LABELS, ROLE_LABELS, historyNote,
+  formatAppointment, bookingNumber, formatUtcDate, formatUtcDateTime, historyLabel, ROLE_LABELS, historyNote,
   paymentStatusLabel,
 } from '../../api/bookings';
 import {
@@ -122,7 +122,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
     );
   };
 
-  const heading = `${propertyTypeLabel(order.property.type)}، ${order.property.address} · ${formatBookingDate(order.scheduledDate)}`;
+  const heading = `${propertyTypeLabel(order.property.type)}، ${order.property.address} · ${formatAppointment(order)}`;
 
   return (
     <div style={{ ...card, padding: '28px' }}>
@@ -332,7 +332,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
             {order.priceReason && <InfoRow label="سبب تعديل السعر" value={order.priceReason} />}
             {order.rejectionReason && <InfoRow label="سبب الرفض" value={order.rejectionReason} />}
             {order.status === 'Cancelled' && order.cancelledBy && (
-              <InfoRow label="ألغاه" value={order.cancelledBy === 'Office' ? 'المكتب' : 'العميل'} />
+              <InfoRow label="ألغاه" value={{ Office: 'المكتب', Client: 'العميل', System: 'النظام (انتهت المهلة)' }[order.cancelledBy] ?? order.cancelledBy} />
             )}
             {order.status === 'Cancelled' && order.cancellationReason && <InfoRow label="سبب الإلغاء" value={order.cancellationReason} />}
             {order.payment?.refundAmount != null && (
@@ -439,7 +439,7 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
               return (
                 <div key={`${h.toStatus}-${h.changedAt}-${i}`} style={{ fontSize: '12px', color: '#475569', borderInlineStart: '3px solid #cbd5e1', paddingInlineStart: '10px' }}>
                   <div style={{ fontWeight: '700', color: '#0c232f' }}>
-                    {HISTORY_LABELS[h.toStatus] ?? h.toStatus} ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
+                    {historyLabel(h)} ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
                   </div>
                   <div style={{ color: '#94a3b8' }}>{formatUtcDateTime(h.changedAt)}</div>
                   {note && <div>{note}</div>}
@@ -665,7 +665,7 @@ export default function CompanyOrders() {
                     <Badge order={o} />
                   </div>
                   <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '4px' }}>
-                    {o.clientName} · {formatBookingDate(o.scheduledDate)}
+                    {o.clientName} · {formatAppointment(o)}
                   </div>
                   <div style={{ fontSize: '12px', color: '#94a3b8' }}>
                     {propertyTypeLabel(o.propertyType)} · {o.areaM2} م² · {formatPrice(o.finalPrice ?? o.initialPrice)}
