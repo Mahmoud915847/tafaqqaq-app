@@ -53,11 +53,13 @@ import ProfilePage from './Pages/Profile/ProfilePage';
 import Notifications from './Pages/Cliente/Notifications';
 import RequireRole from './components/RequireRole';
 import AutoReveal from './components/AutoReveal';
+import { ThemeSync } from './hooks/useTheme';
 
 function App() {
   return (
     <BrowserRouter>
       <AutoReveal />
+      <ThemeSync />
       <Routes>
         {/* Landing & Public Pages */}
         <Route path="/" element={<Home />} />

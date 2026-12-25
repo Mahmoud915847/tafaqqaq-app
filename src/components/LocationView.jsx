@@ -6,7 +6,7 @@ const LocationMap = lazy(() => import('./LocationMap'));
 
 const linkStyle = {
   display: 'inline-block', padding: '8px 16px', borderRadius: '8px', border: '1.5px solid #0d6e75',
-  backgroundColor: '#ffffff', color: '#0d6e75', fontSize: '13px', fontWeight: '700', textDecoration: 'none',
+  backgroundColor: 'var(--bg-card)', color: 'var(--primary-text)', fontSize: '13px', fontWeight: '700', textDecoration: 'none',
 };
 
 // Where the property is: the pin on a small map and/or the client's map link, each opened in a new tab.
@@ -19,7 +19,7 @@ export default function LocationView({ lat, lng, locationUrl, compact = false })
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       {pin && !compact && (
-        <Suspense fallback={<div style={{ height: '200px', borderRadius: '10px', backgroundColor: '#f1f5f9' }} />}>
+        <Suspense fallback={<div style={{ height: '200px', borderRadius: '10px', backgroundColor: 'var(--bg-muted)' }} />}>
           <LocationMap lat={lat} lng={lng} />
         </Suspense>
       )}

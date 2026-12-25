@@ -46,7 +46,7 @@ export default function StarFilter({ value, onChange }) {
           </button>
         ))}
       </div>
-      <div style={{ marginTop: '6px', fontSize: '12px', fontWeight: '700', color: selected ? '#b45309' : '#64748b' }}>
+      <div style={{ marginTop: '6px', fontSize: '12px', fontWeight: '700', color: selected ? 'var(--warning-text)' : 'var(--text-muted)' }}>
         {caption(hover || selected)}
       </div>
     </div>

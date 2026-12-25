@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import PasswordInput from '../../components/PasswordInput';
-import { api, saveSession } from '../../api/client';
+import { api, getToken, getUser, saveSession } from '../../api/client';
 import { safeFrom } from '../../api/redirect';
 import { authErrorMessage } from '../../api/auth';
 
@@ -14,7 +14,18 @@ const HOME_BY_ROLE = {
   Client: '/bookings',
 };
 
+// Someone who is already signed in has no reason to see the login form: send them on.
 export default function Login() {
+  const location = useLocation();
+  const user = getToken() ? getUser() : null;
+  if (user) {
+    const target = safeFrom(location.state?.from) ?? (user.role === 'Client' ? '/' : HOME_BY_ROLE[user.role] ?? '/');
+    return <Navigate to={target} replace />;
+  }
+  return <LoginForm />;
+}
+
+function LoginForm() {
   const navigate = useNavigate();
   const location = useLocation();
   const notice = location.state?.notice; // e.g. sent by SetPassword after success
@@ -58,7 +69,7 @@ export default function Login() {
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#edf4f5',
+      backgroundColor: 'var(--bg-muted)',
       direction: 'rtl',
       fontFamily: 'var(--font-family)'
     }}>
@@ -72,39 +83,39 @@ export default function Login() {
         padding: '48px 20px'
       }}>
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '16px',
           padding: '36px 40px',
           width: '100%',
           maxWidth: '460px',
           boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--border-color)',
         }}>
           {/* Header */}
           <div style={{ textAlign: 'center', marginBottom: '24px' }}>
             <h1 style={{
               fontSize: '28px',
               fontWeight: '800',
-              color: '#0c232f',
+              color: 'var(--text-main)',
               marginBottom: '6px'
             }}>
               أهلاً فيك
             </h1>
-            <p style={{ color: '#64748b', fontSize: '13px', margin: 0 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0 }}>
               سجّل دخولك لمتابعة حجوزاتك
             </p>
           </div>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {notice && !error && (
-              <div style={{ backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 12px', fontSize: '13px' }}>
+              <div style={{ backgroundColor: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '13px' }}>
                 {notice}
               </div>
             )}
 
             {/* البريد الإلكتروني */}
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#0c232f', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '6px' }}>
                 البريد الإلكتروني
               </label>
               <input
@@ -117,19 +128,19 @@ export default function Login() {
                   width: '100%',
                   padding: '11px 14px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border-strong)',
                   fontSize: '13px',
                   outline: 'none',
                   direction: 'ltr',
                   textAlign: 'right',
-                  backgroundColor: '#fff'
+                  backgroundColor: 'var(--bg-card)'
                 }}
               />
             </div>
 
             {/* كلمة المرور */}
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#0c232f', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '6px' }}>
                 كلمة المرور
               </label>
               <PasswordInput
@@ -141,10 +152,10 @@ export default function Login() {
                   width: '100%',
                   padding: '11px 14px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border-strong)',
                   fontSize: '13px',
                   outline: 'none',
-                  backgroundColor: '#fff'
+                  backgroundColor: 'var(--bg-card)'
                 }}
               />
             </div>
@@ -153,7 +164,7 @@ export default function Login() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
               <Link
                 to="/forgot-password"
-                style={{ color: '#0d6e75', fontWeight: '600', fontSize: '12px' }}
+                style={{ color: 'var(--primary-text)', fontWeight: '600', fontSize: '12px' }}
               >
                 نسيت كلمة المرور؟
               </Link>
@@ -163,9 +174,9 @@ export default function Login() {
               <div
                 role="alert"
                 style={{
-                  backgroundColor: '#fdecea',
-                  color: '#b42318',
-                  border: '1px solid #f5c2c0',
+                  backgroundColor: 'var(--danger-bg)',
+                  color: 'var(--danger-text)',
+                  border: '1px solid var(--danger-border)',
                   borderRadius: '8px',
                   padding: '10px 14px',
                   fontSize: '12px',
@@ -196,30 +207,30 @@ export default function Login() {
             </button>
 
             {/* Register Link */}
-            <div style={{ textAlign: 'center', fontSize: '13px', color: '#64748b' }}>
+            <div style={{ textAlign: 'center', fontSize: '13px', color: 'var(--text-muted)' }}>
               ما عندك حساب؟{' '}
-              <Link to="/register" state={{ from }} style={{ color: '#0d6e75', fontWeight: '700', textDecoration: 'none' }}>
+              <Link to="/register" state={{ from }} style={{ color: 'var(--primary-text)', fontWeight: '700', textDecoration: 'none' }}>
                 إنشاء حساب
               </Link>
             </div>
 
             {/* Office Account CTA Box */}
             <div style={{
-              backgroundColor: '#e6f4f5',
+              backgroundColor: 'var(--primary-light)',
               borderRadius: '10px',
               padding: '16px 18px',
               marginTop: '4px'
             }}>
-              <div style={{ fontSize: '13px', fontWeight: '800', color: '#0c232f', marginBottom: '4px' }}>
+              <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '4px' }}>
                 عندك مكتب هندسي؟
               </div>
-              <p style={{ fontSize: '12px', color: '#475569', margin: '0 0 8px', lineHeight: 1.5 }}>
+              <p style={{ fontSize: '12px', color: 'var(--text-sub)', margin: '0 0 8px', lineHeight: 1.5 }}>
                 حسابات المكاتب ينشئها الأدمن، قدّم طلب وبنراجعه.
               </p>
               <Link
                 to="/register-company"
                 style={{
-                  color: '#0d6e75',
+                  color: 'var(--primary-text)',
                   fontSize: '12px',
                   fontWeight: '700',
                   textDecoration: 'none',

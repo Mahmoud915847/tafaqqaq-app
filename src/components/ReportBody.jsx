@@ -19,7 +19,7 @@ function ScoreRing({ score }) {
   return (
     <div style={{ position: 'relative', width: '84px', height: '84px', flexShrink: 0 }}>
       <svg width="84" height="84" viewBox="0 0 84 84">
-        <circle cx="42" cy="42" r="36" fill="none" stroke="#e2e8f0" strokeWidth="6" />
+        <circle cx="42" cy="42" r="36" fill="none" stroke="var(--border-color)" strokeWidth="6" />
         {score != null && (
           <circle
             cx="42" cy="42" r="36" fill="none" stroke={scoreColor(value)} strokeWidth="6"
@@ -29,8 +29,8 @@ function ScoreRing({ score }) {
         )}
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <span style={{ fontSize: '24px', fontWeight: '800', color: '#0c232f', lineHeight: 1 }}>{score ?? '—'}</span>
-        <span style={{ fontSize: '10px', color: '#64748b' }}>من 100</span>
+        <span style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-main)', lineHeight: 1 }}>{score ?? '—'}</span>
+        <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>من 100</span>
       </div>
     </div>
   );
@@ -39,34 +39,34 @@ function ScoreRing({ score }) {
 function Detail({ label, value }) {
   return (
     <div>
-      <span style={{ color: '#64748b' }}>{label}: </span>
-      <span style={{ fontWeight: '700', color: '#0c232f' }}>{value}</span>
+      <span style={{ color: 'var(--text-muted)' }}>{label}: </span>
+      <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{value}</span>
     </div>
   );
 }
 
-const aiLabel = { fontSize: '11px', color: '#64748b', fontWeight: '600' };
+const aiLabel = { fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' };
 
 // The AI's plain-words explanation of what the engineer wrote (the engineer's own note stays above it)
 function SectionExplanation({ explanation }) {
   const badge = urgencyBadge(explanation.urgency);
   return (
-    <div style={{ backgroundColor: '#f5f9fa', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 16px', margin: '0 0 16px' }}>
+    <div style={{ backgroundColor: 'var(--bg-page)', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '14px 16px', margin: '0 0 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-        <span style={{ fontSize: '13px', fontWeight: '800', color: '#0d6e75' }}>الشرح المفصّل</span>
+        <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--primary-text)' }}>الشرح المفصّل</span>
         <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '11px', fontWeight: '700', padding: '2px 10px', borderRadius: '10px' }}>
           {badge.label}
         </span>
       </div>
-      {explanation.explanation && <p style={{ fontSize: '13px', color: '#0c232f', margin: '0 0 8px' }}>{explanation.explanation}</p>}
+      {explanation.explanation && <p style={{ fontSize: '13px', color: 'var(--text-main)', margin: '0 0 8px' }}>{explanation.explanation}</p>}
       {explanation.meaning && (
-        <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 8px' }}>
-          <strong style={{ color: '#0c232f' }}>ماذا يعني لك: </strong>{explanation.meaning}
+        <p style={{ fontSize: '13px', color: 'var(--text-sub)', margin: '0 0 8px' }}>
+          <strong style={{ color: 'var(--text-main)' }}>ماذا يعني لك: </strong>{explanation.meaning}
         </p>
       )}
       {explanation.action && (
-        <p style={{ fontSize: '13px', color: '#475569', margin: 0 }}>
-          <strong style={{ color: '#0c232f' }}>الإجراء المقترح: </strong>{explanation.action}
+        <p style={{ fontSize: '13px', color: 'var(--text-sub)', margin: 0 }}>
+          <strong style={{ color: 'var(--text-main)' }}>الإجراء المقترح: </strong>{explanation.action}
         </p>
       )}
     </div>
@@ -78,14 +78,14 @@ function AiOverview({ ai, sections }) {
   return (
     <div style={{ ...reportCard, marginBottom: '20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>نظرة عامة مبسّطة</h3>
+        <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>نظرة عامة مبسّطة</h3>
         <span style={aiLabel}>بمساعدة الذكاء الاصطناعي</span>
       </div>
-      <p style={{ fontSize: '14px', color: '#0c232f', margin: 0, whiteSpace: 'pre-wrap' }}>{ai.overview}</p>
+      <p style={{ fontSize: '14px', color: 'var(--text-main)', margin: 0, whiteSpace: 'pre-wrap' }}>{ai.overview}</p>
 
       {ai.priorities.length > 0 && (
         <div style={{ marginTop: '18px' }}>
-          <h4 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', margin: '0 0 10px' }}>الأولويات والتوصيات</h4>
+          <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 10px' }}>الأولويات والتوصيات</h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {ai.priorities.map((p) => {
               const badge = urgencyBadge(p.urgency);
@@ -95,8 +95,8 @@ function AiOverview({ ai, sections }) {
                   <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '11px', fontWeight: '700', padding: '2px 10px', borderRadius: '10px', flexShrink: 0 }}>
                     {badge.label}
                   </span>
-                  <span style={{ color: '#475569' }}>
-                    {name && <strong style={{ color: '#0c232f' }}>{name}: </strong>}{p.reason}
+                  <span style={{ color: 'var(--text-sub)' }}>
+                    {name && <strong style={{ color: 'var(--text-main)' }}>{name}: </strong>}{p.reason}
                   </span>
                 </div>
               );
@@ -136,19 +136,19 @@ function PhotoGrid({ photos, alt, style }) {
 // A checklist item or an extra problem the engineer added, with its own note and photos
 function ItemLine({ item }) {
   return (
-    <div style={{ borderTop: '1px solid #f1f5f9', padding: '10px 0' }}>
+    <div style={{ borderTop: '1px solid var(--border-light)', padding: '10px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
           {item.nameAr}
           {item.isCustom && (
-            <span style={{ backgroundColor: '#fef3c7', color: '#b45309', fontSize: '11px', padding: '1px 8px', borderRadius: '10px' }}>
+            <span style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', fontSize: '11px', padding: '1px 8px', borderRadius: '10px' }}>
               مشكلة إضافية
             </span>
           )}
         </span>
         <RatingPill rating={item.rating} />
       </div>
-      {item.notes && <p style={{ fontSize: '13px', color: '#475569', margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{item.notes}</p>}
+      {item.notes && <p style={{ fontSize: '13px', color: 'var(--text-sub)', margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{item.notes}</p>}
       <PhotoGrid photos={item.photos} alt={`صورة ${item.nameAr}`} style={{ marginTop: '8px' }} />
     </div>
   );
@@ -162,11 +162,11 @@ function SectionCard({ section, explanation }) {
   return (
     <div style={reportCard}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>{section.nameAr}</h3>
+        <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>{section.nameAr}</h3>
         <RatingPill rating={section.rating} />
       </div>
       {(section.notes || items.length === 0) && (
-        <p style={{ fontSize: '13px', color: section.notes ? '#475569' : '#94a3b8', margin: '0 0 16px', whiteSpace: 'pre-wrap' }}>
+        <p style={{ fontSize: '13px', color: section.notes ? 'var(--text-sub)' : 'var(--text-faint)', margin: '0 0 16px', whiteSpace: 'pre-wrap' }}>
           {section.notes || 'لا توجد ملاحظات على هذا البند.'}
         </p>
       )}
@@ -191,8 +191,8 @@ export default function ReportBody({ report }) {
         <ScoreRing score={report.overallScore} />
 
         <div style={{ flex: 1, minWidth: '220px', textAlign: 'center' }}>
-          <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '6px' }}>الملخص العام</div>
-          <div style={{ fontSize: '14px', color: '#0c232f', whiteSpace: 'pre-wrap' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>الملخص العام</div>
+          <div style={{ fontSize: '14px', color: 'var(--text-main)', whiteSpace: 'pre-wrap' }}>
             {report.summary || 'لا يوجد ملخص.'}
           </div>
         </div>
@@ -207,7 +207,7 @@ export default function ReportBody({ report }) {
       </div>
 
       {report.aiStatus === 'Pending' && (
-        <div style={{ backgroundColor: '#e0f0f2', color: '#0d6e75', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+        <div style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
           جارٍ إعداد الشرح المفصّل لنتائج الفحص، وسيظهر هنا خلال دقائق. حدّث الصفحة بعد قليل.
         </div>
       )}

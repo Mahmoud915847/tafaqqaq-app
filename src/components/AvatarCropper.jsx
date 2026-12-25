@@ -112,13 +112,13 @@ export default function AvatarCropper({ file, onCancel, onConfirm }) {
         aria-labelledby="crop-title"
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        style={{ backgroundColor: '#ffffff', borderRadius: '18px', padding: '24px', width: '100%', maxWidth: '360px', boxShadow: '0 20px 60px rgba(0,0,0,0.25)', direction: 'rtl', fontFamily: 'var(--font-family)', outline: 'none' }}
+        style={{ backgroundColor: 'var(--bg-card)', borderRadius: '18px', padding: '24px', width: '100%', maxWidth: '360px', boxShadow: '0 20px 60px rgba(0,0,0,0.25)', direction: 'rtl', fontFamily: 'var(--font-family)', outline: 'none' }}
       >
-        <h2 id="crop-title" style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: '0 0 4px' }}>اختر منطقة الصورة</h2>
-        <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 16px' }}>اسحب الصورة لتحريكها واستخدم الشريط للتكبير.</p>
+        <h2 id="crop-title" style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>اختر منطقة الصورة</h2>
+        <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 16px' }}>اسحب الصورة لتحريكها واستخدم الشريط للتكبير.</p>
 
         {loadError ? (
-          <div role="alert" style={{ padding: '40px 12px', textAlign: 'center', fontSize: '13px', color: '#b91c1c', backgroundColor: '#fef2f2', borderRadius: '12px' }}>
+          <div role="alert" style={{ padding: '40px 12px', textAlign: 'center', fontSize: '13px', color: 'var(--danger-text)', backgroundColor: 'var(--danger-bg)', borderRadius: '12px' }}>
             تعذّر قراءة هذه الصورة. جرّب صورة أخرى.
           </div>
         ) : (
@@ -145,13 +145,13 @@ export default function AvatarCropper({ file, onCancel, onConfirm }) {
 
         {!loadError && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '16px 4px 0' }}>
-            <span aria-hidden="true" style={{ fontSize: '16px', color: '#64748b' }}>+</span>
+            <span aria-hidden="true" style={{ fontSize: '16px', color: 'var(--text-muted)' }}>+</span>
             <input
               type="range" min="1" max={MAX_ZOOM} step="0.01" value={zoom}
               onChange={(e) => changeZoom(Number(e.target.value))}
               aria-label="تكبير الصورة" className="tq-range" style={{ flex: 1, '--tq-fill': `${((zoom - 1) / (MAX_ZOOM - 1)) * 100}%` }}
             />
-            <span aria-hidden="true" style={{ fontSize: '14px', color: '#64748b' }}>−</span>
+            <span aria-hidden="true" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>−</span>
           </div>
         )}
 
@@ -161,7 +161,7 @@ export default function AvatarCropper({ file, onCancel, onConfirm }) {
             {saving ? 'جارٍ التجهيز…' : 'حفظ الصورة'}
           </button>
           <button type="button" onClick={onCancel} disabled={saving}
-            style={{ padding: '11px 20px', borderRadius: '8px', border: '1px solid #e2e8f0', backgroundColor: '#ffffff', color: '#475569', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}>
+            style={{ padding: '11px 20px', borderRadius: '8px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}>
             إلغاء
           </button>
         </div>

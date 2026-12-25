@@ -36,13 +36,13 @@ const PRICE_STEP = 0.1;
 
 const TYPE_CHIPS = [{ value: '', label: 'الكل' }, ...PROPERTY_TYPES];
 
-const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' };
+const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' };
 
 // Placeholder shaped like one company card (same order as the real card), shown on the first load
 function CompanyCardSkeleton() {
   return (
     <div style={{
-      backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '18px 24px',
+      backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-color)', padding: '18px 24px',
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px',
     }}>
       <div style={{ display: 'flex', gap: '12px' }}>
@@ -66,8 +66,8 @@ function CompanyCardSkeleton() {
 }
 
 const pagerButton = (disabled) => ({
-  padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
-  color: disabled ? '#94a3b8' : '#0d6e75', fontSize: '13px', fontWeight: '700',
+  padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)',
+  color: disabled ? 'var(--text-faint)' : 'var(--primary-text)', fontSize: '13px', fontWeight: '700',
   cursor: disabled ? 'not-allowed' : 'pointer'
 });
 
@@ -159,23 +159,23 @@ export default function Companies() {
   const hasFilters = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar/>
 
       <main style={{ maxWidth: '1240px', margin: '0 auto', padding: '36px 24px 80px', width: '100%', flex: 1 }}>
         {/* Header row matching 02 Offices.png */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px' }}>
           <div>
-            <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>
+            <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
               الشركات الهندسية
             </h1>
-            <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0 }}>
               {data ? `${total} شركة موثّقة تطابق بحثك` : loading && !error ? <Skeleton width={180} height={14} style={{ marginTop: '4px' }} /> : null}
             </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '13px', color: '#64748b' }}>ترتيب حسب:</span>
+            <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>ترتيب حسب:</span>
             <div style={{ width: '190px' }}>
               <Dropdown label="ترتيب حسب" value={filters.sort} onChange={(v) => setFilter('sort', v)} options={SORT_OPTIONS} />
             </div>
@@ -192,12 +192,12 @@ export default function Companies() {
           {/* Companies List (Left in RTL, Child 1) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', opacity: loading && data ? 0.6 : 1, transition: 'opacity 0.15s' }}>
             {favMsg && (
-              <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', fontWeight: '600' }}>
+              <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', fontWeight: '600' }}>
                 {favMsg}
               </div>
             )}
             {compareMsg && (
-              <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
+              <div style={{ backgroundColor: 'var(--warning-bg)', border: '1px solid var(--warning-border)', color: 'var(--warning-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px' }}>
                 {compareMsg}
               </div>
             )}
@@ -216,11 +216,11 @@ export default function Companies() {
 
             {/* Empty */}
             {!error && data && items.length === 0 && (
-              <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '40px', textAlign: 'center' }}>
-                <div style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '6px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-color)', padding: '40px', textAlign: 'center' }}>
+                <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '6px' }}>
                   لا توجد شركات تطابق بحثك
                 </div>
-                <p style={{ color: '#64748b', fontSize: '13px', margin: '0 0 16px' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 16px' }}>
                   جرّب تغيير المدينة أو السعر أو التقييم.
                 </p>
                 {hasFilters && (
@@ -239,9 +239,9 @@ export default function Companies() {
                 <div
                   key={c.id}
                   style={{
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'var(--bg-card)',
                     borderRadius: '14px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid var(--border-color)',
                     padding: '18px 24px',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
                     display: 'flex',
@@ -260,9 +260,9 @@ export default function Companies() {
                         title={favorites.has(c.id) ? 'إزالة من المفضلة' : 'أضف للمفضلة'}
                         style={{
                           width: '38px', height: '38px', borderRadius: '50%', border: '1.5px solid',
-                          borderColor: favorites.has(c.id) ? '#fecaca' : '#e2e8f0',
-                          backgroundColor: favorites.has(c.id) ? '#fef2f2' : '#ffffff',
-                          color: favorites.has(c.id) ? '#e11d48' : '#94a3b8',
+                          borderColor: favorites.has(c.id) ? 'var(--danger-border)' : 'var(--border-color)',
+                          backgroundColor: favorites.has(c.id) ? 'var(--danger-bg)' : 'var(--bg-card)',
+                          color: favorites.has(c.id) ? '#e11d48' : 'var(--text-faint)',
                           fontSize: '18px', lineHeight: 1, cursor: 'pointer', transition: 'all 0.15s ease'
                         }}
                       >
@@ -276,8 +276,8 @@ export default function Companies() {
                         padding: '8px 16px',
                         borderRadius: '8px',
                         border: '1.5px solid #0d6e75',
-                        backgroundColor: isCompared ? '#e0f0f2' : '#ffffff',
-                        color: '#0d6e75',
+                        backgroundColor: isCompared ? 'var(--primary-light)' : 'var(--bg-card)',
+                        color: 'var(--primary-text)',
                         fontSize: '13px',
                         fontWeight: '700',
                         cursor: 'pointer'
@@ -305,14 +305,14 @@ export default function Companies() {
 
                   {/* Price */}
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '12px', color: '#64748b' }}>ابتداءً من</div>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#0d6e75', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>ابتداءً من</div>
+                    <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--primary-text)', whiteSpace: 'nowrap' }}>
                       {formatPricePerM2(c.startingPricePerM2)}
                     </div>
                   </div>
 
                   {/* Rating */}
-                  <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     {c.ratingCount > 0 ? (
                       <>
                         <span>★</span>
@@ -328,8 +328,8 @@ export default function Companies() {
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
                         <span style={{
-                          backgroundColor: '#e6f9f0',
-                          color: '#15803d',
+                          backgroundColor: 'var(--success-bg)',
+                          color: 'var(--success-text)',
                           fontSize: '11px',
                           fontWeight: '700',
                           padding: '2px 8px',
@@ -337,11 +337,11 @@ export default function Companies() {
                         }}>
                           موثّقة
                         </span>
-                        <Link to={`/company/${c.id}`} style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f' }}>
+                        <Link to={`/company/${c.id}`} style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)' }}>
                           {c.name}
                         </Link>
                       </div>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         {c.engineerCount} مهندس • {c.dailyCapacity} فحوصات يومياً • {c.city}
                       </div>
                     </div>
@@ -358,7 +358,7 @@ export default function Companies() {
                 <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} style={pagerButton(page <= 1 || loading)}>
                   السابق
                 </button>
-                <span style={{ fontSize: '13px', color: '#475569', fontWeight: '600' }}>
+                <span style={{ fontSize: '13px', color: 'var(--text-sub)', fontWeight: '600' }}>
                   صفحة {page} من {totalPages}
                 </span>
                 <button type="button" disabled={page >= totalPages || loading} onClick={() => setPage((p) => p + 1)} style={pagerButton(page >= totalPages || loading)}>
@@ -370,19 +370,19 @@ export default function Companies() {
 
           {/* Filters Card (Right in RTL, Child 2) */}
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--bg-card)',
             borderRadius: '16px',
-            border: '1px solid #e2e8f0',
+            border: '1px solid var(--border-color)',
             padding: '24px',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h2 style={{ fontSize: '16px', fontWeight: '800', margin: 0, color: '#0c232f' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: '800', margin: 0, color: 'var(--text-main)' }}>
                 تصفية النتائج
               </h2>
               {hasFilters && (
                 <button type="button" onClick={resetFilters}
-                  style={{ background: 'none', border: 'none', color: '#0d6e75', fontSize: '12px', fontWeight: '700', cursor: 'pointer', padding: 0 }}>
+                  style={{ background: 'none', border: 'none', color: 'var(--primary-text)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', padding: 0 }}>
                   مسح الكل
                 </button>
               )}
@@ -413,9 +413,9 @@ export default function Companies() {
                       onClick={() => setFilter('propertyType', t.value)}
                       style={{
                         padding: '6px 12px', borderRadius: '16px', border: '1px solid',
-                        borderColor: isSel ? '#0d6e75' : '#e2e8f0',
-                        backgroundColor: isSel ? '#e0f0f2' : '#ffffff',
-                        color: isSel ? '#0d6e75' : '#475569',
+                        borderColor: isSel ? '#0d6e75' : 'var(--border-color)',
+                        backgroundColor: isSel ? 'var(--primary-light)' : 'var(--bg-card)',
+                        color: isSel ? 'var(--primary-text)' : 'var(--text-sub)',
                         fontSize: '12px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.15s ease'
                       }}
                     >
@@ -431,7 +431,7 @@ export default function Companies() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <label style={labelStyle}>السعر الأقصى للمتر المربع</label>
               </div>
-              <div style={{ fontSize: '13px', fontWeight: '800', color: '#0d6e75', marginBottom: '2px' }}>
+              <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--primary-text)', marginBottom: '2px' }}>
                 {priceValue >= PRICE_MAX ? 'أي سعر' : `حتى ${formatPricePerM2(priceValue)}`}
               </div>
               <RangeSlider
@@ -443,7 +443,7 @@ export default function Companies() {
                 onChange={setPriceValue}
                 valueText={priceValue >= PRICE_MAX ? 'أي سعر' : formatPricePerM2(priceValue)}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94a3b8' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-faint)' }}>
                 <span>أي سعر</span>
                 <span>{formatPricePerM2(PRICE_MIN)}</span>
               </div>
@@ -457,12 +457,46 @@ export default function Companies() {
           </div>
         </div>
 
+        {/* For office owners: how to get an office account (clients and visitors only; offices and staff already have one) */}
+        {(!role || role === 'Client') && (
+          <div style={{
+            marginTop: '32px',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '14px',
+            padding: '20px 24px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '16px',
+            flexWrap: 'wrap'
+          }}>
+            <div>
+              <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '4px' }}>عندك مكتب هندسي؟</div>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, lineHeight: 1.7 }}>
+                يمكنك طلب حساب مكتب لتظهر في المنصة وتستقبل حجوزات الفحص. تراجع الإدارة الطلب وتبلغك بالنتيجة.
+              </p>
+            </div>
+            <Link to="/register-company" style={{
+              padding: '10px 22px',
+              borderRadius: '10px',
+              backgroundColor: 'var(--primary)',
+              color: '#ffffff',
+              fontSize: '14px',
+              fontWeight: '700',
+              whiteSpace: 'nowrap'
+            }}>
+              طلب حساب مكتب
+            </Link>
+          </div>
+        )}
+
         {/* Bottom Compare Bar: only when something is selected */}
         {compare.count > 0 && (
           <div style={{
             marginTop: '32px',
-            backgroundColor: '#e6f4f5',
-            border: '1px solid #bce3e5',
+            backgroundColor: 'var(--primary-light)',
+            border: '1px solid var(--primary-border)',
             borderRadius: '12px',
             padding: '16px 24px',
             display: 'flex',
@@ -489,12 +523,12 @@ export default function Companies() {
                 قارن الآن
               </button>
               <button type="button" onClick={() => { compare.clear(); setCompareMsg(''); }}
-                style={{ background: 'none', border: 'none', color: '#0d6e75', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
+                style={{ background: 'none', border: 'none', color: 'var(--primary-text)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
                 إلغاء الاختيار
               </button>
             </div>
 
-            <span style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
+            <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
               {compare.count === 1
                 ? 'اخترت شركة واحدة، اختر شركة أخرى على الأقل للمقارنة'
                 : `تم اختيار ${compare.count === 2 ? 'شركتين' : `${compare.count} شركات`} للمقارنة`}

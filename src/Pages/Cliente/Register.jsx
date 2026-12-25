@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -6,13 +6,14 @@ import PasswordInput from '../../components/PasswordInput';
 import PasswordChecklist from '../../components/PasswordChecklist';
 import { useFocusWithin } from '../../hooks/useFocusWithin';
 import { api } from '../../api/client';
+import { isEmailAvailable } from '../../api/auth';
 import { getRegisterDraft, saveRegisterDraft } from '../../api/registerDraft';
 import { isPasswordValid, PASSWORD_MESSAGE } from '../../api/passwordRules';
 
-const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#0c232f', marginBottom: '6px' };
+const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '6px' };
 const inputStyle = {
-  width: '100%', padding: '11px 14px', borderRadius: '8px', border: '1px solid #cbd5e1',
-  fontSize: '13px', outline: 'none', backgroundColor: '#fff'
+  width: '100%', padding: '11px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)',
+  fontSize: '13px', outline: 'none', backgroundColor: 'var(--bg-card)'
 };
 const ltrInput = { ...inputStyle, direction: 'ltr', textAlign: 'right' };
 
@@ -28,21 +29,41 @@ export default function Register() {
   const [password, setPassword] = useState(draft?.password ?? '');
   const [confirmPassword, setConfirmPassword] = useState(draft?.confirmPassword ?? '');
   const [agree, setAgree] = useState(draft?.agree ?? false);
+  // live "is this email taken?": { email, status: 'checking' | 'available' | 'taken' } for the email last checked
+  const [emailCheck, setEmailCheck] = useState({ email: '', status: '' });
   const pwFocus = useFocusWithin();   // the checklist shows while the user is in a password field
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const cleanEmail = email.trim();
+  const looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail);
+
+  // ask the server about 0.4 s after the user stops typing; a slow answer for an old value is ignored
+  useEffect(() => {
+    if (!looksLikeEmail) return undefined;
+    let ignore = false;
+    const timer = setTimeout(() => {
+      setEmailCheck({ email: cleanEmail, status: 'checking' });
+      isEmailAvailable(cleanEmail)
+        .then((available) => { if (!ignore) setEmailCheck({ email: cleanEmail, status: available ? 'available' : 'taken' }); })
+        .catch(() => { if (!ignore) setEmailCheck({ email: '', status: '' }); });   // can't tell: say nothing, the submit still checks
+    }, 400);
+    return () => { ignore = true; clearTimeout(timer); };
+  }, [cleanEmail, looksLikeEmail]);
+
+  const emailStatus = looksLikeEmail && emailCheck.email === cleanEmail ? emailCheck.status : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
+    if (emailStatus === 'taken') return setError('هذا البريد الإلكتروني مستخدم. استخدم بريداً آخر.');
     if (!agree) return setError('يرجى الموافقة على الشروط وسياسة الخصوصية للمتابعة.');
     if (!isPasswordValid(password)) return setError(PASSWORD_MESSAGE);
     if (password !== confirmPassword) return setError('كلمتا المرور غير متطابقتين.');
 
     setLoading(true);
     try {
-      const cleanEmail = email.trim();
       await api('/auth/register', {
         method: 'POST',
         body: { email: cleanEmail, password, fullName: name.trim(), phone: phone.trim() },
@@ -60,18 +81,18 @@ export default function Register() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#edf4f5', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-muted)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
 
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 20px' }}>
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '36px 40px', width: '100%', maxWidth: '480px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', padding: '36px 40px', width: '100%', maxWidth: '480px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)', border: '1px solid var(--border-color)' }}>
           <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-            <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', marginBottom: '6px' }}>إنشاء حساب عميل</h1>
-            <p style={{ color: '#64748b', fontSize: '13px', margin: 0 }}>سجّل لتحجز فحص عقار وتتابع تقاريرك.</p>
+            <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '6px' }}>إنشاء حساب عميل</h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0 }}>سجّل لتحجز فحص عقار وتتابع تقاريرك.</p>
           </div>
 
           {error && (
-            <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+            <div style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
               {error}
             </div>
           )}
@@ -84,7 +105,14 @@ export default function Register() {
 
             <div>
               <label style={labelStyle}>البريد الإلكتروني</label>
-              <input type="email" required autoFocus={!!draft} onFocus={(e) => { if (draft) e.target.select(); }} placeholder="name@email.com" value={email} onChange={(e) => setEmail(e.target.value)} style={ltrInput} />
+              <input type="email" required autoFocus={!!draft} onFocus={(e) => { if (draft) e.target.select(); }} placeholder="name@email.com" value={email} onChange={(e) => setEmail(e.target.value)} style={ltrInput}
+                aria-invalid={emailStatus === 'taken'} aria-describedby="email-status" />
+              <div id="email-status" aria-live="polite" style={{ minHeight: emailStatus ? '20px' : 0, marginTop: emailStatus ? '6px' : 0, fontSize: '12.5px', fontWeight: '600',
+                color: emailStatus === 'taken' ? 'var(--danger-text)' : emailStatus === 'available' ? 'var(--success-text)' : 'var(--text-muted)' }}>
+                {emailStatus === 'checking' && 'جارٍ التحقق من البريد…'}
+                {emailStatus === 'available' && '✓ هذا البريد غير مستخدم'}
+                {emailStatus === 'taken' && 'هذا البريد مستخدم'}
+              </div>
             </div>
 
             <div>
@@ -104,7 +132,7 @@ export default function Register() {
             </div>
             <PasswordChecklist password={password} confirm={confirmPassword} visible={pwFocus.focused} style={{ marginTop: '-16px' }} />
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#475569' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: 'var(--text-sub)' }}>
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: '15px', height: '15px', accentColor: '#0d6e75' }} />
               <span>أوافق على الشروط وسياسة الخصوصية</span>
             </label>
@@ -117,13 +145,13 @@ export default function Register() {
               {loading ? 'جارٍ إنشاء الحساب...' : 'إنشاء الحساب'}
             </button>
 
-            <div style={{ textAlign: 'center', fontSize: '11px', color: '#64748b' }}>
+            <div style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)' }}>
               سنرسل لك رمز تأكيد من 6 أرقام على بريدك الإلكتروني لتفعيل الحساب.
             </div>
 
-            <div style={{ textAlign: 'center', fontSize: '13px', color: '#64748b', marginTop: '6px' }}>
+            <div style={{ textAlign: 'center', fontSize: '13px', color: 'var(--text-muted)', marginTop: '6px' }}>
               عندك حساب؟{' '}
-              <Link to="/login" state={{ from }} style={{ color: '#0d6e75', fontWeight: '700', textDecoration: 'none' }}>دخول</Link>
+              <Link to="/login" state={{ from }} style={{ color: 'var(--primary-text)', fontWeight: '700', textDecoration: 'none' }}>دخول</Link>
             </div>
           </form>
         </div>

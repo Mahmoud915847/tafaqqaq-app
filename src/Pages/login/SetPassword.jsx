@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import Navbar from '../../components/Navbar';
+import LogoOnlyHeader from '../../components/LogoOnlyHeader';
+import PasswordInput from '../../components/PasswordInput';
 import Footer from '../../components/Footer';
 import PasswordChecklist from '../../components/PasswordChecklist';
 import { isPasswordValid, PASSWORD_MESSAGE } from '../../api/passwordRules';
 import { useFocusWithin } from '../../hooks/useFocusWithin';
-import { api } from '../../api/client';
+import { api, clearSession } from '../../api/client';
 
 // Activation page for office managers and engineers.
 // The link in their email is {FrontendBaseUrl}/set-password?token=... and is valid for 48 hours.
@@ -24,7 +25,7 @@ const pageStyle = {
   minHeight: '100vh',
   display: 'flex',
   flexDirection: 'column',
-  backgroundColor: '#edf4f5',
+  backgroundColor: 'var(--bg-muted)',
   direction: 'rtl',
   fontFamily: 'var(--font-family)'
 };
@@ -38,13 +39,13 @@ const mainStyle = {
 };
 
 const cardStyle = {
-  backgroundColor: '#ffffff',
+  backgroundColor: 'var(--bg-card)',
   borderRadius: '20px',
   padding: '36px 36px 28px',
   width: '100%',
   maxWidth: '440px',
   boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
-  border: '1px solid #e2e8f0',
+  border: '1px solid var(--border-color)',
   textAlign: 'center'
 };
 
@@ -52,7 +53,7 @@ const labelStyle = {
   display: 'block',
   fontSize: '12px',
   fontWeight: '600',
-  color: '#0c232f',
+  color: 'var(--text-main)',
   marginBottom: '6px'
 };
 
@@ -60,10 +61,10 @@ const inputStyle = {
   width: '100%',
   padding: '11px 14px',
   borderRadius: '8px',
-  border: '1px solid #cbd5e1',
+  border: '1px solid var(--border-strong)',
   fontSize: '13px',
   outline: 'none',
-  backgroundColor: '#ffffff'
+  backgroundColor: 'var(--bg-card)'
 };
 
 export default function SetPassword() {
@@ -94,6 +95,7 @@ export default function SetPassword() {
     setLoading(true);
     try {
       await api('/auth/set-password', { method: 'POST', body: { token, password } });
+      clearSession();   // this link is for the new account's owner: don't leave someone else signed in on this browser
       navigate('/login', {
         replace: true,
         state: { notice: 'تم حفظ كلمة المرور وتفعيل حسابك. سجّل دخولك الآن.' }
@@ -117,14 +119,14 @@ export default function SetPassword() {
   if (linkInvalid) {
     return (
       <div style={pageStyle}>
-        <Navbar />
+        <LogoOnlyHeader />
         <main style={mainStyle}>
           <div style={cardStyle}>
             <div style={{
               width: '52px',
               height: '52px',
               borderRadius: '50%',
-              backgroundColor: '#fef3c7',
+              backgroundColor: 'var(--warning-bg)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -132,16 +134,16 @@ export default function SetPassword() {
             }}>
               <AlertIcon />
             </div>
-            <h1 style={{ fontSize: '22px', fontWeight: '800', color: '#0c232f', marginBottom: '20px' }}>
+            <h1 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '20px' }}>
               الرابط غير صالح أو منتهي
             </h1>
             <div style={{
-              backgroundColor: '#f8fafc',
-              border: '1px solid #f1f5f9',
+              backgroundColor: 'var(--bg-muted)',
+              border: '1px solid var(--border-light)',
               borderRadius: '8px',
               padding: '12px 14px',
               fontSize: '11.5px',
-              color: '#64748b',
+              color: 'var(--text-muted)',
               lineHeight: 1.6,
               marginBottom: '18px',
               textAlign: 'right'
@@ -173,7 +175,7 @@ export default function SetPassword() {
               العودة لتسجيل الدخول
             </button>
             <div style={{ fontSize: '12.5px' }}>
-              <Link to="/forgot-password" style={{ color: '#0d6e75', fontWeight: '600' }}>
+              <Link to="/forgot-password" style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
                 نسيت كلمة المرور؟
               </Link>
             </div>
@@ -186,15 +188,15 @@ export default function SetPassword() {
 
   return (
     <div style={pageStyle}>
-      <Navbar />
+      <LogoOnlyHeader />
 
       <main style={mainStyle}>
         <div style={cardStyle}>
           {/* Badge */}
           <div style={{ marginBottom: '14px', textAlign: 'right' }}>
             <span style={{
-              backgroundColor: '#e6f7f0',
-              color: '#059669',
+              backgroundColor: 'var(--success-bg)',
+              color: 'var(--success-text)',
               fontSize: '11.5px',
               fontWeight: '700',
               padding: '5px 14px',
@@ -209,7 +211,7 @@ export default function SetPassword() {
           <h1 style={{
             fontSize: '22px',
             fontWeight: '800',
-            color: '#0c232f',
+            color: 'var(--text-main)',
             marginBottom: '6px',
             textAlign: 'right'
           }}>
@@ -218,7 +220,7 @@ export default function SetPassword() {
 
           {/* Subtitle */}
           <p style={{
-            color: '#64748b',
+            color: 'var(--text-muted)',
             fontSize: '13px',
             marginBottom: '22px',
             textAlign: 'right'
@@ -231,8 +233,7 @@ export default function SetPassword() {
             <div {...pwFocus.bind}>
             <div style={{ marginBottom: '14px' }}>
               <label style={labelStyle}>كلمة المرور الجديدة</label>
-              <input
-                type="password"
+              <PasswordInput
                 placeholder="••••••••"
                 autoComplete="new-password"
                 value={password}
@@ -244,8 +245,7 @@ export default function SetPassword() {
 
             <div style={{ marginBottom: '6px' }}>
               <label style={labelStyle}>تأكيد كلمة المرور</label>
-              <input
-                type="password"
+              <PasswordInput
                 placeholder="••••••••"
                 autoComplete="new-password"
                 value={confirmPassword}
@@ -260,7 +260,7 @@ export default function SetPassword() {
             <PasswordChecklist password={password} confirm={confirmPassword} visible={pwFocus.focused} />
 
             {error && (
-              <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', marginBottom: '14px' }}>
+              <div style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', marginBottom: '14px' }}>
                 {error}
               </div>
             )}
@@ -290,7 +290,7 @@ export default function SetPassword() {
           {/* Bottom Note */}
           <p style={{
             fontSize: '11.5px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             textAlign: 'right',
             marginTop: '16px',
             lineHeight: 1.6

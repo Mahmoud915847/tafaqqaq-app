@@ -81,9 +81,9 @@ export default function OfficeProfileCard() {
 
   return (
     <div style={{
-      backgroundColor: '#ffffff',
+      backgroundColor: 'var(--bg-card)',
       borderRadius: '16px',
-      border: '1px solid #e2e8f0',
+      border: '1px solid var(--border-color)',
       padding: '28px',
       boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
     }}>
@@ -91,13 +91,13 @@ export default function OfficeProfileCard() {
         البيانات الأساسية
       </h2>
 
-      {loading && <p style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل بيانات المكتب…</p>}
+      {loading && <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>جارٍ تحميل بيانات المكتب…</p>}
 
       {loadError && (
-        <div role="alert" style={{ fontSize: '13px', color: '#b91c1c' }}>
+        <div role="alert" style={{ fontSize: '13px', color: 'var(--danger-text)' }}>
           <p style={{ margin: '0 0 12px' }}>{portalErrorMessage(loadError)}</p>
           <button type="button" onClick={() => setReloadKey((k) => k + 1)}
-            style={{ color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: '#fff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}>
+            style={{ color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}>
             إعادة المحاولة
           </button>
         </div>
@@ -107,7 +107,7 @@ export default function OfficeProfileCard() {
       <form onSubmit={handleSave} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' }}>
               اسم الشركة
             </label>
             <input
@@ -115,26 +115,26 @@ export default function OfficeProfileCard() {
               value={form.name}
               maxLength={200}
               onChange={setField('name')}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', outline: 'none' }}
             />
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' }}>
               رقم الترخيص (يعدّله الأدمن فقط)
             </label>
             <input
               type="text"
               disabled
               value={profile.licenseNo}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0', backgroundColor: '#f8fafc', fontSize: '14px', color: '#64748b' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-muted)', fontSize: '14px', color: 'var(--text-muted)' }}
             />
           </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' }}>
               المدينة
             </label>
             <input
@@ -142,12 +142,12 @@ export default function OfficeProfileCard() {
               value={form.city}
               maxLength={80}
               onChange={setField('city')}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', outline: 'none' }}
             />
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' }}>
               الهاتف
             </label>
             <input
@@ -155,13 +155,13 @@ export default function OfficeProfileCard() {
               value={form.phone}
               maxLength={30}
               onChange={setField('phone')}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', direction: 'ltr', textAlign: 'right' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', outline: 'none', direction: 'ltr', textAlign: 'right' }}
             />
           </div>
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' }}>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' }}>
             الوصف
           </label>
           <textarea
@@ -169,12 +169,12 @@ export default function OfficeProfileCard() {
             value={form.description}
             maxLength={1000}
             onChange={setField('description')}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', resize: 'vertical' }}
+            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', outline: 'none', resize: 'vertical' }}
           />
         </div>
 
         {saveError && (
-          <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
+          <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
             {saveError}
           </div>
         )}

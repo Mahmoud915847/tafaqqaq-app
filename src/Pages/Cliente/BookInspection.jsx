@@ -14,14 +14,14 @@ import {
 // Leaflet is loaded only when this page opens, not with the rest of the app
 const LocationPicker = lazy(() => import('../../components/LocationPicker'));
 
-const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '6px' };
+const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px' };
 const inputStyle = {
-  width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1',
-  fontSize: '13px', outline: 'none', backgroundColor: '#fff'
+  width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)',
+  fontSize: '13px', outline: 'none', backgroundColor: 'var(--bg-card)'
 };
 const numberInput = { ...inputStyle, direction: 'ltr', textAlign: 'right' };
 const cardStyle = {
-  backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0',
+  backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)',
   padding: '24px 28px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
 };
 const primaryButton = {
@@ -51,8 +51,8 @@ function parseNumber(text, integer) {
 function MessageCard({ title, text, children }) {
   return (
     <div style={{ ...cardStyle, padding: '48px 24px', textAlign: 'center' }}>
-      <div style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', marginBottom: text ? '6px' : 0 }}>{title}</div>
-      {text && <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 18px', lineHeight: 1.7 }}>{text}</p>}
+      <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: text ? '6px' : 0 }}>{title}</div>
+      {text && <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 18px', lineHeight: 1.7 }}>{text}</p>}
       {children}
     </div>
   );
@@ -200,25 +200,25 @@ export default function BookInspection() {
     // ----- success (G5): the booking details page comes with Person B's work -----
     content = (
       <div style={{ ...cardStyle, maxWidth: '560px', margin: '0 auto', textAlign: 'center', padding: '36px' }}>
-        <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#e6f9f0', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', fontWeight: '800', margin: '0 auto 16px' }}>
+        <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', fontWeight: '800', margin: '0 auto 16px' }}>
           ✓
         </div>
-        <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>تم إرسال طلب الحجز</h2>
-        <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 22px' }}>
-          رقم الطلب <span style={{ fontWeight: '800', color: '#0c232f', direction: 'ltr', display: 'inline-block' }}>#{bookingNumber(booking.id)}</span>
+        <h2 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>تم إرسال طلب الحجز</h2>
+        <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 22px' }}>
+          رقم الطلب <span style={{ fontWeight: '800', color: 'var(--text-main)', direction: 'ltr', display: 'inline-block' }}>#{bookingNumber(booking.id)}</span>
         </p>
 
         {/* The request is only sent: the office has not accepted it yet */}
-        <div role="status" style={{ textAlign: 'right', backgroundColor: '#fef3c7', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px' }}>
-          <div style={{ fontSize: '13px', fontWeight: '800', color: '#b45309', marginBottom: '4px' }}>
+        <div role="status" style={{ textAlign: 'right', backgroundColor: 'var(--warning-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px' }}>
+          <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--warning-text)', marginBottom: '4px' }}>
             طلبك انرسل للشركة، لكن لسا ما انقبل.
           </div>
-          <p style={{ fontSize: '12px', color: '#92400e', margin: 0, lineHeight: 1.7 }}>
+          <p style={{ fontSize: '12px', color: 'var(--warning-text)', margin: 0, lineHeight: 1.7 }}>
             لازم الشركة تراجع الطلب وتقبله أو ترفضه. ما بتقدر تدفع قبل ما تقبل الشركة وتحدد السعر النهائي وتوافق عليه. بيوصلك إيميل لما ترد الشركة، وبتقدر تتابع حالة الطلب من «حجوزاتي».
           </p>
         </div>
 
-        <div style={{ textAlign: 'right', backgroundColor: '#f8fafc', borderRadius: '10px', padding: '16px 18px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
+        <div style={{ textAlign: 'right', backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '16px 18px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
           {[
             ['الشركة', booking.officeName],
             ['العقار', `${propertyTypeLabel(booking.propertyType)} · ${booking.areaM2} م²`],
@@ -228,20 +228,20 @@ export default function BookInspection() {
             ['الحالة', 'بانتظار رد الشركة'],
           ].map(([k, v]) => (
             <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-              <span style={{ color: '#64748b' }}>{k}</span>
-              <span style={{ fontWeight: '700', color: '#0c232f' }}>{v}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{k}</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{v}</span>
             </div>
           ))}
         </div>
 
-        <p style={{ fontSize: '12px', color: '#64748b', lineHeight: 1.7, margin: '0 0 20px' }}>
+        <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.7, margin: '0 0 20px' }}>
           الشركة بتراجع طلبك، بتعيّن المهندس، وبتحدد السعر النهائي. بيوصلك إشعار للموافقة على السعر قبل الدفع.
         </p>
 
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
           <button type="button" onClick={() => navigate('/bookings')} style={primaryButton}>حجوزاتي</button>
           <button type="button" onClick={() => navigate('/companies')}
-            style={{ ...primaryButton, backgroundColor: '#ffffff', color: '#0d6e75', border: '1.5px solid #0d6e75' }}>
+            style={{ ...primaryButton, backgroundColor: 'var(--bg-card)', color: 'var(--primary-text)', border: '1.5px solid #0d6e75' }}>
             تصفّح الشركات
           </button>
         </div>
@@ -259,7 +259,7 @@ export default function BookInspection() {
     content = (
       <MessageCard title={officeErrorMessage(loadError)}>
         <button type="button" onClick={() => setReloadKey((k) => k + 1)}
-          style={{ ...primaryButton, backgroundColor: '#ffffff', color: '#0d6e75', border: '1.5px solid #0d6e75' }}>
+          style={{ ...primaryButton, backgroundColor: 'var(--bg-card)', color: 'var(--primary-text)', border: '1.5px solid #0d6e75' }}>
           إعادة المحاولة
         </button>
       </MessageCard>
@@ -273,7 +273,7 @@ export default function BookInspection() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Card 1: بيانات العقار */}
           <div style={cardStyle}>
-            <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '18px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '18px' }}>
               بيانات العقار
             </h2>
 
@@ -327,12 +327,12 @@ export default function BookInspection() {
 
                   {/* Row 4: Checkboxes */}
                   <div style={{ display: 'flex', gap: '24px', paddingTop: '4px' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#334155' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: 'var(--text-sub)' }}>
                       <input type="checkbox" checked={hasElevator} onChange={(e) => setHasElevator(e.target.checked)}
                         style={{ width: '16px', height: '16px', accentColor: '#0d6e75' }} />
                       <span>فيه مصعد</span>
                     </label>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#334155' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: 'var(--text-sub)' }}>
                       <input type="checkbox" checked={hasParking} onChange={(e) => setHasParking(e.target.checked)}
                         style={{ width: '16px', height: '16px', accentColor: '#0d6e75' }} />
                       <span>فيه موقف</span>
@@ -345,7 +345,7 @@ export default function BookInspection() {
 
           {/* Card 2: الموقع والموعد */}
           <div style={cardStyle}>
-            <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '18px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '18px' }}>
               الموقع والموعد
             </h2>
 
@@ -359,7 +359,7 @@ export default function BookInspection() {
               {/* The pin on the map: loaded on demand so Leaflet stays out of the main bundle. The pin or the link is required. */}
               <div>
                 <label style={labelStyle}>موقع العقار على الخريطة</label>
-                <Suspense fallback={<div style={{ height: '280px', borderRadius: '10px', backgroundColor: '#f1f5f9' }} />}>
+                <Suspense fallback={<div style={{ height: '280px', borderRadius: '10px', backgroundColor: 'var(--bg-muted)' }} />}>
                   <LocationPicker value={pin} onChange={setPin} />
                 </Suspense>
               </div>
@@ -368,7 +368,7 @@ export default function BookInspection() {
                 <label style={labelStyle}>رابط الموقع</label>
                 <input type="url" dir="ltr" maxLength={LOCATION_URL_MAX} value={locationUrl} onChange={(e) => setLocationUrl(e.target.value)}
                   placeholder="https://maps.app.goo.gl/..." style={{ ...inputStyle, textAlign: 'left' }} />
-                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
                   يلزم تحديد الموقع على الخريطة أو لصق رابطه (أحدهما على الأقل، أو الاثنان معاً). الروابط المقبولة: خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.
                 </div>
               </div>
@@ -377,11 +377,11 @@ export default function BookInspection() {
                 <label style={labelStyle}>تاريخ الفحص</label>
                 <BookingCalendar dates={dates} fullDates={fullDates} value={selectedDate} onChange={setDate} />
                 {selectedDate && (
-                  <div style={{ fontSize: '13px', fontWeight: '700', color: '#0d6e75', marginTop: '8px' }}>
+                  <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--primary-text)', marginTop: '8px' }}>
                     اليوم المختار: {formatBookingDate(selectedDate)}
                   </div>
                 )}
-                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
                   من الغد حتى {MAX_DAYS_AHEAD} يوماً، وفقط في أيام دوام الشركة ({openDayNames} أيام بالأسبوع).
                 </div>
               </div>
@@ -395,20 +395,20 @@ export default function BookInspection() {
                       return (
                         <label key={s.value} style={{
                           display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '10px', cursor: 'pointer',
-                          border: `1.5px solid ${chosen ? '#0d6e75' : '#cbd5e1'}`, backgroundColor: chosen ? '#e0f0f2' : '#ffffff',
+                          border: `1.5px solid ${chosen ? '#0d6e75' : 'var(--border-strong)'}`, backgroundColor: chosen ? 'var(--primary-light)' : 'var(--bg-card)',
                         }}>
                           <input type="radio" name="timeSlot" value={s.value} checked={chosen} onChange={() => setTimeSlot(s.value)}
                             style={{ width: '16px', height: '16px', accentColor: '#0d6e75' }} />
                           <span>
-                            <span style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#0c232f' }}>{s.label}</span>
-                            <span style={{ fontSize: '12px', color: '#64748b' }}>{s.hours}</span>
+                            <span style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--text-main)' }}>{s.label}</span>
+                            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{s.hours}</span>
                           </span>
                         </label>
                       );
                     })}
                   </div>
                   {slots.length === 1 && (
-                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>الشركة تعمل في هذه الفترة فقط في اليوم المختار.</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>الشركة تعمل في هذه الفترة فقط في اليوم المختار.</div>
                   )}
                 </fieldset>
               )}
@@ -419,7 +419,7 @@ export default function BookInspection() {
         {/* Left Column: ملخص الحجز Card matching 09 Book Inspection.png */}
         {/* Stays in view under the navbar (76px high) while the form scrolls; scrolls inside itself on a short screen */}
         <div style={{ ...cardStyle, padding: '24px', position: 'sticky', top: '96px', maxHeight: 'calc(100vh - 116px)', overflowY: 'auto' }}>
-          <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '16px' }}>
             ملخص الحجز
           </h2>
 
@@ -427,48 +427,48 @@ export default function BookInspection() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
             <OfficeAvatar office={office} size={44} />
             <div>
-              <Link to={`/company/${office.id}`} style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>
+              <Link to={`/company/${office.id}`} style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>
                 {office.name}
               </Link>
-              <div style={{ fontSize: '12px', color: '#64748b' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                 {office.city}{office.ratingCount > 0 ? ` • ★ ${Number(office.ratingAvg).toFixed(1)}` : ''}
               </div>
             </div>
           </div>
 
-          <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '16px', marginBottom: '16px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+          <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '16px', marginBottom: '16px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-              <span style={{ color: '#64748b' }}>العقار</span>
-              <span style={{ fontWeight: '600', color: '#0c232f' }}>
+              <span style={{ color: 'var(--text-muted)' }}>العقار</span>
+              <span style={{ fontWeight: '600', color: 'var(--text-main)' }}>
                 {selectedPrice ? propertyTypeLabel(selectedPrice.propertyType) : '—'}
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-              <span style={{ color: '#64748b' }}>الموعد</span>
-              <span style={{ fontWeight: '600', color: '#0c232f' }}>{selectedDate ? formatAppointment({ scheduledDate: selectedDate, timeSlot: selectedSlot }) : '—'}</span>
+              <span style={{ color: 'var(--text-muted)' }}>الموعد</span>
+              <span style={{ fontWeight: '600', color: 'var(--text-main)' }}>{selectedDate ? formatAppointment({ scheduledDate: selectedDate, timeSlot: selectedSlot }) : '—'}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: '#64748b' }}>سعر الفحص المبدئي</span>
-              <span style={{ fontSize: '18px', fontWeight: '800', color: '#0d6e75' }}>
+              <span style={{ color: 'var(--text-muted)' }}>سعر الفحص المبدئي</span>
+              <span style={{ fontSize: '18px', fontWeight: '800', color: 'var(--primary-text)' }}>
                 {previewTotal !== null ? formatPrice(previewTotal) : '—'}
               </span>
             </div>
-            <p style={{ fontSize: '12px', color: '#475569', margin: 0 }}>
+            <p style={{ fontSize: '12px', color: 'var(--text-sub)', margin: 0 }}>
               {selectedPrice
                 ? `${formatPricePerM2(selectedPrice.pricePerM2)}${previewTotal !== null ? ` × ${Number(area)} م²` : ' — أدخل المساحة لحساب السعر'}`
                 : `من ${formatPricePerM2(office.startingPricePerM2)} — اختر نوع العقار والمساحة لحساب السعر`}
             </p>
-            <p style={{ fontSize: '11px', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
               السعر النهائي بتحدده الشركة بعد مراجعة تفاصيل العقار، وبتوصلك إشعار للموافقة عليه قبل الدفع.
             </p>
           </div>
 
           {formError && (
-            <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', lineHeight: 1.6, marginBottom: '12px' }}>
+            <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', lineHeight: 1.6, marginBottom: '12px' }}>
               {formError}
               {formError.includes('طلبات مفتوحة') && (
                 <div style={{ marginTop: '6px' }}>
-                  <Link to="/bookings" style={{ color: '#b91c1c', fontWeight: '700' }}>عرض حجوزاتي</Link>
+                  <Link to="/bookings" style={{ color: 'var(--danger-text)', fontWeight: '700' }}>عرض حجوزاتي</Link>
                 </div>
               )}
             </div>
@@ -486,7 +486,7 @@ export default function BookInspection() {
             {submitting ? 'جارٍ إرسال الطلب…' : 'أرسل طلب الحجز'}
           </button>
 
-          <div style={{ fontSize: '11px', color: '#64748b', textAlign: 'center', lineHeight: 1.5 }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5 }}>
             ما بيتم الدفع الآن، الدفع بيتفعل بعد موافقة الشركة وموافقتك على السعر.
           </div>
         </div>
@@ -495,30 +495,30 @@ export default function BookInspection() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
 
       <main style={{ maxWidth: '1100px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1 }}>
         {/* Breadcrumb */}
-        <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '20px' }}>
-          <Link to="/companies" style={{ color: '#0d6e75', fontWeight: '600' }}>الشركات</Link>
+        <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '20px' }}>
+          <Link to="/companies" style={{ color: 'var(--primary-text)', fontWeight: '600' }}>الشركات</Link>
           {office && (
             <>
               <span style={{ margin: '0 8px' }}>/</span>
-              <Link to={`/company/${office.id}`} style={{ color: '#0d6e75', fontWeight: '600' }}>{office.name}</Link>
+              <Link to={`/company/${office.id}`} style={{ color: 'var(--primary-text)', fontWeight: '600' }}>{office.name}</Link>
             </>
           )}
           <span style={{ margin: '0 8px' }}>/</span>
-          <span style={{ color: '#0c232f', fontWeight: '600' }}>حجز فحص</span>
+          <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>حجز فحص</span>
         </div>
 
         {/* Title & Subtitle */}
         {!booking && (
           <div style={{ marginBottom: '28px' }}>
-            <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>
+            <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
               حجز فحص عقار
             </h1>
-            <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0 }}>
               عبّي بيانات العقار، والشركة بتعيّن المهندس وبتأكد الموعد.
             </p>
           </div>

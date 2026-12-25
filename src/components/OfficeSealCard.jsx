@@ -11,9 +11,9 @@ import {
 
 const buttonStyle = { borderRadius: '8px', padding: '10px 22px', fontWeight: '700', fontSize: '14px', cursor: 'pointer' };
 const primaryButton = { ...buttonStyle, backgroundColor: 'var(--primary)', color: '#ffffff', border: '1.5px solid var(--primary)' };
-const outlineButton = { ...buttonStyle, backgroundColor: '#ffffff', color: 'var(--primary)', border: '1.5px solid var(--primary)' };
-const dangerButton = { ...buttonStyle, backgroundColor: '#ffffff', color: '#b91c1c', border: '1.5px solid #fecaca' };
-const previewStyle = { width: '180px', height: '180px', objectFit: 'contain', borderRadius: '12px', border: '1px solid #e2e8f0', backgroundColor: '#ffffff' };
+const outlineButton = { ...buttonStyle, backgroundColor: 'var(--bg-card)', color: 'var(--primary)', border: '1.5px solid var(--primary)' };
+const dangerButton = { ...buttonStyle, backgroundColor: 'var(--bg-card)', color: 'var(--danger-text)', border: '1.5px solid var(--danger-border)' };
+const previewStyle = { width: '180px', height: '180px', objectFit: 'contain', borderRadius: '12px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)' };
 
 export default function OfficeSealCard() {
   const navigate = useNavigate();
@@ -87,18 +87,18 @@ export default function OfficeSealCard() {
 
   return (
     <div style={{
-      backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0',
+      backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)',
       padding: '28px', marginTop: '20px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
     }}>
       <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>ختم المكتب</h2>
-      <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 20px', lineHeight: 1.8 }}>
+      <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 20px', lineHeight: 1.8 }}>
         يظهر الختم في ملف PDF لتقرير الفحص، ولا يستقبل المكتب طلبات جديدة بدونه. صورة JPG أو PNG حتى 2 ميغابايت.
       </p>
 
-      {loading && <p style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل ختم المكتب…</p>}
+      {loading && <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>جارٍ تحميل ختم المكتب…</p>}
 
       {loadError && (
-        <div role="alert" style={{ fontSize: '13px', color: '#b91c1c' }}>
+        <div role="alert" style={{ fontSize: '13px', color: 'var(--danger-text)' }}>
           <p style={{ margin: '0 0 12px' }}>{portalErrorMessage(loadError)}</p>
           <button type="button" onClick={() => setReloadKey((k) => k + 1)} style={outlineButton}>إعادة المحاولة</button>
         </div>
@@ -109,7 +109,7 @@ export default function OfficeSealCard() {
           {hasSeal ? (
             <AuthImage key={imageVersion} src={SEAL_PATH} alt="ختم المكتب" style={previewStyle} />
           ) : (
-            <div style={{ ...previewStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px dashed #cbd5e1', backgroundColor: '#f8fafc', color: '#64748b', fontSize: '13px' }}>
+            <div style={{ ...previewStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px dashed var(--border-strong)', backgroundColor: 'var(--bg-muted)', color: 'var(--text-muted)', fontSize: '13px' }}>
               لا يوجد ختم مرفوع
             </div>
           )}
@@ -119,8 +119,8 @@ export default function OfficeSealCard() {
               aria-label="صورة ختم المكتب" style={{ display: 'none' }} />
 
             {confirming ? (
-              <div role="alertdialog" aria-label="تأكيد حذف الختم" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '14px 16px' }}>
-                <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#b91c1c', fontWeight: '600', lineHeight: 1.8 }}>
+              <div role="alertdialog" aria-label="تأكيد حذف الختم" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', borderRadius: '10px', padding: '14px 16px' }}>
+                <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--danger-text)', fontWeight: '600', lineHeight: 1.8 }}>
                   حذف الختم يوقف استقبال طلبات جديدة حتى ترفع ختماً جديداً. هل تريد حذفه؟
                 </p>
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -150,7 +150,7 @@ export default function OfficeSealCard() {
       )}
 
       {error && (
-        <div role="alert" style={{ marginTop: '16px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
+        <div role="alert" style={{ marginTop: '16px', backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
           {error}
         </div>
       )}
@@ -160,7 +160,7 @@ export default function OfficeSealCard() {
         </div>
       )}
       {missing.length > 0 && (
-        <div style={{ marginTop: '16px', backgroundColor: '#fffbeb', border: '1px solid #fcd34d', color: '#92400e', borderRadius: '8px', padding: '12px 14px', fontSize: '13px', lineHeight: 1.9 }}>
+        <div style={{ marginTop: '16px', backgroundColor: 'var(--warning-bg)', border: '1px solid #fcd34d', color: 'var(--warning-text)', borderRadius: '8px', padding: '12px 14px', fontSize: '13px', lineHeight: 1.9 }}>
           <strong>مكتبك غير ظاهر للعملاء حالياً. المطلوب لإكمال الملف:</strong>
           <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px' }}>
             {missing.map((key) => <li key={key}>{missingStepLabel(key)}</li>)}

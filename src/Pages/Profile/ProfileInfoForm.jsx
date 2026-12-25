@@ -62,7 +62,7 @@ export default function ProfileInfoForm({ profile, onSaved }) {
 
   return (
     <form onSubmit={handleSubmit} style={card} noValidate>
-      <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: '0 0 20px' }}>معلوماتي</h2>
+      <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 20px' }}>معلوماتي</h2>
 
       {error && <div role="alert" style={errorBox}>{error}</div>}
       {saved && <div role="status" style={successBox}>تم حفظ التغييرات.</div>}
@@ -79,7 +79,7 @@ export default function ProfileInfoForm({ profile, onSaved }) {
         </div>
         <div>
           <label htmlFor="pf-email" style={labelStyle}>البريد الإلكتروني</label>
-          <input id="pf-email" style={{ ...inputStyle, backgroundColor: '#f8fafc', color: '#64748b', direction: 'ltr', textAlign: 'right' }} value={profile.email} readOnly />
+          <input id="pf-email" style={{ ...inputStyle, backgroundColor: 'var(--bg-muted)', color: 'var(--text-muted)', direction: 'ltr', textAlign: 'right' }} value={profile.email} readOnly />
           <div style={hintStyle}>لا يمكن تغيير البريد الإلكتروني.</div>
         </div>
         <div>
@@ -97,7 +97,7 @@ export default function ProfileInfoForm({ profile, onSaved }) {
 
       {profile.role === 'Office' && (
         <div style={{ ...hintStyle, marginBottom: '18px' }}>
-          بيانات المكتب العامة (الاسم والوصف والشعار) تُعدَّل من <Link to="/company/account?tab=office" style={{ color: '#0d6e75', fontWeight: '700' }}>بيانات المكتب</Link>.
+          بيانات المكتب العامة (الاسم والوصف والشعار) تُعدَّل من <Link to="/company/account?tab=office" style={{ color: 'var(--primary-text)', fontWeight: '700' }}>بيانات المكتب</Link>.
         </div>
       )}
 

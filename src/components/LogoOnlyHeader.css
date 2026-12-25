@@ -1,0 +1,17 @@
+.tq-logo-only {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+}
+.tq-logo-only img {
+  height: 40px;
+  width: auto;
+  pointer-events: none;   /* not clickable */
+  user-select: none;
+}
+:root[data-theme='dark'] .tq-logo-only img {
+  filter: invert(1) hue-rotate(180deg) brightness(1.1);
+}

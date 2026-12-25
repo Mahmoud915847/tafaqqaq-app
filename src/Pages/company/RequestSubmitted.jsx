@@ -11,15 +11,15 @@ const STATUS_LABELS = {
   Rejected: 'مرفوض',
 };
 const STATUS_COLORS = {
-  Pending: { bg: '#fef3c7', color: '#b45309' },
-  InfoRequested: { bg: '#fef3c7', color: '#b45309' },
-  Approved: { bg: '#e6f9f0', color: '#15803d' },
-  Rejected: { bg: '#fee2e2', color: '#b91c1c' },
+  Pending: { bg: 'var(--warning-bg)', color: 'var(--warning-text)' },
+  InfoRequested: { bg: 'var(--warning-bg)', color: 'var(--warning-text)' },
+  Approved: { bg: 'var(--success-bg)', color: 'var(--success-text)' },
+  Rejected: { bg: 'var(--danger-bg)', color: 'var(--danger-text)' },
 };
 
-const cardStyle = { backgroundColor: '#ffffff', borderRadius: '16px', width: '100%', maxWidth: '560px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0' };
-const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#0c232f', marginBottom: '6px' };
-const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', outline: 'none', direction: 'ltr', textAlign: 'right', backgroundColor: '#fff' };
+const cardStyle = { backgroundColor: 'var(--bg-card)', borderRadius: '16px', width: '100%', maxWidth: '560px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)', border: '1px solid var(--border-color)' };
+const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '6px' };
+const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', outline: 'none', direction: 'ltr', textAlign: 'right', backgroundColor: 'var(--bg-card)' };
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;   // same limit as the API
 const MAX_DESCRIPTION = 1000;
@@ -87,14 +87,14 @@ function RespondForm({ referenceNo, email, onSent }) {
   };
 
   return (
-    <form onSubmit={submit} style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #e2e8f0', textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      <div style={{ fontSize: '13px', fontWeight: '800', color: '#0c232f' }}>أرسل المعلومات المطلوبة</div>
-      <p style={{ fontSize: '12px', color: '#64748b', margin: 0, lineHeight: 1.6 }}>
+    <form onSubmit={submit} style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border-color)', textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-main)' }}>أرسل المعلومات المطلوبة</div>
+      <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0, lineHeight: 1.6 }}>
         أرسل فقط ما تريد استبداله: ملفاً محدّثاً واحداً أو أكثر، و/أو وصفاً جديداً. بعد الإرسال يعود طلبك قيد المراجعة.
       </p>
 
       {error && (
-        <div role="alert" style={{ backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', padding: '8px 12px', fontSize: '12px' }}>
+        <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)', borderRadius: '8px', padding: '8px 12px', fontSize: '12px' }}>
           {error}
         </div>
       )}
@@ -192,31 +192,31 @@ export default function RequestSubmitted() {
   const showMessage = result && (result.status === 'InfoRequested' || result.status === 'Rejected') && result.message;
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#edf4f5', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-muted)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
 
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 20px', gap: '24px' }}>
         {/* Confirmation card: only right after a submission */}
         {referenceNo && (
           <div style={{ ...cardStyle, padding: '40px 44px', textAlign: 'center' }}>
-            <div style={{ width: '180px', height: '56px', backgroundColor: '#e6f9f0', borderRadius: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: '#15803d', fontSize: '28px', fontWeight: 'bold' }}>
+            <div style={{ width: '180px', height: '56px', backgroundColor: 'var(--success-bg)', borderRadius: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: 'var(--success-text)', fontSize: '28px', fontWeight: 'bold' }}>
               ✓
             </div>
 
-            <h1 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', marginBottom: '10px' }}>تم استلام طلبك</h1>
+            <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '10px' }}>تم استلام طلبك</h1>
 
-            <p style={{ color: '#64748b', fontSize: '13px', lineHeight: 1.6, maxWidth: '460px', margin: '0 auto 24px' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '13px', lineHeight: 1.6, maxWidth: '460px', margin: '0 auto 24px' }}>
               بنرسل لك إشعار على بريدك بنتيجة المراجعة: قبول، أو رفض مع السبب، أو طلب معلومات إضافية. احتفظ برقم الطلب لمتابعة حالته.
             </p>
 
-            <div style={{ backgroundColor: '#e6f4f5', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
-              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '6px' }}>رقم الطلب</div>
-              <div style={{ fontSize: '28px', fontWeight: '900', color: '#0d6e75', letterSpacing: '1px', fontFamily: 'monospace', marginBottom: '10px', direction: 'ltr' }}>
+            <div style={{ backgroundColor: 'var(--primary-light)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>رقم الطلب</div>
+              <div style={{ fontSize: '28px', fontWeight: '900', color: 'var(--primary-text)', letterSpacing: '1px', fontFamily: 'monospace', marginBottom: '10px', direction: 'ltr' }}>
                 {referenceNo}
               </div>
               <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
-                <span style={{ backgroundColor: '#fef3c7', color: '#b45309', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>قيد المراجعة</span>
-                <span style={{ backgroundColor: '#e6f9f0', color: '#15803d', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>تم الإرسال</span>
+                <span style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>قيد المراجعة</span>
+                <span style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>تم الإرسال</span>
               </div>
             </div>
 
@@ -228,10 +228,10 @@ export default function RequestSubmitted() {
 
         {/* Tracking card */}
         <div style={{ ...cardStyle, padding: '28px 36px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', marginBottom: '16px', textAlign: 'center' }}>تتبّع طلبك</h2>
+          <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '16px', textAlign: 'center' }}>تتبّع طلبك</h2>
 
           {error && (
-            <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '14px' }}>
+            <div style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '14px' }}>
               {error}
             </div>
           )}
@@ -251,30 +251,30 @@ export default function RequestSubmitted() {
             <button
               type="submit"
               disabled={loading}
-              style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', color: '#0d6e75', fontWeight: '700', fontSize: '14px', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}
+              style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)', color: 'var(--primary-text)', fontWeight: '700', fontSize: '14px', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}
             >
               {loading ? 'جارٍ التحقق...' : 'تحقق من الحالة'}
             </button>
           </form>
 
           {result && (
-            <div style={{ marginTop: '18px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
-              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>{result.officeName}</div>
-              <div style={{ fontFamily: 'monospace', fontWeight: '800', color: '#0d6e75', direction: 'ltr', marginBottom: '10px' }}>{result.referenceNo}</div>
+            <div style={{ marginTop: '18px', backgroundColor: 'var(--bg-muted)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>{result.officeName}</div>
+              <div style={{ fontFamily: 'monospace', fontWeight: '800', color: 'var(--primary-text)', direction: 'ltr', marginBottom: '10px' }}>{result.referenceNo}</div>
               <span style={{ backgroundColor: colors.bg, color: colors.color, fontSize: '12px', fontWeight: '700', padding: '4px 12px', borderRadius: '12px' }}>
                 {STATUS_LABELS[result.status] ?? result.status}
               </span>
 
               {result.status === 'Approved' && (
-                <p style={{ fontSize: '12px', color: '#475569', marginTop: '12px', lineHeight: 1.6 }}>
+                <p style={{ fontSize: '12px', color: 'var(--text-sub)', marginTop: '12px', lineHeight: 1.6 }}>
                   تمت الموافقة على طلبك. تحقق من بريدك للحصول على رابط تعيين كلمة المرور.
                 </p>
               )}
               {showMessage && (
-                <p style={{ fontSize: '12px', color: '#475569', marginTop: '12px', lineHeight: 1.6 }}>{result.message}</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-sub)', marginTop: '12px', lineHeight: 1.6 }}>{result.message}</p>
               )}
               {sent && result.status === 'Pending' && (
-                <p role="status" style={{ fontSize: '12px', color: '#15803d', marginTop: '12px', lineHeight: 1.6, fontWeight: '700' }}>
+                <p role="status" style={{ fontSize: '12px', color: 'var(--success-text)', marginTop: '12px', lineHeight: 1.6, fontWeight: '700' }}>
                   وصلتنا معلوماتك، وطلبك عاد قيد المراجعة. سنرسل لك النتيجة على بريدك.
                 </p>
               )}
@@ -283,7 +283,7 @@ export default function RequestSubmitted() {
               )}
               {result.canReapply && (
                 <div style={{ marginTop: '12px' }}>
-                  <Link to="/register-company" style={{ color: '#0d6e75', fontWeight: '700', fontSize: '13px' }}>
+                  <Link to="/register-company" style={{ color: 'var(--primary-text)', fontWeight: '700', fontSize: '13px' }}>
                     تقديم طلب جديد
                   </Link>
                 </div>

@@ -30,7 +30,7 @@ export default function PasswordChecklist({ password, confirm, visible, style })
             key={rule.key}
             style={{
               display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: '600',
-              color: rule.ok ? '#15803d' : '#dc2626', transition: 'color 0.2s ease',
+              color: rule.ok ? 'var(--success-text)' : '#dc2626', transition: 'color 0.2s ease',
               // spacing lives on the items, not the list: a folded list must have no height at all
               marginTop: i === 0 ? '10px' : 0, marginBottom: i === rules.length - 1 ? '4px' : 0,
             }}
@@ -40,7 +40,7 @@ export default function PasswordChecklist({ password, confirm, visible, style })
               style={{
                 width: '18px', height: '18px', borderRadius: '50%', flexShrink: 0,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                backgroundColor: rule.ok ? '#dcfce7' : '#fee2e2', transition: 'background-color 0.2s ease',
+                backgroundColor: rule.ok ? '#dcfce7' : 'var(--danger-bg)', transition: 'background-color 0.2s ease',
               }}
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">

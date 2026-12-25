@@ -4,6 +4,7 @@ import { clearSession, displayName, getToken, getUser, onUserChange } from '../a
 import { profilePath, ROLE_LABEL, syncSavedUser } from '../api/profile';
 import Avatar from './Avatar';
 import NotificationBell from './NotificationBell';
+import { useTheme } from '../hooks/useTheme';
 import { useCompare } from '../hooks/useCompare';
 import './Navbar.css';
 
@@ -13,6 +14,18 @@ const HOME_BY_ROLE = {
   Office: { path: '/company/dashboard', label: 'لوحة المكتب' },
   Engineer: { path: '/engineer/inspections', label: 'مهامي' },
 };
+
+const MoonIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+  </svg>
+);
+const SunIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+);
 
 const BuildingIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -87,6 +100,8 @@ export default function Navbar() {
       document.removeEventListener('keydown', onKey);
     };
   }, [userOpen]);
+
+  const { theme, toggle: toggleTheme, available: themeAvailable } = useTheme();
 
   const closeBell = useCallback(() => setBellOpen(false), []);
 
@@ -176,16 +191,25 @@ export default function Navbar() {
 
               {userOpen && (
                 <div className="tq-user__menu" role="menu">
-                  <Link to={profilePath(user.role)} role="menuitem" className="tq-user__head" aria-label="فتح ملفي الشخصي">
+                  <div className="tq-user__head">
                     <strong>{displayName(user)}</strong>
                     <span className="tq-user__email">{user.email}</span>
                     <span className="tq-user__role">{ROLE_LABEL[user.role] ?? user.role}</span>
-                  </Link>
+                  </div>
                   <Link to={profilePath(user.role)} role="menuitem" className="tq-user__item">ملفي الشخصي</Link>
                   {roleHome ? (
                     <Link to={roleHome.path} role="menuitem" className="tq-user__item">{roleHome.label}</Link>
                   ) : (
                     <Link to="/bookings" role="menuitem" className="tq-user__item">حجوزاتي</Link>
+                  )}
+                  {themeAvailable && (
+                    <button type="button" role="menuitemcheckbox" aria-checked={theme === 'dark'} className="tq-user__item tq-user__switch" onClick={toggleTheme}>
+                      <span className="tq-user__switch-label">
+                        {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+                        الوضع الداكن
+                      </span>
+                      <span className="tq-switch" aria-hidden="true"><span className="tq-switch__knob" /></span>
+                    </button>
                   )}
                   <button type="button" role="menuitem" className="tq-user__item is-danger" onClick={handleLogout}>
                     تسجيل الخروج
@@ -204,6 +228,14 @@ export default function Navbar() {
               <Link to="/login" className="tq-btn tq-btn--outline">دخول</Link>
               <Link to="/register" className="tq-btn tq-btn--primary">إنشاء حساب</Link>
             </>
+          )}
+
+          {themeAvailable && !user && (
+            <button type="button" className="tq-theme-btn" onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
+              title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}>
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </button>
           )}
 
           <button

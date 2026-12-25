@@ -40,8 +40,8 @@ export default function Footer({ showCompanyBanner = false }) {
               to="/register-company"
               className="home-btn home-btn--banner"
               style={{
-                backgroundColor: '#ffffff',
-                color: '#0d6e75',
+                backgroundColor: 'var(--bg-card)',
+                color: 'var(--primary-text)',
                 padding: '12px 28px',
                 borderRadius: '8px',
                 fontWeight: '700',
@@ -99,7 +99,7 @@ export default function Footer({ showCompanyBanner = false }) {
         </div>
 
         {/* Project note matching Footer.png */}
-        <div style={{ fontSize: '13px', color: '#64748b', marginTop: '2px' }}>
+        <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
           مشروع تخرج جامعي ، عمّان، الأردن
         </div>
       </div>

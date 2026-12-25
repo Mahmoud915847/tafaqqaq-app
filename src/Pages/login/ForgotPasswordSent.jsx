@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import { forgotPassword, authErrorMessage } from '../../api/auth';
+import { forgotPassword, authErrorMessage, markResetSent } from '../../api/auth';
 
 const MailIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a939f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-faint)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <rect x="2" y="4" width="20" height="16" rx="2" />
     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
   </svg>
@@ -43,6 +43,7 @@ export default function ForgotPasswordSent() {
     setSending(true);
     try {
       await forgotPassword(email);
+      markResetSent();
       setResent(true);
       setTimeLeft(60);
     } catch (err) {
@@ -60,7 +61,7 @@ export default function ForgotPasswordSent() {
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#edf4f5',
+      backgroundColor: 'var(--bg-muted)',
       direction: 'rtl',
       fontFamily: 'var(--font-family)'
     }}>
@@ -74,13 +75,13 @@ export default function ForgotPasswordSent() {
         padding: '40px 20px'
       }}>
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '20px',
           padding: '36px 36px 28px',
           width: '100%',
           maxWidth: '440px',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--border-color)',
           textAlign: 'center'
         }}>
           {/* Icon */}
@@ -88,7 +89,7 @@ export default function ForgotPasswordSent() {
             width: '52px',
             height: '52px',
             borderRadius: '50%',
-            backgroundColor: '#e6eff2',
+            backgroundColor: 'var(--primary-light)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -101,7 +102,7 @@ export default function ForgotPasswordSent() {
           <h1 style={{
             fontSize: '22px',
             fontWeight: '800',
-            color: '#0c232f',
+            color: 'var(--text-main)',
             marginBottom: '8px'
           }}>
             تحقق من بريدك الإلكتروني
@@ -109,12 +110,12 @@ export default function ForgotPasswordSent() {
 
           {/* Subtitle */}
           <p style={{
-            color: '#64748b',
+            color: 'var(--text-muted)',
             fontSize: '13px',
             marginBottom: '20px'
           }}>
             إذا كان هناك حساب مفعّل بهذا البريد، فقد أرسلنا رابط إعادة التعيين إلى{' '}
-            <span style={{ fontWeight: '700', color: '#0c232f', direction: 'ltr', display: 'inline-block' }}>
+            <span style={{ fontWeight: '700', color: 'var(--text-main)', direction: 'ltr', display: 'inline-block' }}>
               {email}
             </span>
           </p>
@@ -143,19 +144,19 @@ export default function ForgotPasswordSent() {
           {/* Resend text with live countdown from 1 minute to 0 */}
           <p style={{
             fontSize: '12px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             marginBottom: '16px'
           }}>
             لم يصلك الرابط؟{' '}
             {timeLeft > 0 ? (
-              <span style={{ color: '#0d6e75', fontWeight: '700' }}>
+              <span style={{ color: 'var(--primary-text)', fontWeight: '700' }}>
                 إعادة الإرسال بعد {formatTime(timeLeft)}
               </span>
             ) : (
               <span
                 onClick={handleResend}
                 style={{
-                  color: '#0d6e75',
+                  color: 'var(--primary-text)',
                   fontWeight: '700',
                   cursor: 'pointer',
                   textDecoration: 'underline'
@@ -167,24 +168,24 @@ export default function ForgotPasswordSent() {
           </p>
 
           {resent && (
-            <p role="status" style={{ fontSize: '12px', color: '#15803d', marginBottom: '16px' }}>
+            <p role="status" style={{ fontSize: '12px', color: 'var(--success-text)', marginBottom: '16px' }}>
               أعدنا إرسال الطلب. استخدم أحدث رابط يصلك، الروابط السابقة لم تعد تعمل.
             </p>
           )}
           {error && (
-            <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', lineHeight: 1.6, marginBottom: '16px' }}>
+            <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', lineHeight: 1.6, marginBottom: '16px' }}>
               {error}
             </div>
           )}
 
           {/* Notice Box */}
           <div style={{
-            backgroundColor: '#f8fafc',
-            border: '1px solid #f1f5f9',
+            backgroundColor: 'var(--bg-muted)',
+            border: '1px solid var(--border-light)',
             borderRadius: '8px',
             padding: '12px 14px',
             fontSize: '11.5px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             lineHeight: 1.6,
             marginBottom: '18px'
           }}>
@@ -193,7 +194,7 @@ export default function ForgotPasswordSent() {
 
           {/* Bottom Link */}
           <div style={{ fontSize: '12.5px' }}>
-            <Link to="/forgot-password" style={{ color: '#0d6e75', fontWeight: '600' }}>
+            <Link to="/forgot-password" state={{ email }} style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
               تعديل البريد الإلكتروني
             </Link>
           </div>
