@@ -12,6 +12,7 @@ import BookingDetails from './Pages/Cliente/BookingDetails';
 import Payment from './Pages/Cliente/Payment';
 import InspectionReport from './Pages/Cliente/InspectionReport';
 import Register from './Pages/Cliente/Register';
+import VerifyReport from './Pages/Cliente/VerifyReport';
 
 // Auth & Setup Pages
 import Login from './Pages/login/Login';
@@ -62,6 +63,8 @@ function App() {
         <Route path="/companies" element={<Companies />} />
         <Route path="/company/:id" element={<CompanyDetails />} />
         <Route path="/compare" element={<CompareCompanies />} />
+        {/* The QR on a report opens this page. Public: a buyer who was handed the PDF has no account */}
+        <Route path="/verify/:token" element={<VerifyReport />} />
 
         {/* Client Booking & Inspection Pages */}
         <Route element={<RequireRole roles={['Client']} />}>
