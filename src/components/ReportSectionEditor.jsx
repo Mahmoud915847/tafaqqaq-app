@@ -5,7 +5,7 @@ import { RATINGS, MAX_PHOTOS_PER_ITEM, MAX_NOTES, MAX_ITEM_NAME, itemKey } from 
 // One section of the engineer's report: a collapsible list of items (the checklist + extra problems).
 // The page owns the data and the saving; this component only shows it and reports what the engineer did.
 
-const fieldStyle = { width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: 1.6 };
+const fieldStyle = { width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: 1.6 };
 const linkButton = { border: 'none', background: 'none', padding: 0, fontSize: '12px', fontWeight: '700', color: 'var(--primary)', cursor: 'pointer' };
 
 const isProblem = (rating) => rating === 'NeedsMaintenance' || rating === 'Bad';
@@ -34,7 +34,7 @@ function Photos({ photos, name, locked, onDelete, onAdd, uploading, disabled }) 
       ))}
 
       {!locked && onAdd && photos.length < MAX_PHOTOS_PER_ITEM && (
-        <label style={{ border: '1.5px dashed #cbd5e1', backgroundColor: '#ffffff', color: 'var(--primary)', padding: '8px 14px', borderRadius: '8px', fontSize: '12px', fontWeight: '700', cursor: disabled ? 'wait' : 'pointer' }}>
+        <label style={{ border: '1.5px dashed var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--primary)', padding: '8px 14px', borderRadius: '8px', fontSize: '12px', fontWeight: '700', cursor: disabled ? 'wait' : 'pointer' }}>
           {uploading ? 'جارٍ الرفع…' : '+ صورة'}
           <input
             type="file"
@@ -62,24 +62,24 @@ function ItemRow({ item, value, locked, uploadingKey, busyUpload, onRate, onNote
   const needsNote = problem && !value.notes.trim();
 
   return (
-    <div style={{ borderTop: '1px solid #f1f5f9', padding: '14px 0' }}>
+    <div style={{ borderTop: '1px solid var(--border-light)', padding: '14px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a' }}>{item.nameAr}</span>
+          <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{item.nameAr}</span>
           {item.isCustom && (
-            <span style={{ backgroundColor: '#fef3c7', color: '#b45309', fontSize: '11px', fontWeight: '700', padding: '1px 8px', borderRadius: '10px' }}>
+            <span style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', fontSize: '11px', fontWeight: '700', padding: '1px 8px', borderRadius: '10px' }}>
               مشكلة إضافية
             </span>
           )}
           {item.isCustom && !locked && (confirmDelete ? (
-            <span style={{ fontSize: '12px', color: '#b91c1c' }}>
+            <span style={{ fontSize: '12px', color: 'var(--danger-text)' }}>
               حذفها مع صورها؟{' '}
-              <button type="button" onClick={() => onDeleteItem(item)} style={{ ...linkButton, color: '#b91c1c' }}>نعم</button>
+              <button type="button" onClick={() => onDeleteItem(item)} style={{ ...linkButton, color: 'var(--danger-text)' }}>نعم</button>
               {' / '}
-              <button type="button" onClick={() => setConfirmDelete(false)} style={{ ...linkButton, color: '#475569' }}>لا</button>
+              <button type="button" onClick={() => setConfirmDelete(false)} style={{ ...linkButton, color: 'var(--text-sub)' }}>لا</button>
             </span>
           ) : (
-            <button type="button" onClick={() => setConfirmDelete(true)} style={{ ...linkButton, color: '#b91c1c' }}>حذف</button>
+            <button type="button" onClick={() => setConfirmDelete(true)} style={{ ...linkButton, color: 'var(--danger-text)' }}>حذف</button>
           ))}
         </div>
 
@@ -99,9 +99,9 @@ function ItemRow({ item, value, locked, uploadingKey, busyUpload, onRate, onNote
                   fontSize: '12px',
                   fontWeight: '700',
                   cursor: locked ? 'not-allowed' : 'pointer',
-                  border: on ? `1px solid ${r.color}` : '1px solid #e2e8f0',
+                  border: on ? `1px solid ${r.color}` : '1px solid var(--border-color)',
                   backgroundColor: on ? r.color : '#ffffff',
-                  color: on ? '#ffffff' : '#64748b'
+                  color: on ? '#ffffff' : 'var(--text-muted)'
                 }}
               >
                 {r.label}
@@ -123,7 +123,7 @@ function ItemRow({ item, value, locked, uploadingKey, busyUpload, onRate, onNote
               value={value.notes}
               onChange={(e) => onNotes(key, e.target.value)}
               onBlur={() => onNotesBlur(key)}
-              style={{ ...fieldStyle, borderColor: needsNote ? '#f59e0b' : '#cbd5e1' }}
+              style={{ ...fieldStyle, borderColor: needsNote ? '#f59e0b' : 'var(--border-strong)' }}
             />
           )}
           <Photos
@@ -169,7 +169,7 @@ export default function ReportSectionEditor({
   };
 
   return (
-    <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+    <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
       <button
         type="button"
         aria-expanded={open}
@@ -177,14 +177,14 @@ export default function ReportSectionEditor({
         style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', padding: '18px 24px', border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'right' }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a' }}>{section.nameAr}</span>
+          <span style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)' }}>{section.nameAr}</span>
           {badge && (
             <span style={{ backgroundColor: badge.color, color: '#ffffff', fontSize: '12px', fontWeight: '700', padding: '2px 10px', borderRadius: '12px' }}>
               {badge.label}
             </span>
           )}
         </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#64748b', fontSize: '13px', flexShrink: 0 }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-muted)', fontSize: '13px', flexShrink: 0 }}>
           {section.items.length > 0 && <span>{rated} من {section.items.length}</span>}
           <span aria-hidden="true">{open ? '▲' : '▼'}</span>
         </span>
@@ -210,8 +210,8 @@ export default function ReportSectionEditor({
           ))}
 
           {(sectionNote || sectionPhotos.length > 0) && (
-            <div style={{ borderTop: '1px solid #f1f5f9', padding: '14px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '700' }}>ملاحظة عامة على البند</span>
+            <div style={{ borderTop: '1px solid var(--border-light)', padding: '14px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: '700' }}>ملاحظة عامة على البند</span>
               {sectionNote && (
                 <textarea
                   aria-label={`ملاحظة عامة ${section.nameAr}`}
@@ -229,7 +229,7 @@ export default function ReportSectionEditor({
           )}
 
           {!locked && (adding ? (
-            <form onSubmit={addProblem} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderTop: '1px solid #f1f5f9', paddingTop: '14px' }}>
+            <form onSubmit={addProblem} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderTop: '1px solid var(--border-light)', paddingTop: '14px' }}>
               <input
                 type="text"
                 aria-label="اسم المشكلة"
@@ -242,12 +242,12 @@ export default function ReportSectionEditor({
               <button type="submit" disabled={!name.trim()} style={{ padding: '8px 18px', borderRadius: '8px', backgroundColor: name.trim() ? 'var(--primary)' : '#94a3b8', color: '#ffffff', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
                 إضافة
               </button>
-              <button type="button" onClick={() => { setAdding(false); setName(''); }} style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
+              <button type="button" onClick={() => { setAdding(false); setName(''); }} style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
                 إلغاء
               </button>
             </form>
           ) : (
-            <button type="button" onClick={() => setAdding(true)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1.5px dashed #cbd5e1', backgroundColor: '#ffffff', color: 'var(--primary)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
+            <button type="button" onClick={() => setAdding(true)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1.5px dashed var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--primary)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
               + مشكلة أخرى
             </button>
           ))}

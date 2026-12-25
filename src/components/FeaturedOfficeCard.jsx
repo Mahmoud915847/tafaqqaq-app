@@ -14,7 +14,7 @@ export default function FeaturedOfficeCard({ office: c }) {
       style={{
         backgroundColor: 'var(--bg-card)',
         borderRadius: '16px',
-        border: '1px solid #fcd34d',
+        border: '1px solid var(--warning-border)',
         padding: '24px',
         boxShadow: '0 4px 14px rgba(217, 119, 6, 0.1)',
         display: 'flex',
@@ -47,7 +47,7 @@ export default function FeaturedOfficeCard({ office: c }) {
       </div>
 
       {/* Rating */}
-      <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+      <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? 'var(--warning-text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
         {c.ratingCount > 0 ? (
           <>
             <span>★</span>

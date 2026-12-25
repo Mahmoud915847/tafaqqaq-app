@@ -19,6 +19,7 @@
   z-index: 20;
   width: var(--portal-sidebar-width);
   overflow-y: auto;           /* only the sidebar scrolls when the screen is short */
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   padding: 20px 18px;
@@ -63,14 +64,22 @@
   color: var(--primary);
   font-weight: 700;
 }
-.portal-link--logout { color: #dc2626; }
-.portal-link--logout:hover { background-color: #fef2f2; }
+.portal-link--logout { color: var(--danger-text); }
+.portal-link--logout:hover { background-color: var(--danger-bg); }
 
 /* ---------- content ---------- */
 .portal-main {
   margin-right: var(--portal-sidebar-width);   /* keep clear of the fixed sidebar */
   padding: 36px 48px 64px;
   min-width: 0;
+}
+
+/* ---------- wide screens: the menu button hides the sidebar ---------- */
+@media (min-width: 901px) {
+  .portal-layout--collapsed .portal-sidebar { transform: translateX(100%); visibility: hidden; }
+  .portal-layout--collapsed .portal-main { margin-right: 0; }
+  .portal-main > * { margin-left: auto; margin-right: auto; }   /* page content in the middle, menu open or closed */
+  .portal-sidebar, .portal-main { transition: transform 0.2s, margin 0.2s, visibility 0.2s; }
 }
 
 /* ---------- narrow screens: the sidebar becomes a drawer from the right ---------- */

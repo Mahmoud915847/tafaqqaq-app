@@ -8,18 +8,18 @@ import { formatPrice } from '../../api/offices';
 
 const NO_PERIOD = { from: '', to: '' };
 
-const card = { backgroundColor: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', padding: '24px 28px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' };
-const labelStyle = { display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: '600', color: '#64748b' };
-const inputStyle = { padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', backgroundColor: '#fff' };
-const smallButton = { border: '1.5px solid var(--primary)', color: 'var(--primary)', backgroundColor: '#fff', borderRadius: '8px', padding: '8px 16px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };
+const card = { backgroundColor: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--border-color)', padding: '24px 28px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' };
+const labelStyle = { display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' };
+const inputStyle = { padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', backgroundColor: 'var(--bg-card)' };
+const smallButton = { border: '1.5px solid var(--primary)', color: 'var(--primary)', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 16px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };
 const cell = { padding: '12px 8px', textAlign: 'right', whiteSpace: 'nowrap' };
 
 function Stat({ label, value, hint }) {
   return (
     <div style={card}>
-      <div style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>{label}</div>
-      <div style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', margin: '6px 0 4px' }}>{value}</div>
-      <div style={{ fontSize: '12px', color: '#64748b', lineHeight: 1.7 }}>{hint}</div>
+      <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>{label}</div>
+      <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: '6px 0 4px' }}>{value}</div>
+      <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.7 }}>{hint}</div>
     </div>
   );
 }
@@ -87,11 +87,11 @@ export default function AdminCommission() {
         <button type="button" onClick={clear} style={smallButton}>مسح</button>
       </form>
 
-      {formError && <div role="alert" style={{ color: '#b91c1c', fontSize: '13px', marginBottom: '12px' }}>{formError}</div>}
-      {loading && <p role="status" style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل العمولة…</p>}
+      {formError && <div role="alert" style={{ color: 'var(--danger-text)', fontSize: '13px', marginBottom: '12px' }}>{formError}</div>}
+      {loading && <p role="status" style={{ fontSize: '13px', color: 'var(--text-muted)' }}>جارٍ تحميل العمولة…</p>}
 
       {error && (
-        <div role="alert" style={{ ...card, fontSize: '13px', color: '#b91c1c' }}>
+        <div role="alert" style={{ ...card, fontSize: '13px', color: 'var(--danger-text)' }}>
           <p style={{ marginBottom: '10px' }}>{adminErrorMessage(error)}</p>
           <button type="button" onClick={() => setReload((n) => n + 1)} style={smallButton}>إعادة المحاولة</button>
         </div>
@@ -109,26 +109,26 @@ export default function AdminCommission() {
           </div>
 
           <div style={card}>
-            <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: '0 0 12px' }}>العمولة المستحقة حسب المكتب</h2>
+            <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 12px' }}>العمولة المستحقة حسب المكتب</h2>
             {data.offices.length === 0 ? (
-              <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
                 لا توجد عمولة مستحقة{period.from || period.to ? ' في هذه الفترة' : ' بعد'}. تُستحق العمولة عند إصدار التقرير.
               </p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
                   <thead>
-                    <tr style={{ color: '#64748b', fontSize: '12px' }}>
+                    <tr style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
                       {['المكتب', 'الحجوزات', 'المدفوع', 'العمولة', 'صافي المكتب'].map((h) => <th key={h} scope="col" style={cell}>{h}</th>)}
                     </tr>
                   </thead>
                   <tbody>
                     {data.offices.map((o) => (
-                      <tr key={o.officeId} style={{ borderTop: '1px solid #f1f5f9', color: '#1e293b' }}>
+                      <tr key={o.officeId} style={{ borderTop: '1px solid var(--border-light)', color: 'var(--text-main)' }}>
                         <td style={{ ...cell, fontWeight: '700', whiteSpace: 'normal' }}>{o.officeName}</td>
                         <td style={cell}>{o.bookings}</td>
                         <td style={cell}>{formatPrice(o.collected)}</td>
-                        <td style={{ ...cell, fontWeight: '700', color: '#0d6e75' }}>{formatPrice(o.commission)}</td>
+                        <td style={{ ...cell, fontWeight: '700', color: 'var(--primary-text)' }}>{formatPrice(o.commission)}</td>
                         <td style={cell}>{formatPrice(o.officeNet)}</td>
                       </tr>
                     ))}

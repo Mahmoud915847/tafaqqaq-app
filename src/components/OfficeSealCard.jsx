@@ -90,7 +90,7 @@ export default function OfficeSealCard() {
       backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)',
       padding: '28px', marginTop: '20px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
     }}>
-      <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>ختم المكتب</h2>
+      <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '6px' }}>ختم المكتب</h2>
       <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 20px', lineHeight: 1.8 }}>
         يظهر الختم في ملف PDF لتقرير الفحص، ولا يستقبل المكتب طلبات جديدة بدونه. صورة JPG أو PNG حتى 2 ميغابايت.
       </p>
@@ -155,12 +155,12 @@ export default function OfficeSealCard() {
         </div>
       )}
       {notice && (
-        <div role="status" style={{ marginTop: '16px', backgroundColor: '#e6f7f0', color: '#047857', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
+        <div role="status" style={{ marginTop: '16px', backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
           {notice}
         </div>
       )}
       {missing.length > 0 && (
-        <div style={{ marginTop: '16px', backgroundColor: 'var(--warning-bg)', border: '1px solid #fcd34d', color: 'var(--warning-text)', borderRadius: '8px', padding: '12px 14px', fontSize: '13px', lineHeight: 1.9 }}>
+        <div style={{ marginTop: '16px', backgroundColor: 'var(--warning-bg)', border: '1px solid var(--warning-border)', color: 'var(--warning-text)', borderRadius: '8px', padding: '12px 14px', fontSize: '13px', lineHeight: 1.9 }}>
           <strong>مكتبك غير ظاهر للعملاء حالياً. المطلوب لإكمال الملف:</strong>
           <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px' }}>
             {missing.map((key) => <li key={key}>{missingStepLabel(key)}</li>)}

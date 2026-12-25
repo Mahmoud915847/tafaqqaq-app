@@ -16,11 +16,11 @@ function ReviewNumber({ id }) {
     }).catch(() => {});
   };
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '10px', fontSize: '11px', color: '#94a3b8' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '10px', fontSize: '11px', color: 'var(--text-faint)' }}>
       <span>رقم التقييم:</span>
       <span dir="ltr" style={{ fontFamily: 'monospace' }}>{id}</span>
       <button type="button" onClick={copy}
-        style={{ border: 'none', background: 'none', color: '#0d6e75', fontSize: '11px', fontWeight: '700', cursor: 'pointer', padding: 0 }}>
+        style={{ border: 'none', background: 'none', color: 'var(--primary-text)', fontSize: '11px', fontWeight: '700', cursor: 'pointer', padding: 0 }}>
         {copied ? 'تم النسخ' : 'نسخ'}
       </button>
     </div>
@@ -39,7 +39,7 @@ export default function OfficeReviews() {
 
   return (
     <OfficePage title="آراء العملاء" width="760px">
-      <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.8, margin: '0 0 20px' }}>
+      <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.8, margin: '0 0 20px' }}>
         هذه الآراء تظهر للجميع كما هي. إذا احتوى تعليق على إساءة، أرسل «رقم التقييم» إلى إدارة المنصة لمراجعته.
       </p>
       <ReviewList fetchPage={fetchPage} emptyText="لا توجد آراء بعد. ستظهر هنا بعد أن يقيّم العملاء فحوصاتهم المكتملة."

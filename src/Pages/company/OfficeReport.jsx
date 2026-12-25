@@ -12,8 +12,8 @@ import {
 // Read-only. The office also sees a draft that the engineer has not issued yet.
 
 const outlineBtn = {
-  padding: '8px 18px', borderRadius: '8px', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff',
-  color: '#0d6e75', fontSize: '13px', fontWeight: '700', textDecoration: 'none', cursor: 'pointer',
+  padding: '8px 18px', borderRadius: '8px', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)',
+  color: 'var(--primary-text)', fontSize: '13px', fontWeight: '700', textDecoration: 'none', cursor: 'pointer',
 };
 
 export default function OfficeReport() {
@@ -65,7 +65,7 @@ export default function OfficeReport() {
   if (loading) {
     return (
       <OfficePage title="تقرير الفحص" width="1040px">
-        <div style={{ ...reportCard, textAlign: 'center', color: '#64748b' }}>جارٍ تحميل التقرير...</div>
+        <div style={{ ...reportCard, textAlign: 'center', color: 'var(--text-muted)' }}>جارٍ تحميل التقرير...</div>
       </OfficePage>
     );
   }
@@ -74,7 +74,7 @@ export default function OfficeReport() {
     return (
       <OfficePage title="تقرير الفحص" width="1040px">
         <div style={{ ...reportCard, textAlign: 'center' }}>
-          <p role="alert" style={{ color: '#475569', fontSize: '14px', margin: '0 0 16px' }}>
+          <p role="alert" style={{ color: 'var(--text-sub)', fontSize: '14px', margin: '0 0 16px' }}>
             {reportViewErrorMessage(error, 'office')}
           </p>
           {backLink}
@@ -88,7 +88,7 @@ export default function OfficeReport() {
   return (
     <OfficePage title="تقرير الفحص" width="1040px">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap', marginBottom: '24px' }}>
-        <p style={{ color: '#64748b', fontSize: '13px', margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0 }}>
           {propertyTypeLabel(report.property.type)} • {report.property.address}
           {report.issuedAt && ` • صدر بتاريخ ${formatUtcDate(report.issuedAt)}`} • {report.reportNo}
         </p>
@@ -104,13 +104,13 @@ export default function OfficeReport() {
       </div>
 
       {!issued && (
-        <div style={{ backgroundColor: '#fef3c7', color: '#b45309', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+        <div style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
           هذا التقرير مسودة، لم يصدره المهندس بعد. قد يتغير ما فيه، ولا يراه العميل حتى يُصدر.
         </div>
       )}
 
       {pdfError && (
-        <div role="alert" style={{ backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+        <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
           {pdfError}
         </div>
       )}

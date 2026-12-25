@@ -74,11 +74,11 @@ export function remainingText(remaining) {
 // Arabic label + colours of an order for the office
 export function officeStatusBadge(order) {
   const { status, isExpired } = order;
-  const grey = { bg: '#f1f5f9', color: '#475569' };
-  const amber = { bg: '#fef3c7', color: '#b45309' };
-  const blue = { bg: '#e0f0f2', color: '#0d6e75' };
-  const green = { bg: '#e6f9f0', color: '#15803d' };
-  const red = { bg: '#fee2e2', color: '#b91c1c' };
+  const grey = { bg: 'var(--bg-muted)', color: 'var(--text-sub)' };
+  const amber = { bg: 'var(--warning-bg)', color: 'var(--warning-text)' };
+  const blue = { bg: 'var(--primary-light)', color: 'var(--primary-text)' };
+  const green = { bg: 'var(--success-bg)', color: 'var(--success-text)' };
+  const red = { bg: 'var(--danger-bg)', color: 'var(--danger-text)' };
   if (isExpired) return { text: 'منتهي', ...grey };
   if (isTimedOut(order)) return { text: 'انتهت المهلة', ...grey };
   switch (status) {

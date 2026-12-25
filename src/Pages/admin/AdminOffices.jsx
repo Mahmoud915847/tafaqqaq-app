@@ -20,15 +20,15 @@ const TABS = [
 ];
 
 const BADGES = {
-  Active: { text: 'نشطة', style: { backgroundColor: '#e6f7f0', color: '#059669', border: '1px solid #a7f3d0' } },
-  Incomplete: { text: 'ملفه غير مكتمل', style: { backgroundColor: '#fffbeb', color: '#d97706', border: '1px solid #fde68a' } },
-  Suspended: { text: 'موقوفة', style: { backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca' } },
+  Active: { text: 'نشطة', style: { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', border: '1px solid var(--success-border)' } },
+  Incomplete: { text: 'ملفه غير مكتمل', style: { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1px solid var(--warning-border)' } },
+  Suspended: { text: 'موقوفة', style: { backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)' } },
 };
 
 const thStyle = { padding: '16px 20px', fontWeight: '600' };
-const cellStyle = { padding: '16px 20px', color: '#475569' };
+const cellStyle = { padding: '16px 20px', color: 'var(--text-sub)' };
 const actionStyle = { fontWeight: '700', fontSize: '13px', cursor: 'pointer', background: 'none', border: 'none' };
-const outlineButton = { border: '1.5px solid var(--primary)', color: 'var(--primary)', backgroundColor: '#fff', borderRadius: '8px', padding: '8px 16px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };
+const outlineButton = { border: '1.5px solid var(--primary)', color: 'var(--primary)', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 16px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };
 const boxStyle = { borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' };
 
 export default function AdminOffices() {
@@ -222,10 +222,10 @@ export default function AdminOffices() {
   return (
     <div style={{ maxWidth: '1000px' }}>
       <div style={{ marginBottom: '28px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#0c232f', margin: '0 0 8px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 8px' }}>
           المكاتب
         </h1>
-        <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
           إدارة حسابات المكاتب: إيقافها وإعادة تفعيلها وتمييزها.
         </p>
       </div>
@@ -237,11 +237,11 @@ export default function AdminOffices() {
             const selected = status === tab.key;
             // the featured tab is not a status, so it gets the amber of the "featured" badge
             const colors = tab.key === FEATURED_TAB
-              ? { backgroundColor: selected ? '#fef3c7' : '#ffffff', color: '#b45309', borderColor: selected ? '#d97706' : '#fcd34d' }
+              ? { backgroundColor: selected ? 'var(--warning-bg)' : 'var(--bg-card)', color: 'var(--warning-text)', borderColor: selected ? '#d97706' : 'var(--warning-border)' }
               : {
-                backgroundColor: selected ? 'var(--primary-light)' : '#ffffff',
-                color: selected ? 'var(--primary)' : '#475569',
-                borderColor: selected ? 'var(--primary)' : '#cbd5e1',
+                backgroundColor: selected ? 'var(--primary-light)' : 'var(--bg-card)',
+                color: selected ? 'var(--primary)' : 'var(--text-sub)',
+                borderColor: selected ? 'var(--primary)' : 'var(--border-strong)',
               };
             return (
               <button
@@ -259,20 +259,20 @@ export default function AdminOffices() {
         <form onSubmit={submitSearch} role="search" style={{ display: 'flex', gap: '8px' }}>
           <input type="search" aria-label="بحث عن مكتب" placeholder="الاسم أو المدينة أو رقم الترخيص" value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            style={{ width: '240px', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }} />
+            style={{ width: '240px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px' }} />
           <button type="submit" style={outlineButton}>بحث</button>
         </form>
       </div>
 
       {notice && (
         <div role={notice.ok ? 'status' : 'alert'}
-          style={{ ...boxStyle, ...(notice.ok ? { backgroundColor: '#e6f7f0', color: '#047857' } : { backgroundColor: '#fef3c7', color: '#b45309' }) }}>
+          style={{ ...boxStyle, ...(notice.ok ? { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)' } : { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)' }) }}>
           {notice.text}
         </div>
       )}
 
       {loadError && (
-        <div role="alert" style={{ ...boxStyle, backgroundColor: '#fee2e2', color: '#b91c1c', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div role="alert" style={{ ...boxStyle, backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>{adminErrorMessage(loadError)}</span>
           <button type="button" onClick={() => setReload((n) => n + 1)} style={outlineButton}>إعادة المحاولة</button>
         </div>
@@ -281,15 +281,15 @@ export default function AdminOffices() {
       {/* Suspend: the reason is required and emailed to the office */}
       {suspending && (
         <form onSubmit={confirmSuspend} aria-label="تعليق المكتب"
-          style={{ backgroundColor: '#fff', border: '1.5px solid #fecaca', borderRadius: '12px', padding: '20px', marginBottom: '16px' }}>
-          <h2 style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>تعليق حساب {suspending.name}</h2>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '10px' }}>
+          style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--danger-border)', borderRadius: '12px', padding: '20px', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '6px' }}>تعليق حساب {suspending.name}</h2>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '10px' }}>
             لن يظهر المكتب للعملاء حتى ترفع التعليق. السبب يُرسل إلى مدير المكتب ويُحفظ في السجل.
           </p>
           <textarea aria-label="سبب الإيقاف" rows={3} maxLength={REASON_MAX} value={reason}
             onChange={(e) => { setReason(e.target.value); setReasonError(''); }}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', resize: 'vertical', fontFamily: 'inherit' }} />
-          {reasonError && <div role="alert" style={{ color: '#b91c1c', fontSize: '13px', marginTop: '6px' }}>{reasonError}</div>}
+            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', resize: 'vertical', fontFamily: 'inherit' }} />
+          {reasonError && <div role="alert" style={{ color: 'var(--danger-text)', fontSize: '13px', marginTop: '6px' }}>{reasonError}</div>}
           <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
             <button type="submit" disabled={busy}
               style={{ backgroundColor: '#dc2626', color: '#fff', border: 'none', borderRadius: '8px', padding: '9px 20px', fontWeight: '700', fontSize: '13px', cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.7 : 1 }}>
@@ -303,20 +303,20 @@ export default function AdminOffices() {
       {/* Feature: shows the office in the "featured" section of the home page until the chosen day */}
       {featuring && (
         <form onSubmit={confirmFeature} aria-label="تمييز المكتب"
-          style={{ backgroundColor: '#fff', border: '1.5px solid #fcd34d', borderRadius: '12px', padding: '20px', marginBottom: '16px' }}>
-          <h2 style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>
+          style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--warning-border)', borderRadius: '12px', padding: '20px', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '6px' }}>
             {featuring.isFeatured ? 'تعديل تمييز' : 'تمييز'} {featuring.name}
           </h2>
-          <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '10px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '10px' }}>
             يظهر المكتب في قسم «شركات مميزة» بالصفحة الرئيسية حتى نهاية اليوم الذي تختاره (بتوقيت الأردن).
           </p>
-          <label htmlFor="feature-until" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+          <label htmlFor="feature-until" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--text-sub)', marginBottom: '6px' }}>
             آخر يوم للتمييز
           </label>
           <input id="feature-until" type="date" value={until} min={ammanDay(0)} max={ammanDay(FEATURE_MAX_DAYS)}
             onChange={(e) => { setUntil(e.target.value); setUntilError(''); }}
-            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', fontFamily: 'inherit' }} />
-          {untilError && <div role="alert" style={{ color: '#b91c1c', fontSize: '13px', marginTop: '6px' }}>{untilError}</div>}
+            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', fontFamily: 'inherit' }} />
+          {untilError && <div role="alert" style={{ color: 'var(--danger-text)', fontSize: '13px', marginTop: '6px' }}>{untilError}</div>}
           <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
             <button type="submit" disabled={busy}
               style={{ backgroundColor: '#d97706', color: '#fff', border: 'none', borderRadius: '8px', padding: '9px 20px', fontWeight: '700', fontSize: '13px', cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.7 : 1 }}>
@@ -328,10 +328,10 @@ export default function AdminOffices() {
       )}
 
       {/* Offices Table Card */}
-      <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+      <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--border-color)', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right', fontSize: '14px' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b' }}>
+            <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
               <th style={thStyle}>المكتب</th>
               <th style={thStyle}>المدينة</th>
               <th style={thStyle}>المهندسون</th>
@@ -342,18 +342,18 @@ export default function AdminOffices() {
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>جارٍ التحميل…</td></tr>
+              <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>جارٍ التحميل…</td></tr>
             )}
             {data && data.items.length === 0 && (
-              <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>{status === FEATURED_TAB && !search ? 'لا توجد مكاتب مميزة حالياً.' : 'لا توجد مكاتب مطابقة.'}</td></tr>
+              <tr><td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>{status === FEATURED_TAB && !search ? 'لا توجد مكاتب مميزة حالياً.' : 'لا توجد مكاتب مطابقة.'}</td></tr>
             )}
             {data && data.items.map((office) => {
               const badge = BADGES[office.status] ?? { text: office.status, style: {} };
               return (
-                <tr key={office.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                <tr key={office.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                   <td style={{ padding: '16px 20px' }}>
-                    <div style={{ fontWeight: '700', color: '#0f172a' }}>{office.name}</div>
-                    <div style={{ fontSize: '12px', color: '#94a3b8' }}>
+                    <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>{office.name}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-faint)' }}>
                       ترخيص {office.licenseNo}{office.ownerEmail ? <> · <span dir="ltr">{office.ownerEmail}</span></> : null}
                     </div>
                   </td>
@@ -365,7 +365,7 @@ export default function AdminOffices() {
                       {badge.text}
                     </span>
                     {office.isFeatured && (
-                      <div style={{ marginTop: '6px', fontSize: '12px', fontWeight: '700', color: '#b45309' }}>
+                      <div style={{ marginTop: '6px', fontSize: '12px', fontWeight: '700', color: 'var(--warning-text)' }}>
                         مميّز حتى {formatLastFeaturedDay(office.featuredUntil)}
                         {office.status !== 'Active' && ' (لا يظهر الآن لأن المكتب غير نشط)'}
                       </div>
@@ -377,17 +377,17 @@ export default function AdminOffices() {
                         إعادة التفعيل
                       </button>
                     ) : (
-                      <button type="button" disabled={busy} onClick={() => openSuspend(office)} style={{ ...actionStyle, color: '#dc2626' }}>
+                      <button type="button" disabled={busy} onClick={() => openSuspend(office)} style={{ ...actionStyle, color: 'var(--danger-text)' }}>
                         تعليق الحساب
                       </button>
                     )}
                     {office.status === 'Active' && (
                       <div style={{ marginTop: '6px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
-                        <button type="button" disabled={busy} onClick={() => openFeature(office)} style={{ ...actionStyle, color: '#b45309' }}>
+                        <button type="button" disabled={busy} onClick={() => openFeature(office)} style={{ ...actionStyle, color: 'var(--warning-text)' }}>
                           {office.isFeatured ? 'تعديل التمييز' : 'تمييز المكتب'}
                         </button>
                         {office.isFeatured && (
-                          <button type="button" disabled={busy} onClick={() => unfeature(office)} style={{ ...actionStyle, color: '#64748b' }}>
+                          <button type="button" disabled={busy} onClick={() => unfeature(office)} style={{ ...actionStyle, color: 'var(--text-muted)' }}>
                             إلغاء التمييز
                           </button>
                         )}
@@ -401,7 +401,7 @@ export default function AdminOffices() {
         </table>
 
         {data && data.total > PAGE_SIZE && (
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', alignItems: 'center', padding: '14px', fontSize: '13px', color: '#64748b' }}>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', alignItems: 'center', padding: '14px', fontSize: '13px', color: 'var(--text-muted)' }}>
             <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} style={{ ...outlineButton, opacity: page <= 1 ? 0.4 : 1 }}>السابق</button>
             <span>صفحة {page} من {pages}</span>
             <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)} style={{ ...outlineButton, opacity: page >= pages ? 0.4 : 1 }}>التالي</button>

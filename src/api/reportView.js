@@ -40,29 +40,29 @@ export async function downloadReportPdf(report) {
 }
 
 // White card used by the report pages and the report body
-export const reportCard = { backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '24px 28px' };
+export const reportCard = { backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-color)', padding: '24px 28px' };
 
 // The AI explanation (aiStatus: 'None' | 'Pending' | 'Ready' | 'Failed'; aiExplanation only when Ready):
 // { overview, sections: [{ sectionTypeId, explanation, meaning, action, urgency }],
 //   priorities: [{ sectionTypeId, reason, urgency }] }  urgency: 'None' | 'Monitor' | 'Soon' | 'Immediate'
 export function urgencyBadge(urgency) {
   switch (urgency) {
-    case 'Immediate': return { label: 'عاجل', bg: '#fee2e2', color: '#b91c1c' };
-    case 'Soon': return { label: 'قريباً', bg: '#fef3c7', color: '#b45309' };
-    case 'Monitor': return { label: 'للمتابعة', bg: '#e0f0f2', color: '#0d6e75' };
-    default: return { label: 'لا يتطلب إجراءً', bg: '#e6f9f0', color: '#15803d' };
+    case 'Immediate': return { label: 'عاجل', bg: 'var(--danger-bg)', color: 'var(--danger-text)' };
+    case 'Soon': return { label: 'قريباً', bg: 'var(--warning-bg)', color: 'var(--warning-text)' };
+    case 'Monitor': return { label: 'للمتابعة', bg: 'var(--primary-light)', color: 'var(--primary-text)' };
+    default: return { label: 'لا يتطلب إجراءً', bg: 'var(--success-bg)', color: 'var(--success-text)' };
   }
 }
 
 // Arabic label + colours of a section rating (null = not rated)
 export function ratingBadge(rating) {
   const found = RATINGS.find((r) => r.key === rating);
-  if (!found) return { label: 'لم يُقيَّم', bg: '#f1f5f9', color: '#475569' };
+  if (!found) return { label: 'لم يُقيَّم', bg: 'var(--bg-muted)', color: 'var(--text-sub)' };
   const colours = {
-    Ok: { bg: '#e6f9f0', color: '#15803d' },
-    NeedsMaintenance: { bg: '#fef3c7', color: '#b45309' },
-    Bad: { bg: '#fee2e2', color: '#b91c1c' },
-    NotApplicable: { bg: '#f1f5f9', color: '#475569' },
+    Ok: { bg: 'var(--success-bg)', color: 'var(--success-text)' },
+    NeedsMaintenance: { bg: 'var(--warning-bg)', color: 'var(--warning-text)' },
+    Bad: { bg: 'var(--danger-bg)', color: 'var(--danger-text)' },
+    NotApplicable: { bg: 'var(--bg-muted)', color: 'var(--text-sub)' },
   };
   return { label: found.label, ...colours[found.key] };
 }

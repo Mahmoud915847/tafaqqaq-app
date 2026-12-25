@@ -237,7 +237,7 @@ export default function RequestSubmitted() {
           )}
 
           <form onSubmit={handleTrack} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={labelStyle}>رقم الطلب</label>
                 <input type="text" placeholder="REQ-2026-XXXX" value={trackId} onChange={(e) => setTrackId(e.target.value)} style={inputStyle} />

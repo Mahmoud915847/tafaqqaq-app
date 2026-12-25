@@ -29,11 +29,11 @@ function fieldProblem(text) {
 }
 
 const inputStyle = {
-  width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1',
-  fontSize: '14px', outline: 'none', backgroundColor: '#fff'
+  width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)',
+  fontSize: '14px', outline: 'none', backgroundColor: 'var(--bg-card)'
 };
 const outlineButton = {
-  color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: '#fff', borderRadius: '8px',
+  color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: 'var(--bg-card)', borderRadius: '8px',
   padding: '8px 18px', fontWeight: '700', fontSize: '13px', cursor: 'pointer'
 };
 
@@ -106,21 +106,21 @@ export default function OfficePricesCard() {
 
   return (
     <div style={{
-      backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0',
+      backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)',
       padding: '28px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
     }}>
-      <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '8px' }}>
+      <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '8px' }}>
         قائمة الأسعار
       </h2>
-      <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.7, margin: '0 0 20px' }}>
+      <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.7, margin: '0 0 20px' }}>
         حدّد سعر المتر المربع لكل نوع عقار. يحسب النظام سعر الفحص المبدئي للعميل = سعر المتر × مساحة العقار.
         اترك الحقل فارغاً للأنواع التي لا تفحصها شركتك.
       </p>
 
-      {loading && <p style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل الأسعار…</p>}
+      {loading && <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>جارٍ تحميل الأسعار…</p>}
 
       {loadError && (
-        <div role="alert" style={{ fontSize: '13px', color: '#b91c1c' }}>
+        <div role="alert" style={{ fontSize: '13px', color: 'var(--danger-text)' }}>
           <p style={{ margin: '0 0 12px' }}>{portalErrorMessage(loadError)}</p>
           <button type="button" onClick={() => setReloadKey((k) => k + 1)} style={outlineButton}>إعادة المحاولة</button>
         </div>
@@ -129,7 +129,7 @@ export default function OfficePricesCard() {
       {ready && (
         <form onSubmit={handleSave} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {filled.length === 0 && (
-            <p style={{ fontSize: '13px', color: '#b45309', backgroundColor: '#fffbeb', borderRadius: '8px', padding: '10px 12px', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: '13px', color: 'var(--warning-text)', backgroundColor: 'var(--warning-bg)', borderRadius: '8px', padding: '10px 12px', margin: 0, lineHeight: 1.6 }}>
               لا توجد أسعار. بدون سعر واحد على الأقل يبقى ملف المكتب غير مكتمل ولا يظهر للعملاء.
             </p>
           )}
@@ -140,7 +140,7 @@ export default function OfficePricesCard() {
             const example = text.trim() !== '' && !problem ? totalPrice(Number(text), EXAMPLE_AREA) : null;
             return (
               <div key={t.value} data-testid="price-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: '12px', alignItems: 'start' }}>
-                <label htmlFor={`price-${t.value}`} style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', paddingTop: '10px' }}>
+                <label htmlFor={`price-${t.value}`} style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', paddingTop: '10px' }}>
                   {t.label}
                 </label>
                 <div>
@@ -148,11 +148,11 @@ export default function OfficePricesCard() {
                     <input id={`price-${t.value}`} aria-label={`سعر المتر المربع، ${t.label}`} type="number" inputMode="decimal"
                       min={MIN_PRICE} max={MAX_PRICE} step="0.01" placeholder="مثال: 0.5" value={text} onChange={setValue(t.value)}
                       aria-invalid={Boolean(problem)} style={{ ...inputStyle, direction: 'ltr', textAlign: 'right' }} />
-                    <span style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap' }}>د.أ / م²</span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>د.أ / م²</span>
                   </div>
-                  {problem && <div style={{ fontSize: '12px', color: '#b91c1c', marginTop: '4px' }}>{problem}</div>}
+                  {problem && <div style={{ fontSize: '12px', color: 'var(--danger-text)', marginTop: '4px' }}>{problem}</div>}
                   {example !== null && (
-                    <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                       مثال: عقار مساحته {EXAMPLE_AREA} م² = {formatPrice(example)}
                     </div>
                   )}
@@ -162,12 +162,12 @@ export default function OfficePricesCard() {
           })}
 
           {saveError && (
-            <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
+            <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
               {saveError}
             </div>
           )}
           {saved && (
-            <div role="status" style={{ backgroundColor: '#e6f7f0', color: '#047857', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
+            <div role="status" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
               تم حفظ الأسعار.
             </div>
           )}

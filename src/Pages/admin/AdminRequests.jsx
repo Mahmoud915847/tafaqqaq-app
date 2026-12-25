@@ -10,13 +10,13 @@ const TABS = [
 ];
 
 const BADGES = {
-  Pending: { text: 'قيد المراجعة', style: { backgroundColor: '#fffbeb', color: '#d97706', border: '1px solid #fde68a' } },
-  InfoRequested: { text: 'معلومات مطلوبة', style: { backgroundColor: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd' } },
-  Approved: { text: 'مقبولة', style: { backgroundColor: '#e6f7f0', color: '#059669', border: '1px solid #a7f3d0' } },
-  Rejected: { text: 'مرفوضة', style: { backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca' } },
+  Pending: { text: 'قيد المراجعة', style: { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1px solid var(--warning-border)' } },
+  InfoRequested: { text: 'معلومات مطلوبة', style: { backgroundColor: 'var(--info-bg)', color: 'var(--info-text)', border: '1px solid var(--info-bg)' } },
+  Approved: { text: 'مقبولة', style: { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', border: '1px solid var(--success-border)' } },
+  Rejected: { text: 'مرفوضة', style: { backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)' } },
 };
 
-const cellStyle = { padding: '16px 20px', color: '#475569' };
+const cellStyle = { padding: '16px 20px', color: 'var(--text-sub)' };
 
 export default function AdminRequests() {
   const navigate = useNavigate();
@@ -54,8 +54,8 @@ export default function AdminRequests() {
   return (
     <div style={{ maxWidth: '1000px' }}>
       <div style={{ marginBottom: '28px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#0c232f', margin: '0 0 8px' }}>طلبات إنشاء حسابات المكاتب</h1>
-        <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
+        <h1 style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 8px' }}>طلبات إنشاء حسابات المكاتب</h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
           راجع الطلبات الواردة من الصفحة العامة، وأنشئ حساب المكتب عند الموافقة.
         </p>
       </div>
@@ -74,9 +74,9 @@ export default function AdminRequests() {
               fontSize: '13px',
               fontWeight: '700',
               cursor: 'pointer',
-              backgroundColor: activeTab === tab.key ? 'var(--primary-light)' : '#ffffff',
-              color: activeTab === tab.key ? 'var(--primary)' : '#475569',
-              borderColor: activeTab === tab.key ? 'var(--primary)' : '#cbd5e1',
+              backgroundColor: activeTab === tab.key ? 'var(--primary-light)' : 'var(--bg-card)',
+              color: activeTab === tab.key ? 'var(--primary)' : 'var(--text-sub)',
+              borderColor: activeTab === tab.key ? 'var(--primary)' : 'var(--border-strong)',
             }}
           >
             {tab.label} ({counts[tab.key] ?? 0})
@@ -85,15 +85,15 @@ export default function AdminRequests() {
       </div>
 
       {error && (
-        <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+        <div style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
           {error}
         </div>
       )}
 
-      <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+      <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--border-color)', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right', fontSize: '14px' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b' }}>
+            <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
               <th style={{ padding: '16px 20px', fontWeight: '600' }}>رقم الطلب</th>
               <th style={{ padding: '16px 20px', fontWeight: '600' }}>المكتب</th>
               <th style={{ padding: '16px 20px', fontWeight: '600' }}>المدينة</th>
@@ -105,21 +105,21 @@ export default function AdminRequests() {
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={7} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>جارٍ التحميل...</td></tr>
+              <tr><td colSpan={7} style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>جارٍ التحميل...</td></tr>
             )}
             {!loading && !error && items.length === 0 && (
-              <tr><td colSpan={7} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>لا توجد طلبات في هذه الحالة.</td></tr>
+              <tr><td colSpan={7} style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>لا توجد طلبات في هذه الحالة.</td></tr>
             )}
             {!loading && items.map((req) => {
               const badge = BADGES[req.status] ?? BADGES.Pending;
               const needsReview = req.status === 'Pending' || req.status === 'InfoRequested';
               return (
-                <tr key={req.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ ...cellStyle, fontWeight: '600', color: '#1e293b', fontFamily: 'monospace' }}>{req.referenceNo}</td>
-                  <td style={{ ...cellStyle, fontWeight: '700', color: '#0f172a' }}>
+                <tr key={req.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                  <td style={{ ...cellStyle, fontWeight: '600', color: 'var(--text-main)', fontFamily: 'monospace' }}>{req.referenceNo}</td>
+                  <td style={{ ...cellStyle, fontWeight: '700', color: 'var(--text-main)' }}>
                     {req.officeName}
                     {req.isReapplication && (
-                      <span style={{ marginRight: '8px', backgroundColor: '#f1f5f9', color: '#475569', fontSize: '11px', padding: '2px 8px', borderRadius: '10px' }}>
+                      <span style={{ marginRight: '8px', backgroundColor: 'var(--bg-muted)', color: 'var(--text-sub)', fontSize: '11px', padding: '2px 8px', borderRadius: '10px' }}>
                         طلب مُعاد
                       </span>
                     )}
@@ -134,7 +134,7 @@ export default function AdminRequests() {
                     <Link
                       to={`/admin/request/${req.id}`}
                       style={{
-                        backgroundColor: needsReview ? 'var(--primary)' : '#ffffff',
+                        backgroundColor: needsReview ? 'var(--primary)' : 'var(--bg-card)',
                         color: needsReview ? '#ffffff' : 'var(--primary)',
                         border: '1.5px solid var(--primary)',
                         padding: '7px 18px',

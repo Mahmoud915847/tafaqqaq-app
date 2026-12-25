@@ -11,8 +11,8 @@ import {
 // GET/POST /engineer/inspections/{id}/report, PUT (summary and items), photos (upload, delete), POST …/issue.
 // The section ratings, the score and the "missing" list all come from the API: nothing is calculated here.
 
-const card = { backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px 28px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' };
-const fieldStyle = { width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: 1.6 };
+const card = { backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '24px 28px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' };
+const fieldStyle = { width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: 1.6 };
 
 const byOrder = (a, b) => a.sortOrder - b.sortOrder;
 
@@ -247,28 +247,28 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
     <div style={{ maxWidth: '1060px' }}>
       {/* Page Header */}
       <div style={{ marginBottom: '28px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
           كتابة تقرير
         </h1>
-        <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
           {propertyTypeLabel(property.type)}، {property.address} · حجز #{bookingNumber(bookingId)} · {report.reportNo}
         </p>
       </div>
 
       {issued && (
-        <div role="status" style={{ backgroundColor: '#e6f9f0', border: '1px solid #a7f3d0', color: '#15803d', borderRadius: '10px', padding: '14px 18px', fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>
-          تم إصدار التقرير وإرسال إشعار للعميل. <Link to="/engineer/inspections" style={{ color: '#0d6e75', fontWeight: '800' }}>العودة إلى فحوصاتي</Link>
+        <div role="status" style={{ backgroundColor: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)', borderRadius: '10px', padding: '14px 18px', fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>
+          تم إصدار التقرير وإرسال إشعار للعميل. <Link to="/engineer/inspections" style={{ color: 'var(--primary-text)', fontWeight: '800' }}>العودة إلى فحوصاتي</Link>
         </div>
       )}
 
       {locked && !issued && (
-        <div style={{ backgroundColor: '#f1f5f9', color: '#475569', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', marginBottom: '16px' }}>
+        <div style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-sub)', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', marginBottom: '16px' }}>
           صدر هذا التقرير، ولا يمكن تعديله.
         </div>
       )}
 
       {/* 2-Column Form Layout: Main evaluation forms (right) & Gauge card (left) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: '28px', alignItems: 'start' }}>
+      <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: '28px', alignItems: 'start' }}>
         {/* Main Evaluation Sections (names, order, items and ids come from the API) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {sections.map((sec) => {
@@ -301,7 +301,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
           {/* الملخص العام */}
           <div style={card}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
                 الملخص العام
               </h2>
               <span style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)', fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '12px' }}>
@@ -309,7 +309,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
               </span>
             </div>
 
-            <label htmlFor="report-summary" style={{ display: 'block', fontSize: '13px', color: '#64748b', fontWeight: '600', marginBottom: '6px' }}>
+            <label htmlFor="report-summary" style={{ display: 'block', fontSize: '13px', color: 'var(--text-muted)', fontWeight: '600', marginBottom: '6px' }}>
               ملخص للعميل
             </label>
             <textarea
@@ -322,13 +322,13 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
               onBlur={saveSummary}
               style={fieldStyle}
             />
-            <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>{summary.length} / {MAX_SUMMARY}</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-faint)', marginTop: '4px' }}>{summary.length} / {MAX_SUMMARY}</div>
           </div>
         </div>
 
         {/* Left Column: Score & Action Panel (stays under the 68px portal header while scrolling) */}
         <div style={{ position: 'sticky', top: '84px', maxHeight: 'calc(100vh - 100px)', overflowY: 'auto', ...card, padding: '24px', textAlign: 'center' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a', margin: '0 0 16px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 16px' }}>
             الدرجة العامة
           </h3>
 
@@ -344,41 +344,41 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
             justifyContent: 'center',
             margin: '0 auto 16px'
           }}>
-            <span style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', lineHeight: 1 }}>
+            <span style={{ fontSize: '32px', fontWeight: '900', color: 'var(--text-main)', lineHeight: 1 }}>
               {report.score ?? '—'}
             </span>
-            <span style={{ fontSize: '11px', color: '#64748b', fontWeight: '600' }}>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
               من 100
             </span>
           </div>
 
-          <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 16px', lineHeight: 1.4 }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 16px', lineHeight: 1.4 }}>
             تُحسب من تقييم العناصر. البند «غير موجود» لا يدخل في الحساب.
           </p>
 
           {/* Metrics (a report issued before the checklist has no items: count its sections) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px', marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: '8px' }}>
-              <span style={{ color: '#64748b' }}>{items.length ? 'العناصر المقيَّمة' : 'البنود المقيَّمة'}</span>
-              <span style={{ fontWeight: '700', color: '#0f172a' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>
+              <span style={{ color: 'var(--text-muted)' }}>{items.length ? 'العناصر المقيَّمة' : 'البنود المقيَّمة'}</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>
                 {items.length ? `${ratedItems} من ${items.length}` : `${ratedSections} من ${sections.length}`}
               </span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: '8px' }}>
-              <span style={{ color: '#64748b' }}>الصور المرفقة</span>
-              <span style={{ fontWeight: '700', color: '#0f172a' }}>{photoCount}</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>
+              <span style={{ color: 'var(--text-muted)' }}>الصور المرفقة</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{photoCount}</span>
             </div>
           </div>
 
           {error && (
-            <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '10px 12px', fontSize: '12px', textAlign: 'right', marginBottom: '12px', lineHeight: 1.6 }}>
+            <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '10px 12px', fontSize: '12px', textAlign: 'right', marginBottom: '12px', lineHeight: 1.6 }}>
               {error}
             </div>
           )}
 
           {/* What is still missing (the API's list) */}
           {!locked && (
-            <div style={{ textAlign: 'right', marginBottom: '16px', fontSize: '12px', backgroundColor: missing.length ? '#fffbeb' : '#e6f9f0', color: missing.length ? '#92400e' : '#15803d', borderRadius: '10px', padding: '10px 12px', lineHeight: 1.7 }}>
+            <div style={{ textAlign: 'right', marginBottom: '16px', fontSize: '12px', backgroundColor: missing.length ? 'var(--warning-bg)' : 'var(--success-bg)', color: missing.length ? 'var(--warning-text)' : 'var(--success-text)', borderRadius: '10px', padding: '10px 12px', lineHeight: 1.7 }}>
               {missing.length === 0 ? (
                 <strong>التقرير مكتمل وجاهز للإصدار.</strong>
               ) : (
@@ -396,8 +396,8 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
           {!locked && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {confirming ? (
-                <div style={{ border: '1px solid #fde68a', backgroundColor: '#fffbeb', borderRadius: '10px', padding: '12px', textAlign: 'right' }}>
-                  <p style={{ fontSize: '12px', color: '#92400e', margin: '0 0 10px', lineHeight: 1.6 }}>
+                <div style={{ border: '1px solid var(--warning-border)', backgroundColor: 'var(--warning-bg)', borderRadius: '10px', padding: '12px', textAlign: 'right' }}>
+                  <p style={{ fontSize: '12px', color: 'var(--warning-text)', margin: '0 0 10px', lineHeight: 1.6 }}>
                     بعد الإصدار يصل العميل إشعار، ولا يمكنك تعديل التقرير. هل تريد الإصدار؟
                   </p>
                   <div style={{ display: 'flex', gap: '8px' }}>
@@ -413,7 +413,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
                       type="button"
                       disabled={issuing}
                       onClick={() => setConfirming(false)}
-                      style={{ padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                      style={{ padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
                     >
                       تراجع
                     </button>
@@ -448,7 +448,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
                   padding: '10px',
                   borderRadius: '8px',
                   border: '1.5px solid var(--primary)',
-                  backgroundColor: '#ffffff',
+                  backgroundColor: 'var(--bg-card)',
                   color: 'var(--primary)',
                   fontSize: '14px',
                   fontWeight: '700',
@@ -458,7 +458,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
                 حفظ كمسودة
               </button>
 
-              <div aria-live="polite" style={{ fontSize: '12px', minHeight: '16px', color: saveState === 'error' ? '#b91c1c' : '#64748b' }}>
+              <div aria-live="polite" style={{ fontSize: '12px', minHeight: '16px', color: saveState === 'error' ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                 {saveState === 'saving' && 'جارٍ الحفظ…'}
                 {saveState === 'saved' && 'تم حفظ المسودة.'}
                 {saveState === 'error' && 'تعذّر الحفظ.'}
@@ -466,7 +466,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
             </div>
           )}
 
-          <p style={{ fontSize: '11px', color: '#94a3b8', margin: '14px 0 0', lineHeight: 1.4 }}>
+          <p style={{ fontSize: '11px', color: 'var(--text-faint)', margin: '14px 0 0', lineHeight: 1.4 }}>
             بعد الإصدار يصل العميل إشعار، ولا يمكنك تعديل التقرير.
           </p>
         </div>
@@ -475,7 +475,22 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
   );
 }
 
+// Shown when there is no report to write: no id in the address, or the inspection is not found / not started
+function NoReports() {
+  return (
+    <div style={{ maxWidth: '1060px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '40px 24px', textAlign: 'center' }}>
+      <p style={{ margin: '0 0 14px', color: 'var(--text-main)', fontSize: '16px', fontWeight: '700' }}>لا يوجد لديك أي تقارير أو فحوصات حالياً</p>
+      <Link to="/engineer/inspections" style={{ color: 'var(--primary-text)', fontWeight: '800', fontSize: '14px' }}>العودة إلى فحوصاتي</Link>
+    </div>
+  );
+}
+
 export default function WriteReport() {
+  const { id } = useParams();
+  return id ? <WriteReportForId /> : <NoReports />;
+}
+
+function WriteReportForId() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -503,7 +518,7 @@ export default function WriteReport() {
 
   if (loading) {
     return (
-      <div style={{ maxWidth: '1060px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+      <div style={{ maxWidth: '1060px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
         جارٍ تحميل التقرير…
       </div>
     );
@@ -511,20 +526,17 @@ export default function WriteReport() {
 
   if (result.error) {
     const err = result.error;
+    if (err.status === 404 || err.code === 'NOT_IN_PROGRESS') return <NoReports />;
     return (
-      <div role="alert" style={{ maxWidth: '1060px', backgroundColor: '#ffffff', border: '1px solid #fecaca', borderRadius: '16px', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+      <div role="alert" style={{ maxWidth: '1060px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--danger-border)', borderRadius: '16px', padding: '24px', color: 'var(--danger-text)', fontSize: '14px' }}>
         <p style={{ margin: '0 0 12px' }}>{reportErrorMessage(err)}</p>
-        {err.status === 404 || err.code === 'NOT_IN_PROGRESS' ? (
-          <Link to="/engineer/inspections" style={{ color: '#0d6e75', fontWeight: '700' }}>العودة إلى فحوصاتي</Link>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setReloadKey((k) => k + 1)}
-            style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
-          >
-            إعادة المحاولة
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setReloadKey((k) => k + 1)}
+          style={{ color: 'var(--primary-text)', border: '1.5px solid var(--primary)', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
+        >
+          إعادة المحاولة
+        </button>
       </div>
     );
   }

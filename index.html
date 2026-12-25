@@ -14,9 +14,7 @@
       try {
         var t = localStorage.getItem('tafaqqad_theme');
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        var p = location.pathname;
-        var lightOnly = /^\/(admin|engineer)(\/|$)|^\/company\/(dashboard|orders|prices|schedule|engineers|reviews|account|profile|info|add-engineer)(\/|$)/.test(p);
-        document.documentElement.dataset.theme = lightOnly ? 'light' : t;
+        document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
   </head>

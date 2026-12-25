@@ -44,23 +44,23 @@ export default function AddEngineer() {
     <div style={{ maxWidth: '840px' }}>
       {/* Header */}
       <div style={{ marginBottom: '32px' }}>
-        <h1 style={{ fontSize: '30px', fontWeight: '800', color: '#0f172a', margin: '0 0 8px' }}>
+        <h1 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 8px' }}>
           إضافة مهندس
         </h1>
-        <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
           المهندس بيشتغل تحت مكتبك وبتظهر أسماؤهم على التقارير.
         </p>
       </div>
 
       {/* Form Card */}
       <div style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--bg-card)',
         borderRadius: '20px',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--border-color)',
         padding: '36px 40px',
         boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
       }}>
-        <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', marginBottom: '20px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '20px' }}>
           إضافة مهندس جديد
         </h2>
 
@@ -85,8 +85,8 @@ export default function AddEngineer() {
               width: '60px',
               height: '60px',
               borderRadius: '50%',
-              backgroundColor: '#e6f7f0',
-              color: '#059669',
+              backgroundColor: 'var(--success-bg)',
+              color: 'var(--success-text)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -95,10 +95,10 @@ export default function AddEngineer() {
             }}>
               ✓
             </div>
-            <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '6px' }}>
               تم إنشاء حساب المهندس {created.engineer.fullName}
             </h3>
-            <p style={{ color: created.emailSent ? '#64748b' : '#b45309', fontSize: '14px', marginBottom: '20px' }}>
+            <p style={{ color: created.emailSent ? 'var(--text-muted)' : 'var(--warning-text)', fontSize: '14px', marginBottom: '20px' }}>
               {created.emailSent
                 ? `أرسلنا رابط التفعيل إلى ${created.engineer.email}، وهو صالح لمدة 48 ساعة.`
                 : 'تعذّر إرسال رابط التفعيل. استخدم «إعادة إرسال الرابط» من صفحة الملف.'}
@@ -109,7 +109,7 @@ export default function AddEngineer() {
                 العودة للمهندسين
               </button>
               <button type="button" onClick={addAnother}
-                style={{ backgroundColor: '#ffffff', color: '#475569', border: '1px solid #cbd5e1', padding: '10px 24px', borderRadius: '10px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
+                style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', border: '1px solid var(--border-strong)', padding: '10px 24px', borderRadius: '10px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
                 إضافة مهندس آخر
               </button>
             </div>
@@ -119,7 +119,7 @@ export default function AddEngineer() {
             <EngineerFields values={form} onChange={changeField} withEmail />
 
             {error && (
-              <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '12px 14px', fontSize: '13px' }}>
+              <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '12px 14px', fontSize: '13px' }}>
                 {error}
               </div>
             )}
@@ -148,9 +148,9 @@ export default function AddEngineer() {
                 type="button"
                 onClick={() => navigate('/company/engineers')}
                 style={{
-                  backgroundColor: '#ffffff',
-                  color: '#475569',
-                  border: '1px solid #cbd5e1',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-sub)',
+                  border: '1px solid var(--border-strong)',
                   padding: '12px 24px',
                   borderRadius: '10px',
                   fontSize: '15px',

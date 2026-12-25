@@ -100,7 +100,7 @@ function ProfileHeader({ profile, onChange }) {
   return (
     <div style={{ ...card, display: 'flex', alignItems: 'center', gap: '24px', flexWrap: 'wrap', marginBottom: '20px' }}>
       {picked && <AvatarCropper file={picked} onCancel={() => setPicked(null)} onConfirm={upload} />}
-      <Avatar user={user} size={96} style={{ fontSize: '38px', border: '3px solid #e0f0f2' }} />
+      <Avatar user={user} size={96} style={{ fontSize: '38px', border: '3px solid var(--primary-border)' }} />
 
       <div style={{ flex: 1, minWidth: '220px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '4px' }}>

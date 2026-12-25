@@ -5,6 +5,7 @@ import { profilePath, ROLE_LABEL, syncSavedUser } from '../api/profile';
 import Avatar from './Avatar';
 import NotificationBell from './NotificationBell';
 import { useTheme } from '../hooks/useTheme';
+import ConfirmDialog from './ConfirmDialog';
 import { useCompare } from '../hooks/useCompare';
 import './Navbar.css';
 
@@ -47,6 +48,17 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [user, setUser] = useState(getUser());
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu
+
+  // the page behind the open mobile menu doesn't scroll
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    // html is the page's scroller (responsive.css), so lock it as well as the body
+    const root = document.documentElement;
+    const was = [root.style.overflow, document.body.style.overflow];
+    root.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => { root.style.overflow = was[0]; document.body.style.overflow = was[1]; };
+  }, [menuOpen]);
   const [userOpen, setUserOpen] = useState(false); // user dropdown
   const [bellOpen, setBellOpen] = useState(false); // notifications menu
   const [scrolled, setScrolled] = useState(false);
@@ -105,7 +117,10 @@ export default function Navbar() {
 
   const closeBell = useCallback(() => setBellOpen(false), []);
 
+  const [confirmLogout, setConfirmLogout] = useState(false);
+
   const handleLogout = () => {
+    setConfirmLogout(false);
     clearSession();
     setUser(null);
     setUserOpen(false);
@@ -132,6 +147,17 @@ export default function Navbar() {
       onFocusCapture={() => setHidden(false)}
     >
       <div className="tq-nav__inner">
+        {/* Mobile menu button: on the far right, before the logo */}
+        <button
+          type="button"
+          className="tq-nav__burger"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+        >
+          <MenuIcon open={menuOpen} />
+        </button>
+
         {/* Logo (right side, RTL) */}
         <Link to="/" className="tq-nav__brand" aria-label="تفقد - الصفحة الرئيسية">
           <img src="/tafaqqad-logo.svg" alt="تفقد" />
@@ -211,7 +237,7 @@ export default function Navbar() {
                       <span className="tq-switch" aria-hidden="true"><span className="tq-switch__knob" /></span>
                     </button>
                   )}
-                  <button type="button" role="menuitem" className="tq-user__item is-danger" onClick={handleLogout}>
+                  <button type="button" role="menuitem" className="tq-user__item is-danger" onClick={() => { setUserOpen(false); setConfirmLogout(true); }}>
                     تسجيل الخروج
                   </button>
                 </div>
@@ -238,17 +264,17 @@ export default function Navbar() {
             </button>
           )}
 
-          <button
-            type="button"
-            className="tq-nav__burger"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-          >
-            <MenuIcon open={menuOpen} />
-          </button>
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmLogout}
+        title="تسجيل الخروج"
+        message="هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟"
+        confirmLabel="تسجيل الخروج"
+        cancelLabel="البقاء"
+        onConfirm={handleLogout}
+        onCancel={() => setConfirmLogout(false)}
+      />
     </header>
   );
 }

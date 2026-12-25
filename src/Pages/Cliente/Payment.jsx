@@ -176,7 +176,7 @@ export default function Payment() {
         )}
 
         {!error && b && !paid && b.canPay && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '28px', alignItems: 'start' }}>
+          <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '28px', alignItems: 'start' }}>
             {/* Form Column on Right (Child 1 in RTL) matching 12 Payment.png */}
             <div style={{ ...panel, padding: '32px' }}>
               <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '8px', textAlign: 'right' }}>

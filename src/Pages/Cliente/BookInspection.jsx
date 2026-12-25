@@ -268,7 +268,7 @@ export default function BookInspection() {
     const openDayNames = office.workingHours.filter((h) => !h.isClosed).length;
 
     content = (
-      <form onSubmit={handleSubmit} noValidate style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '28px', alignItems: 'start' }}>
+      <form onSubmit={handleSubmit} noValidate className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '28px', alignItems: 'start' }}>
         {/* Main Form Cards on Right (Child 1 in RTL) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Card 1: بيانات العقار */}
@@ -279,7 +279,7 @@ export default function BookInspection() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {/* Row 1: property type (the office's price per m²) and area */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <div>
                   <label style={labelStyle}>نوع العقار</label>
                   <select value={selectedPrice ? propertyType : ''} onChange={(e) => setPropertyType(e.target.value)} style={inputStyle}>
@@ -298,7 +298,7 @@ export default function BookInspection() {
               {!isLand && (
                 <>
                   {/* Row 2 */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div>
                       <label style={labelStyle}>رقم الطابق <span style={{ fontWeight: 400 }}>(اختياري)</span></label>
                       <input type="number" inputMode="numeric" placeholder="3" value={floor}
@@ -312,7 +312,7 @@ export default function BookInspection() {
                   </div>
 
                   {/* Row 3 */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div>
                       <label style={labelStyle}>عمر البناء (سنة) <span style={{ fontWeight: 400 }}>(اختياري)</span></label>
                       <input type="number" inputMode="numeric" min="0" placeholder="20" value={buildingAge}
@@ -389,7 +389,7 @@ export default function BookInspection() {
               {selectedDate && (
                 <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
                   <legend style={{ ...labelStyle, padding: 0 }}>فترة الفحص</legend>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     {slots.map((s) => {
                       const chosen = s.value === selectedSlot;
                       return (

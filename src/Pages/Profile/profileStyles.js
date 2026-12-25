@@ -24,7 +24,7 @@ export const errorBox = {
 };
 
 export const successBox = {
-  backgroundColor: 'var(--success-bg)', border: '1px solid #bbf0d3', color: 'var(--success-text)', borderRadius: '8px',
+  backgroundColor: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)', borderRadius: '8px',
   padding: '10px 14px', fontSize: '13px', fontWeight: '600', marginBottom: '16px',
 };
 

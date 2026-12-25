@@ -81,7 +81,7 @@ export default function LocationPicker({ value, onChange }) {
             إزالة الدبوس
           </button>
         )}
-        <span style={{ fontSize: '12px', color: value ? '#047857' : 'var(--text-muted)' }}>
+        <span style={{ fontSize: '12px', color: value ? 'var(--success-text)' : 'var(--text-muted)' }}>
           {value ? 'تم تحديد الموقع. يمكنك سحب الدبوس لتعديله.' : 'اضغط على الخريطة لوضع الدبوس.'}
         </span>
       </div>

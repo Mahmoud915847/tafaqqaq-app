@@ -142,7 +142,7 @@ export default function RegisterCompany() {
           )}
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={row}>
+            <div className="tq-r-two" style={row}>
               <div>
                 <label style={labelStyle}>اسم الشركة أو المكتب</label>
                 <input type="text" required placeholder="مثال: مكتب الأفق الهندسي" value={companyName} onChange={(e) => setCompanyName(e.target.value)} style={inputStyle} />
@@ -153,14 +153,14 @@ export default function RegisterCompany() {
               </div>
             </div>
 
-            <div style={row}>
+            <div className="tq-r-two" style={row}>
               <div>
                 <label style={labelStyle}>رقم ترخيص المكتب (نقابة المهندسين)</label>
                 <input type="text" required placeholder="XXXX" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} style={ltrInput} />
               </div>
               <div>
                 <label style={labelStyle}>المدينة</label>
-                <select required value={city} onChange={(e) => setCity(e.target.value)} style={{ ...inputStyle, color: city ? '#1e293b' : 'var(--text-faint)' }}>
+                <select required value={city} onChange={(e) => setCity(e.target.value)} style={{ ...inputStyle, color: city ? 'var(--text-main)' : 'var(--text-faint)' }}>
                   <option value="">اختر المدينة</option>
                   <option value="عمّان">عمّان</option>
                   <option value="إربد">إربد</option>
@@ -172,7 +172,7 @@ export default function RegisterCompany() {
               </div>
             </div>
 
-            <div style={row}>
+            <div className="tq-r-two" style={row}>
               <div>
                 <label style={labelStyle}>اسم الشخص المسؤول</label>
                 <input type="text" required placeholder="الاسم الكامل" value={contactName} onChange={(e) => setContactName(e.target.value)} style={inputStyle} />
@@ -193,7 +193,7 @@ export default function RegisterCompany() {
               <textarea rows={3} placeholder="سنة التأسيس، التخصصات، نوع العقارات التي تفحصها" value={description} onChange={(e) => setDescription(e.target.value)} style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }} />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '4px' }}>
+            <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '4px' }}>
               <FileBox label="ارفع صورة الترخيص" hint="JPG أو PNG أو PDF، حتى 5 ميغابايت" accept=".jpg,.jpeg,.png,.pdf" file={licenseFile} onPick={setLicenseFile} required />
               <FileBox label="ارفع السجل التجاري" hint="JPG أو PNG أو PDF، حتى 5 ميغابايت" accept=".jpg,.jpeg,.png,.pdf" file={crFile} onPick={setCrFile} required />
               <FileBox label="ارفع شعار الشركة (اختياري)" hint="PNG أو JPG، حتى 5 ميغابايت" accept=".jpg,.jpeg,.png" file={logoFile} onPick={setLogoFile} full />

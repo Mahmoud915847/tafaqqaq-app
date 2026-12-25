@@ -23,11 +23,11 @@ const toForm = (schedule) => ({
 });
 
 const inputStyle = {
-  padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1',
-  fontSize: '14px', outline: 'none', backgroundColor: '#fff'
+  padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)',
+  fontSize: '14px', outline: 'none', backgroundColor: 'var(--bg-card)'
 };
 const gridStyle = { display: 'grid', gridTemplateColumns: '100px 90px 1fr 1fr', gap: '12px', alignItems: 'center' };
-const labelStyle = { fontSize: '12px', fontWeight: '600', color: '#64748b' };
+const labelStyle = { fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' };
 
 // Returns an Arabic message for the first problem, or '' when the schedule is valid
 function findProblem({ capacity, days }) {
@@ -124,20 +124,20 @@ export default function OfficeScheduleCard() {
 
   return (
     <div style={{
-      backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0',
+      backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)',
       padding: '28px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
     }}>
-      <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '20px' }}>
+      <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '20px' }}>
         ساعات العمل والسعة اليومية
       </h2>
 
-      {loading && <p style={{ fontSize: '13px', color: '#64748b' }}>جارٍ تحميل ساعات العمل…</p>}
+      {loading && <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>جارٍ تحميل ساعات العمل…</p>}
 
       {loadError && (
-        <div role="alert" style={{ fontSize: '13px', color: '#b91c1c' }}>
+        <div role="alert" style={{ fontSize: '13px', color: 'var(--danger-text)' }}>
           <p style={{ margin: '0 0 12px' }}>{portalErrorMessage(loadError)}</p>
           <button type="button" onClick={() => setReloadKey((k) => k + 1)}
-            style={{ color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: '#fff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}>
+            style={{ color: 'var(--primary)', border: '1.5px solid var(--primary)', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}>
             إعادة المحاولة
           </button>
         </div>
@@ -145,7 +145,7 @@ export default function OfficeScheduleCard() {
 
       {ready && (
         <form onSubmit={handleSave} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px', fontSize: '14px', color: '#1e293b' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px', fontSize: '14px', color: 'var(--text-main)' }}>
             <span>السعة اليومية (عدد الفحوصات في اليوم)</span>
             <input type="number" inputMode="numeric" min={MIN_CAPACITY} max={MAX_CAPACITY} value={form.capacity}
               onChange={(e) => change({ ...form, capacity: e.target.value })}
@@ -164,7 +164,7 @@ export default function OfficeScheduleCard() {
             const timeStyle = { ...inputStyle, width: '100%', opacity: day.isClosed ? 0.45 : 1 };
             return (
               <div key={day.weekday} data-testid={`day-${day.weekday}`} style={gridStyle}>
-                <span style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a' }}>{name}</span>
+                <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{name}</span>
                 <input type="checkbox" aria-label={`${name} مفتوح`} checked={!day.isClosed}
                   onChange={(e) => toggleDay(day, e.target.checked)}
                   style={{ width: '16px', height: '16px', accentColor: '#0d6e75', justifySelf: 'start' }} />
@@ -179,12 +179,12 @@ export default function OfficeScheduleCard() {
           })}
 
           {saveError && (
-            <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
+            <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
               {saveError}
             </div>
           )}
           {saved && (
-            <div role="status" style={{ backgroundColor: '#e6f7f0', color: '#047857', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
+            <div role="status" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px' }}>
               تم حفظ ساعات العمل والسعة.
             </div>
           )}

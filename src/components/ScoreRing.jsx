@@ -36,7 +36,7 @@ export default function ScoreRing({ score }) {
   return (
     <div role="img" aria-label={`${score} من 100`} style={{ position: 'relative', width: '74px', height: '74px', flexShrink: 0 }}>
       <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
-        <circle cx="37" cy="37" r={RADIUS} fill="none" stroke="#e2e8f0" strokeWidth="5" />
+        <circle cx="37" cy="37" r={RADIUS} fill="none" stroke="var(--border-color)" strokeWidth="5" />
         {value > 0 && (
           <circle
             cx="37"
