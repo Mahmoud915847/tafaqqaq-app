@@ -48,6 +48,7 @@ import AdminRequests from './Pages/admin/AdminRequests';
 import AdminRequestDetails from './Pages/admin/AdminRequestDetails';
 import AdminOffices from './Pages/admin/AdminOffices';
 import AdminReviews from './Pages/admin/AdminReviews';
+import AdminCommission from './Pages/admin/AdminCommission';
 import ProfilePage from './Pages/Profile/ProfilePage';
 import Notifications from './Pages/Cliente/Notifications';
 import RequireRole from './components/RequireRole';
@@ -125,6 +126,7 @@ function App() {
             <Route path="/admin/request/:id" element={<AdminRequestDetails />} />
             <Route path="/admin/offices" element={<AdminOffices />} />
             <Route path="/admin/reviews" element={<AdminReviews />} />
+            <Route path="/admin/commission" element={<AdminCommission />} />
             <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
             <Route path="/admin/account" element={<ProfilePage portal />} />
           </Route>

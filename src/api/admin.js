@@ -88,7 +88,15 @@ export function listAuditActions() {
   return api('/admin/audit-logs/actions');
 }
 
+// GET /admin/commission?from=yyyy-MM-dd&to=   (days in Amman, both included; they filter "earned" and "offices" only)
+// -> { currentPercent, from, to, earned: totals, pending: totals, offices: [{ officeId, officeName, ...totals }] }
+// totals = { bookings, collected (paid - refunded), commission, officeNet }
+export function getCommission(filters) {
+  return api(`/admin/commission${query(filters)}`);
+}
+
 export function adminErrorMessage(err) {
+  if (err?.code === 'INVALID_PERIOD') return 'تاريخ البداية يجب أن يسبق تاريخ النهاية.';
   if (err?.code === 'OFFICE_HAS_ACTIVE_WORK') {
     return 'لا يمكن إيقاف هذا المكتب الآن: لديه فحوصات مدفوعة لم تكتمل. انتظر حتى تكتمل ثم حاول من جديد.';
   }

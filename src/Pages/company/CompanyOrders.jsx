@@ -348,6 +348,12 @@ function OrderPanel({ order, engineers, onDone, onReload }) {
                 value={`${paymentStatusLabel(order.payment.status)} · ${formatPrice(order.payment.amount)}${order.payment.paidAt ? ` · ${formatUtcDate(order.payment.paidAt)}` : ''}`}
               />
             )}
+            {order.payment?.commissionPercent > 0 && (
+              <>
+                <InfoRow label={`عمولة المنصة (${order.payment.commissionPercent}%)`} value={formatPrice(order.payment.commissionAmount)} />
+                <InfoRow label="صافي المكتب" value={formatPrice(order.payment.netAmount)} />
+              </>
+            )}
             {order.report && (
               <InfoRow
                 label="التقرير"

@@ -10,6 +10,7 @@ const SECTIONS = [
     links: [
       { label: 'المكاتب', path: '/admin/offices', icon: 'office' },
       { label: 'التقييمات', path: '/admin/reviews', icon: 'star' },
+      { label: 'عمولة المنصة', path: '/admin/commission', icon: 'prices' },
       { label: 'سجل التغييرات', path: '/admin/audit-log', icon: 'log' },
     ],
   },
