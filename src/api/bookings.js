@@ -4,7 +4,7 @@ import { formatPrice } from './offices';
 // ---------- client bookings API ----------
 
 // POST /client/bookings (Client only)
-// body: { officeId, propertyType, scheduledDate: 'yyyy-MM-dd', property: {...} }
+// body: { officeId, propertyType, scheduledDate: 'yyyy-MM-dd', timeSlot: 'Morning' | 'Afternoon', property: {...} }
 // 201 -> { id, status, scheduledDate, initialPrice (price per m² × area, calculated by the server), pricePerM2, areaM2,
 //          officeName, propertyType, emailSent, message }
 export function createBooking(body) {
@@ -67,9 +67,16 @@ const BADGES = {
   grey: { bg: '#f1f5f9', color: '#475569' },
 };
 
+// True when the system closed the booking because nobody replied in time (details only: it needs the history)
+export function isTimedOut({ status, history }) {
+  return (status === 'Rejected' || status === 'Cancelled') && history?.at(-1)?.changedBy === 'System';
+}
+
 // Arabic label + colours of one booking (a list item or the details). An expired booking is "منتهي".
-export function clientStatusBadge({ status, isExpired }) {
+export function clientStatusBadge(booking) {
+  const { status, isExpired } = booking;
   if (isExpired) return { text: 'منتهي', ...BADGES.grey };
+  if (isTimedOut(booking)) return { text: 'انتهت المهلة', ...BADGES.grey };
   switch (status) {
     case 'Requested':
     case 'Accepted': return { text: 'بانتظار رد الشركة', ...BADGES.blue };
@@ -97,7 +104,16 @@ export const HISTORY_LABELS = {
   Cancelled: 'أُلغي الطلب',
 };
 
-export const ROLE_LABELS = { Client: 'العميل', Office: 'الشركة', Engineer: 'المهندس', Admin: 'إدارة المنصة' };
+// The title of a history row. A row made by the system means the time to reply ran out.
+export function historyLabel({ toStatus, changedBy }) {
+  if (changedBy === 'System') {
+    if (toStatus === 'Rejected') return 'انتهت المهلة بدون رد من الشركة';
+    if (toStatus === 'Cancelled') return 'انتهت المهلة بدون موافقة العميل أو الدفع';
+  }
+  return HISTORY_LABELS[toStatus] ?? toStatus;
+}
+
+export const ROLE_LABELS = { Client: 'العميل', Office: 'الشركة', Engineer: 'المهندس', Admin: 'إدارة المنصة', System: 'النظام' };
 
 export const PAYMENT_METHOD_LABELS = { card: 'بطاقة', cliq: 'CliQ' };
 
@@ -126,7 +142,7 @@ export const CANCELLED_BY_LABELS = { Client: 'أنت', Office: 'الشركة' };
 // anything else is text the user or the office typed (a reason), shown as it is.
 export function historyNote(item) {
   const note = item.note?.trim();
-  if (!note) return '';
+  if (!note || item.changedBy === 'System') return '';   // historyLabel already says it
   if (note === 'The office was suspended by the platform.') return 'أُلغي الطلب لأن المكتب أُوقف من إدارة المنصة.';
   let m = /^Paid ([\d.]+) JOD by (.+)$/.exec(note);
   if (m) return `المبلغ ${formatPrice(Number(m[1]))} عبر ${PAYMENT_METHOD_LABELS[m[2]] ?? m[2]}`;
@@ -172,6 +188,37 @@ export function formatBookingDate(iso) {
   if (!iso) return '';
   const [y, m, d] = iso.split('-').map(Number);
   return arabicDay.format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+// ---------- time slots ----------
+
+// The two parts of the day (same hours as the backend's TimeSlots)
+export const TIME_SLOTS = [
+  { value: 'Morning', label: 'صباحاً', hours: 'من 9 إلى 1' },
+  { value: 'Afternoon', label: 'مساءً', hours: 'من 1 إلى 5' },
+];
+
+export function timeSlotLabel(value) {
+  const slot = TIME_SLOTS.find((s) => s.value === value);
+  return slot ? `${slot.label} (${slot.hours})` : '';
+}
+
+// The day and the slot of a booking: "الأحد، 29 نوفمبر · صباحاً (من 9 إلى 1)". Older bookings have no slot.
+export function formatAppointment({ scheduledDate, timeSlot }) {
+  const slot = timeSlotLabel(timeSlot);
+  return slot ? `${formatBookingDate(scheduledDate)} · ${slot}` : formatBookingDate(scheduledDate);
+}
+
+// The slots the office is open in on this day (same rule as the backend: open for at least a part of the slot)
+export function openTimeSlots(workingHours, iso) {
+  if (!iso) return [];
+  const [y, m, d] = iso.split('-').map(Number);
+  const weekday = WEEKDAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const day = (workingHours ?? []).find((h) => h.weekday === weekday && !h.isClosed);
+  if (!day) return [];
+  return TIME_SLOTS.filter((s) => (s.value === 'Morning'
+    ? !day.openTime || day.openTime < '13:00'
+    : !day.closeTime || day.closeTime > '13:00'));
 }
 
 // Timestamps (createdAt, history, paidAt, issuedAt) are UTC without a "Z": show them in Amman time
@@ -284,6 +331,8 @@ export function bookingErrorMessage(err) {
     case 'DATE_TOO_SOON': return 'اختر تاريخاً يبدأ من الغد.';
     case 'DATE_TOO_FAR': return `يمكنك الحجز حتى ${MAX_DAYS_AHEAD} يوماً من اليوم فقط.`;
     case 'OFFICE_CLOSED': return 'الشركة لا تعمل في هذا اليوم. حدّثنا أيام الدوام، اختر يوماً آخر.';
+    case 'SLOT_CLOSED': return 'الشركة لا تعمل في هذه الفترة. حدّثنا ساعات الدوام، اختر الفترة الأخرى.';
+    case 'INVALID_TIME_SLOT': return 'اختر فترة الفحص: صباحاً أو مساءً.';
     case 'TOO_MANY_OPEN_BOOKINGS': return `لديك ${MAX_OPEN_BOOKINGS} طلبات مفتوحة. أكمل أحدها أو ألغه قبل طلب جديد.`;
     case 'DUPLICATE_BOOKING': return 'لديك طلب مفتوح مع هذه الشركة في نفس اليوم.';
     case 'FULLY_BOOKED': return 'الشركة محجوزة بالكامل في هذا اليوم. اختر يوماً آخر.';

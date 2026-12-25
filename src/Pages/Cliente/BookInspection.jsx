@@ -8,6 +8,7 @@ import { isAllowedMapLink, LOCATION_URL_MAX, LOCATION_LINK_MESSAGE, LOCATION_REQ
 import { getOffice, formatPrice, formatPricePerM2, totalPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
 import {
   createBooking, bookableDates, formatBookingDate, bookingNumber, bookingErrorMessage, MAX_DAYS_AHEAD,
+  formatAppointment, openTimeSlots,
 } from '../../api/bookings';
 
 // Leaflet is loaded only when this page opens, not with the rest of the app
@@ -94,6 +95,7 @@ export default function BookInspection() {
   const [pin, setPin] = useState(null);            // { lat, lng } chosen on the map, or null
   const [locationUrl, setLocationUrl] = useState('');
   const [date, setDate] = useState('');
+  const [timeSlot, setTimeSlot] = useState('');     // 'Morning' | 'Afternoon'
   const [fullDates, setFullDates] = useState([]);   // days the backend said are FULLY_BOOKED
 
   const [formError, setFormError] = useState('');
@@ -106,6 +108,9 @@ export default function BookInspection() {
   // live preview of the starting price (the server calculates the real one)
   const previewTotal = selectedPrice ? totalPrice(selectedPrice.pricePerM2, area) : null;
   const selectedDate = dates.some((d) => d.value === date) && !fullDates.includes(date) ? date : '';
+  // Only the parts of the day the office works in. With one option there is nothing to choose.
+  const slots = openTimeSlots(office?.workingHours, selectedDate);
+  const selectedSlot = slots.length === 1 ? slots[0].value : (slots.find((s) => s.value === timeSlot)?.value ?? '');
   const isLand = selectedPrice?.propertyType === 'Land';
 
   const validate = () => {
@@ -129,6 +134,7 @@ export default function BookInspection() {
     if (!pin && !locationUrl.trim()) return LOCATION_REQUIRED_MESSAGE;
     if (locationUrl.trim() && !isAllowedMapLink(locationUrl)) return LOCATION_LINK_MESSAGE;
     if (!selectedDate) return 'اختر تاريخ الفحص.';
+    if (!selectedSlot) return 'اختر فترة الفحص: صباحاً أو مساءً.';
     return { values, cleanAddress };
   };
 
@@ -146,6 +152,7 @@ export default function BookInspection() {
       officeId: office.id,
       propertyType: selectedPrice.propertyType,
       scheduledDate: selectedDate,
+      timeSlot: selectedSlot,
       property: {
         areaM2: values.areaM2,
         floor: isLand ? null : values.floor,
@@ -175,7 +182,7 @@ export default function BookInspection() {
       setFormError(bookingErrorMessage(err));
       if (err.code === 'FULLY_BOOKED') setFullDates((list) => [...list, selectedDate]);
       // prices or hours changed since the page loaded: load the office again
-      if (err.code === 'PRICE_NOT_FOUND' || err.code === 'OFFICE_CLOSED') setReloadKey((k) => k + 1);
+      if (['PRICE_NOT_FOUND', 'OFFICE_CLOSED', 'SLOT_CLOSED'].includes(err.code)) setReloadKey((k) => k + 1);
     } finally {
       setSubmitting(false);
     }
@@ -216,7 +223,7 @@ export default function BookInspection() {
             ['الشركة', booking.officeName],
             ['العقار', `${propertyTypeLabel(booking.propertyType)} · ${booking.areaM2} م²`],
             ['سعر المتر المربع', formatPricePerM2(booking.pricePerM2)],
-            ['موعد الفحص', formatBookingDate(booking.scheduledDate)],
+            ['موعد الفحص', formatAppointment(booking)],
             ['السعر المبدئي', formatPrice(booking.initialPrice)],
             ['الحالة', 'بانتظار رد الشركة'],
           ].map(([k, v]) => (
@@ -378,6 +385,33 @@ export default function BookInspection() {
                   من الغد حتى {MAX_DAYS_AHEAD} يوماً، وفقط في أيام دوام الشركة ({openDayNames} أيام بالأسبوع).
                 </div>
               </div>
+
+              {selectedDate && (
+                <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+                  <legend style={{ ...labelStyle, padding: 0 }}>فترة الفحص</legend>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                    {slots.map((s) => {
+                      const chosen = s.value === selectedSlot;
+                      return (
+                        <label key={s.value} style={{
+                          display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '10px', cursor: 'pointer',
+                          border: `1.5px solid ${chosen ? '#0d6e75' : '#cbd5e1'}`, backgroundColor: chosen ? '#e0f0f2' : '#ffffff',
+                        }}>
+                          <input type="radio" name="timeSlot" value={s.value} checked={chosen} onChange={() => setTimeSlot(s.value)}
+                            style={{ width: '16px', height: '16px', accentColor: '#0d6e75' }} />
+                          <span>
+                            <span style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#0c232f' }}>{s.label}</span>
+                            <span style={{ fontSize: '12px', color: '#64748b' }}>{s.hours}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {slots.length === 1 && (
+                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px' }}>الشركة تعمل في هذه الفترة فقط في اليوم المختار.</div>
+                  )}
+                </fieldset>
+              )}
             </div>
           </div>
         </div>
@@ -411,7 +445,7 @@ export default function BookInspection() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
               <span style={{ color: '#64748b' }}>الموعد</span>
-              <span style={{ fontWeight: '600', color: '#0c232f' }}>{selectedDate ? formatBookingDate(selectedDate) : '—'}</span>
+              <span style={{ fontWeight: '600', color: '#0c232f' }}>{selectedDate ? formatAppointment({ scheduledDate: selectedDate, timeSlot: selectedSlot }) : '—'}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ color: '#64748b' }}>سعر الفحص المبدئي</span>

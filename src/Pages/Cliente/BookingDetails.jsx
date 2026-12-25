@@ -7,8 +7,8 @@ import ReviewCard from '../../components/ReviewCard';
 import LocationView from '../../components/LocationView';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
-  getMyBooking, approvePrice, cancelBooking, clientStatusBadge, bookingNumber, formatBookingDate,
-  formatUtcDate, formatUtcDateTime, HISTORY_LABELS, ROLE_LABELS, historyNote, paymentStatusLabel,
+  getMyBooking, approvePrice, cancelBooking, clientStatusBadge, bookingNumber, formatAppointment,
+  formatUtcDate, formatUtcDateTime, historyLabel, isTimedOut, ROLE_LABELS, historyNote, paymentStatusLabel,
   bookingLoadErrorMessage, bookingActionErrorMessage, refundPreviewText, CANCELLED_BY_LABELS,
 } from '../../api/bookings';
 
@@ -41,7 +41,7 @@ function Step({ index, step, entry, active, rejected }) {
     <div style={{ ...card, padding: '16px 10px', textAlign: 'center', borderRadius: '12px', border: active ? '2px solid #0d6e75' : '1px solid #e2e8f0' }}>
       <div style={bubble}>{content}</div>
       <div style={{ fontSize: '13px', fontWeight: '700', color: active ? '#0d6e75' : done ? '#0c232f' : '#64748b', marginBottom: '3px' }}>
-        {rejected ? 'رفضت الشركة' : step.label}
+        {rejected ? (entry.changedBy === 'System' ? 'لم تردّ الشركة' : 'رفضت الشركة') : step.label}
       </div>
       <div style={{ fontSize: '11px', color: active ? '#b45309' : '#64748b', fontWeight: active ? '700' : '400' }}>
         {done ? formatUtcDate(entry.changedAt) : active ? step.waiting : '—'}
@@ -262,7 +262,7 @@ export default function BookingDetails() {
           )}
                     {b.rejectionReason && (
             <div style={{ backgroundColor: '#fee2e2', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: '#991b1b', lineHeight: 1.6 }}>
-              سبب رفض الشركة للطلب: {b.rejectionReason}
+              {isTimedOut(b) ? 'انتهت المهلة' : 'سبب رفض الشركة للطلب'}: {b.rejectionReason}
               {b.canRebook && (
                 <div style={{ marginTop: '12px' }}>
                   <button
@@ -287,6 +287,11 @@ export default function BookingDetails() {
                 <div style={{ fontWeight: '700', color: '#334155' }}>
                   ألغى المكتب الموعد{b.cancellationReason ? `: ${b.cancellationReason}` : ''}
                 </div>
+              ) : b.cancelledBy === 'System' ? (
+                <>
+                  <div style={{ fontWeight: '700', color: '#334155' }}>انتهت المهلة، فأُلغي الحجز تلقائياً.</div>
+                  {b.cancellationReason && <div>{b.cancellationReason} لم يُخصم أي مبلغ.</div>}
+                </>
               ) : (
                 <>
                   <div style={{ fontWeight: '700', color: '#334155' }}>ألغى الحجز: {CANCELLED_BY_LABELS[b.cancelledBy] ?? b.cancelledBy}</div>
@@ -468,7 +473,7 @@ export default function BookingDetails() {
               {b.property.bathrooms != null && <InfoRow label="الحمامات" value={b.property.bathrooms} />}
               <InfoRow label="موقف سيارات" value={yesNo(b.property.hasParking)} />
               <InfoRow label="مصعد" value={yesNo(b.property.hasElevator)} />
-              <InfoRow label="الموعد" value={formatBookingDate(b.scheduledDate)} />
+              <InfoRow label="الموعد" value={formatAppointment(b)} />
               <InfoRow label="تاريخ الطلب" value={formatUtcDateTime(b.createdAt)} />
               <LocationView lat={b.property.lat} lng={b.property.lng} locationUrl={b.property.locationUrl} />
             </div>
@@ -524,7 +529,7 @@ export default function BookingDetails() {
               >
                 <div>
                   <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
-                    {HISTORY_LABELS[h.toStatus] ?? h.toStatus}
+                    {historyLabel(h)}
                     <span style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', marginInlineStart: '10px' }}>
                       ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
                     </span>

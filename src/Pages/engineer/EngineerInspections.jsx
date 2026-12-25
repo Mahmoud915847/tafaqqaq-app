@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getUser } from '../../api/client';
 import { propertyTypeLabel } from '../../api/offices';
 import LocationView from '../../components/LocationView';
-import { formatBookingDate, bookingNumber } from '../../api/bookings';
+import { formatAppointment, bookingNumber } from '../../api/bookings';
 import {
   ENGINEER_TABS, listInspections, startInspection, inspectionsLoadErrorMessage, startErrorMessage,
 } from '../../api/engineerInspections';
@@ -204,7 +204,7 @@ export default function EngineerInspections() {
                     </span>
                   </h3>
                   <p style={{ fontSize: '14px', color: '#64748b', margin: 0 }}>
-                    {formatBookingDate(item.scheduledDate)} · {item.clientName}
+                    {formatAppointment(item)} · {item.clientName}
                     {item.clientPhone ? ` (${item.clientPhone})` : ''} · {propertyTypeLabel(item.propertyType)} {item.areaM2} م²
                   </p>
                   <div style={{ marginTop: '10px' }}>

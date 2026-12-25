@@ -4,7 +4,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
-  getMyBooking, payBooking, bookingNumber, formatBookingDate, bookingLoadErrorMessage, paymentErrorMessage,
+  getMyBooking, payBooking, bookingNumber, formatAppointment, bookingLoadErrorMessage, paymentErrorMessage,
 } from '../../api/bookings';
 
 // GET /client/bookings/{id} (summary and canPay), POST /client/bookings/{id}/pay { method }
@@ -275,7 +275,7 @@ export default function Payment() {
                   <span style={{ color: '#64748b' }}>العقار</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                  <span style={{ fontWeight: '700', color: '#0c232f' }}>{formatBookingDate(b.scheduledDate)}</span>
+                  <span style={{ fontWeight: '700', color: '#0c232f' }}>{formatAppointment(b)}</span>
                   <span style={{ color: '#64748b' }}>الموعد</span>
                 </div>
                 {b.engineer && (
