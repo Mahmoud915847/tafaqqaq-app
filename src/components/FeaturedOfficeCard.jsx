@@ -12,7 +12,7 @@ export default function FeaturedOfficeCard({ office: c }) {
     <div
       className="home-card"
       style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--bg-card)',
         borderRadius: '16px',
         border: '1px solid #fcd34d',
         padding: '24px',
@@ -28,26 +28,26 @@ export default function FeaturedOfficeCard({ office: c }) {
           <OfficeAvatar office={c} size={46} />
           <div style={{ minWidth: 0 }}>
             <h3 style={{ fontSize: '16px', fontWeight: '800', margin: '0 0 3px' }}>
-              <Link to={`/company/${c.id}`} style={{ color: '#0c232f' }}>{c.name}</Link>
+              <Link to={`/company/${c.id}`} style={{ color: 'var(--text-main)' }}>{c.name}</Link>
             </h3>
-            <div style={{ fontSize: '12px', color: '#64748b' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
               {c.city}، الأردن
             </div>
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flexShrink: 0 }}>
-          <span style={{ backgroundColor: '#fef3c7', color: '#b45309', fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
+          <span style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
             مميّزة
           </span>
-          <span style={{ backgroundColor: '#e6f9f0', color: '#15803d', fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
+          <span style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
             موثّقة
           </span>
         </div>
       </div>
 
       {/* Rating */}
-      <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
+      <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
         {c.ratingCount > 0 ? (
           <>
             <span>★</span>
@@ -59,14 +59,14 @@ export default function FeaturedOfficeCard({ office: c }) {
       </div>
 
       {/* Stats */}
-      <div style={{ fontSize: '13px', color: '#64748b' }}>
+      <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
         {c.engineerCount} مهندس • {c.dailyCapacity} فحوصات يومياً
       </div>
 
       {/* Price and CTA */}
       <div style={{ marginTop: 'auto', paddingTop: '8px' }}>
-        <div style={{ fontSize: '14px', color: '#0c232f', marginBottom: '10px' }}>
-          ابتداءً من <span style={{ fontWeight: '800', color: '#0d6e75', fontSize: '18px' }}>{formatPricePerM2(c.startingPricePerM2)}</span>
+        <div style={{ fontSize: '14px', color: 'var(--text-main)', marginBottom: '10px' }}>
+          ابتداءً من <span style={{ fontWeight: '800', color: 'var(--primary-text)', fontSize: '18px' }}>{formatPricePerM2(c.startingPricePerM2)}</span>
         </div>
 
         <button

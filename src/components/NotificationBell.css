@@ -7,7 +7,7 @@
   height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border-color);
-  background: #ffffff;
+  background: var(--bg-card);
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -18,7 +18,7 @@
 .tq-notif__btn[aria-expanded='true'] {
   border-color: var(--primary-border);
   box-shadow: 0 0 0 3px var(--primary-light);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .tq-notif__badge {
   position: absolute;
@@ -34,7 +34,7 @@
   font-weight: 800;
   line-height: 20px;
   text-align: center;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--bg-card);
   box-sizing: content-box;
 }
 
@@ -44,7 +44,7 @@
   inset-inline-end: 0;
   width: 340px;
   max-width: calc(100vw - 24px);
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 14px;
   box-shadow: 0 18px 40px -18px rgba(12, 35, 47, 0.35);
@@ -66,7 +66,7 @@
 .tq-notif__link {
   font-size: 12px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-text);
   background: none;
   border: none;
   padding: 0;
@@ -98,7 +98,7 @@
   background: var(--bg-muted);
 }
 .tq-notif__item.is-new {
-  background: #f0f9fa;
+  background: var(--primary-light);
 }
 .tq-notif__dot {
   width: 8px;
@@ -132,8 +132,8 @@
   text-align: center;
   font-size: 13px;
   font-weight: 700;
-  color: var(--primary);
-  background: #fafcfc;
+  color: var(--primary-text);
+  background: var(--bg-muted);
   transition: background-color 0.15s ease;
 }
 .tq-notif__all:hover {

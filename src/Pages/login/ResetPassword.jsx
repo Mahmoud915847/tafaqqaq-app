@@ -59,7 +59,7 @@ export default function ResetPassword() {
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#edf4f5',
+      backgroundColor: 'var(--bg-muted)',
       direction: 'rtl',
       fontFamily: 'var(--font-family)'
     }}>
@@ -73,20 +73,20 @@ export default function ResetPassword() {
         padding: '40px 20px'
       }}>
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '20px',
           padding: '36px 36px 28px',
           width: '100%',
           maxWidth: '440px',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--border-color)',
           textAlign: 'center'
         }}>
           {/* Badge */}
           <div style={{ marginBottom: '14px' }}>
             <span style={{
-              backgroundColor: '#e6f7f0',
-              color: '#059669',
+              backgroundColor: 'var(--success-bg)',
+              color: 'var(--success-text)',
               fontSize: '11.5px',
               fontWeight: '700',
               padding: '5px 14px',
@@ -101,7 +101,7 @@ export default function ResetPassword() {
           <h1 style={{
             fontSize: '22px',
             fontWeight: '800',
-            color: '#0c232f',
+            color: 'var(--text-main)',
             marginBottom: '6px'
           }}>
             إعادة تعيين كلمة المرور
@@ -109,7 +109,7 @@ export default function ResetPassword() {
 
           {/* Subtitle */}
           <p style={{
-            color: '#64748b',
+            color: 'var(--text-muted)',
             fontSize: '13px',
             marginBottom: '22px'
           }}>
@@ -124,7 +124,7 @@ export default function ResetPassword() {
                 display: 'block',
                 fontSize: '12px',
                 fontWeight: '600',
-                color: '#0c232f',
+                color: 'var(--text-main)',
                 marginBottom: '6px'
               }}>
                 كلمة المرور الجديدة
@@ -139,10 +139,10 @@ export default function ResetPassword() {
                   width: '100%',
                   padding: '11px 14px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border-strong)',
                   fontSize: '13px',
                   outline: 'none',
-                  backgroundColor: '#ffffff'
+                  backgroundColor: 'var(--bg-card)'
                 }}
               />
             </div>
@@ -152,7 +152,7 @@ export default function ResetPassword() {
                 display: 'block',
                 fontSize: '12px',
                 fontWeight: '600',
-                color: '#0c232f',
+                color: 'var(--text-main)',
                 marginBottom: '6px'
               }}>
                 تأكيد كلمة المرور
@@ -167,10 +167,10 @@ export default function ResetPassword() {
                   width: '100%',
                   padding: '11px 14px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border-strong)',
                   fontSize: '13px',
                   outline: 'none',
-                  backgroundColor: '#ffffff'
+                  backgroundColor: 'var(--bg-card)'
                 }}
               />
             </div>
@@ -180,7 +180,7 @@ export default function ResetPassword() {
             <PasswordChecklist password={password} confirm={confirmPassword} visible={pwFocus.focused} />
 
             {error && (
-              <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', lineHeight: 1.6, marginBottom: '12px' }}>
+              <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '12.5px', lineHeight: 1.6, marginBottom: '12px' }}>
                 {error}
               </div>
             )}
@@ -210,13 +210,13 @@ export default function ResetPassword() {
           {/* Bottom Note */}
           <p style={{
             fontSize: '11.5px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             textAlign: 'center',
             marginTop: '16px',
             lineHeight: 1.6
           }}>
             الرابط منتهي أو ما اشتغل؟{' '}
-            <Link to="/forgot-password" style={{ color: '#0d6e75', fontWeight: '600' }}>
+            <Link to="/forgot-password" style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
               اطلب رابط جديد من صفحة "نسيت كلمة المرور"
             </Link>
           </p>

@@ -19,7 +19,7 @@ export default function OfficeAvatar({ office, size = 44 }) {
 
   if (src && !broken) {
     return (
-      <div style={{ ...box, border: '1px solid #e2e8f0', backgroundColor: '#ffffff' }}>
+      <div style={{ ...box, border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)' }}>
         <img
           src={src}
           alt={office.name}

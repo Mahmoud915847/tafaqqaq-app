@@ -36,7 +36,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="tq-no-select" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div className="tq-no-select" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
 
       <main style={{ flex: 1, overflowX: 'clip' }}>
@@ -56,8 +56,8 @@ export default function Home() {
             <div style={{
               display: 'inline-block',
               padding: '6px 14px',
-              backgroundColor: '#e6f9f0',
-              color: '#15803d',
+              backgroundColor: 'var(--success-bg)',
+              color: 'var(--success-text)',
               borderRadius: '20px',
               fontSize: '13px',
               fontWeight: '700',
@@ -70,7 +70,7 @@ export default function Home() {
             <h1 style={{
               fontSize: '46px',
               fontWeight: '900',
-              color: '#0c232f',
+              color: 'var(--text-main)',
               lineHeight: 1.3,
               marginBottom: '20px'
             }}>
@@ -80,7 +80,7 @@ export default function Home() {
 
             <p style={{
               fontSize: '16px',
-              color: '#475569',
+              color: 'var(--text-sub)',
               lineHeight: 1.8,
               marginBottom: '32px',
               maxWidth: '540px'
@@ -113,8 +113,8 @@ export default function Home() {
                 className="home-btn home-btn--outline"
                 onClick={() => navigate('/compare')}
                 style={{
-                  backgroundColor: '#ffffff',
-                  color: '#0d6e75',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--primary-text)',
                   border: '1.5px solid #0d6e75',
                   padding: '11px 26px',
                   borderRadius: '8px',
@@ -134,9 +134,9 @@ export default function Home() {
           <Reveal variant="left" delay={150}>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <div className="home-float" style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--border-color)',
               padding: '24px 28px',
               width: '100%',
               maxWidth: '430px',
@@ -144,10 +144,10 @@ export default function Home() {
             }}>
               {/* Header */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>مثال على تقرير الفحص</span>
+                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>مثال على تقرير الفحص</span>
                 <span style={{
-                  backgroundColor: '#e6f9f0',
-                  color: '#15803d',
+                  backgroundColor: 'var(--success-bg)',
+                  color: 'var(--success-text)',
                   fontSize: '12px',
                   fontWeight: '700',
                   padding: '3px 10px',
@@ -160,10 +160,10 @@ export default function Home() {
               {/* Score & General Status */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px' }}>
                 <div>
-                  <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0c232f', margin: '0 0 4px' }}>
+                  <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
                     حالة جيدة بشكل عام
                   </h3>
-                  <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
+                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
                     مع ملاحظات على العزل والرطوبة بحاجة لمعالجة.
                   </p>
                 </div>
@@ -174,14 +174,14 @@ export default function Home() {
               {/* 5 Category Items */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {[
-                  { name: 'الحالة الإنشائية', status: 'سليم', bg: '#e6f9f0', text: '#15803d' },
-                  { name: 'الكهرباء', status: 'سليم', bg: '#e6f9f0', text: '#15803d' },
-                  { name: 'السباكة', status: 'يحتاج صيانة', bg: '#fef3c7', text: '#b45309' },
-                  { name: 'العزل والرطوبة', status: 'حالة سيئة', bg: '#fee2e2', text: '#b91c1c' },
-                  { name: 'التشطيبات', status: 'سليم', bg: '#e6f9f0', text: '#15803d' }
+                  { name: 'الحالة الإنشائية', status: 'سليم', bg: 'var(--success-bg)', text: 'var(--success-text)' },
+                  { name: 'الكهرباء', status: 'سليم', bg: 'var(--success-bg)', text: 'var(--success-text)' },
+                  { name: 'السباكة', status: 'يحتاج صيانة', bg: 'var(--warning-bg)', text: 'var(--warning-text)' },
+                  { name: 'العزل والرطوبة', status: 'حالة سيئة', bg: 'var(--danger-bg)', text: 'var(--danger-text)' },
+                  { name: 'التشطيبات', status: 'سليم', bg: 'var(--success-bg)', text: 'var(--success-text)' }
                 ].map((item, idx) => (
                   <div key={idx} className="home-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', animationDelay: `${600 + idx * 350}ms` }}>
-                    <span style={{ fontSize: '13px', color: '#334155', fontWeight: '600' }}>
+                    <span style={{ fontSize: '13px', color: 'var(--text-sub)', fontWeight: '600' }}>
                       {item.name}
                     </span>
                     <span style={{
@@ -205,7 +205,7 @@ export default function Home() {
         {/* SECTION 2: كيف بتشتغل المنصة matching 01 Home.png */}
         <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '30px 24px 70px' }}>
           <Reveal>
-          <h2 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', textAlign: 'center', marginBottom: '36px' }}>
+          <h2 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', textAlign: 'center', marginBottom: '36px' }}>
             كيف بتشتغل المنصة
           </h2>
           </Reveal>
@@ -237,9 +237,9 @@ export default function Home() {
               <div
                 className="home-card"
                 style={{
-                  backgroundColor: '#ffffff',
+                  backgroundColor: 'var(--bg-card)',
                   borderRadius: '14px',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid var(--border-color)',
                   padding: '24px 20px',
                   textAlign: 'center',
                   display: 'flex',
@@ -252,7 +252,7 @@ export default function Home() {
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
-                  backgroundColor: '#e0f2fe',
+                  backgroundColor: 'var(--info-bg)',
                   color: '#0284c7',
                   display: 'flex',
                   alignItems: 'center',
@@ -262,10 +262,10 @@ export default function Home() {
                 }}>
                   {step.num}
                 </div>
-                <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+                <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
                   {step.title}
                 </h3>
-                <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
                   {step.desc}
                 </p>
               </div>
@@ -279,10 +279,10 @@ export default function Home() {
           <section aria-labelledby="featured-title" style={{ maxWidth: '1240px', margin: '0 auto', padding: '10px 24px 40px' }}>
             <Reveal>
               <div style={{ marginBottom: '28px' }}>
-                <h2 id="featured-title" style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>
+                <h2 id="featured-title" style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
                   شركات مميزة
                 </h2>
-                <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
                   شركات اختارت الظهور هنا. لا يؤثر ذلك على تقييماتها ولا على ترتيب الأعلى تقييماً.
                 </p>
               </div>
@@ -301,17 +301,17 @@ export default function Home() {
         <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '10px 24px 70px' }}>
           <Reveal>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
-            <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+            <h2 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
               شركات الأعلى تقييماً
             </h2>
-            <Link to="/companies" className="home-link" style={{ fontSize: '14px', fontWeight: '700', color: '#0d6e75' }}>
+            <Link to="/companies" className="home-link" style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary-text)' }}>
               عرض كل الشركات
             </Link>
           </div>
           </Reveal>
 
           {top.status !== 'ok' || top.items.length === 0 ? (
-            <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
               {top.status === 'loading' && 'جارٍ تحميل الشركات…'}
               {top.status === 'error' && 'تعذّر تحميل الشركات الآن. يمكنك تصفحها من صفحة الشركات.'}
               {top.status === 'ok' && 'لا توجد شركات بتقييمات كافية بعد.'}
@@ -323,9 +323,9 @@ export default function Home() {
               <div
                 className="home-card"
                 style={{
-                  backgroundColor: '#ffffff',
+                  backgroundColor: 'var(--bg-card)',
                   borderRadius: '16px',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid var(--border-color)',
                   padding: '24px',
                   boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
                   display: 'flex',
@@ -339,17 +339,17 @@ export default function Home() {
                     <OfficeAvatar office={c} size={46} />
                     <div>
                       <h3 style={{ fontSize: '16px', fontWeight: '800', margin: '0 0 3px' }}>
-                        <Link to={`/company/${c.id}`} style={{ color: '#0c232f' }}>{c.name}</Link>
+                        <Link to={`/company/${c.id}`} style={{ color: 'var(--text-main)' }}>{c.name}</Link>
                       </h3>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         {c.city}، الأردن
                       </div>
                     </div>
                   </div>
 
                   <span style={{
-                    backgroundColor: '#e6f9f0',
-                    color: '#15803d',
+                    backgroundColor: 'var(--success-bg)',
+                    color: 'var(--success-text)',
                     fontSize: '12px',
                     fontWeight: '700',
                     padding: '3px 10px',
@@ -360,7 +360,7 @@ export default function Home() {
                 </div>
 
                 {/* Rating */}
-                <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? '#d97706' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   {c.ratingCount > 0 ? (
                     <>
                       <span>★</span>
@@ -372,14 +372,14 @@ export default function Home() {
                 </div>
 
                 {/* Stats */}
-                <div style={{ fontSize: '13px', color: '#64748b' }}>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                   {c.engineerCount} مهندس • {c.dailyCapacity} فحوصات يومياً
                 </div>
 
                 {/* Price and CTA */}
                 <div style={{ marginTop: 'auto', paddingTop: '8px' }}>
-                  <div style={{ fontSize: '14px', color: '#0c232f', marginBottom: '10px' }}>
-                    ابتداءً من <span style={{ fontWeight: '800', color: '#0d6e75', fontSize: '18px' }}>{formatPricePerM2(c.startingPricePerM2)}</span>
+                  <div style={{ fontSize: '14px', color: 'var(--text-main)', marginBottom: '10px' }}>
+                    ابتداءً من <span style={{ fontWeight: '800', color: 'var(--primary-text)', fontSize: '18px' }}>{formatPricePerM2(c.startingPricePerM2)}</span>
                   </div>
 
                   <button
@@ -410,7 +410,7 @@ export default function Home() {
         {/* SECTION 4: ليش تفقّد؟ matching 01 Home.png */}
         <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '10px 24px 60px' }}>
           <Reveal>
-          <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', textAlign: 'center', marginBottom: '32px' }}>
+          <h2 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', textAlign: 'center', marginBottom: '32px' }}>
             ليش تفقّد؟
           </h2>
           </Reveal>
@@ -418,16 +418,16 @@ export default function Home() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
             <Reveal fill delay={0}>
             <div className="home-card" style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--border-color)',
               padding: '28px 24px',
               textAlign: 'center'
             }}>
-              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', marginBottom: '12px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '12px' }}>
                 دفع آمن
               </h3>
-              <p style={{ fontSize: '14px', color: '#64748b', lineHeight: 1.7, margin: 0 }}>
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
                 بتدفع بعد ما تتفق على السعر النهائي.
               </p>
             </div>
@@ -435,16 +435,16 @@ export default function Home() {
 
             <Reveal fill delay={120}>
             <div className="home-card" style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--border-color)',
               padding: '28px 24px',
               textAlign: 'center'
             }}>
-              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', marginBottom: '12px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '12px' }}>
                 شركات موثّقة
               </h3>
-              <p style={{ fontSize: '14px', color: '#64748b', lineHeight: 1.7, margin: 0 }}>
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
                 الأدمن بيراجع ترخيص الشركة وعضوية النقابة قبل ما تظهر بالمنصة.
               </p>
             </div>
@@ -452,16 +452,16 @@ export default function Home() {
 
             <Reveal fill delay={240}>
             <div className="home-card" style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--border-color)',
               padding: '28px 24px',
               textAlign: 'center'
             }}>
-              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', marginBottom: '12px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '12px' }}>
                 تقرير مفصّل
               </h3>
-              <p style={{ fontSize: '14px', color: '#64748b', lineHeight: 1.7, margin: 0 }}>
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
                 صور وتقييم لكل بند.
               </p>
             </div>

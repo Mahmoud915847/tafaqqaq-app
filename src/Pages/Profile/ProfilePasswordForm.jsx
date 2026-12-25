@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getUser } from '../../api/client';
 import PasswordInput from '../../components/PasswordInput';
 import PasswordChecklist from '../../components/PasswordChecklist';
 import { useFocusWithin } from '../../hooks/useFocusWithin';
@@ -42,7 +44,7 @@ export default function ProfilePasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} style={{ ...card, maxWidth: '520px' }} noValidate>
-      <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: '0 0 20px' }}>تغيير كلمة المرور</h2>
+      <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 20px' }}>تغيير كلمة المرور</h2>
 
       {error && <div role="alert" style={errorBox}>{error}</div>}
       {done && <div role="status" style={successBox}>تم تغيير كلمة المرور.</div>}
@@ -50,6 +52,10 @@ export default function ProfilePasswordForm() {
       <div style={{ marginBottom: '16px' }}>
         <label htmlFor="pw-current" style={labelStyle}>كلمة المرور الحالية</label>
         <PasswordInput id="pw-current" style={inputStyle} value={current} onChange={clear(setCurrent)} autoComplete="current-password" />
+        <Link to="/forgot-password" state={{ email: getUser()?.email }}
+          style={{ display: 'inline-block', marginTop: '8px', fontSize: '13px', fontWeight: '700', color: 'var(--primary-text)' }}>
+          نسيت كلمة المرور؟
+        </Link>
       </div>
 
       <div {...pwFocus.bind}>

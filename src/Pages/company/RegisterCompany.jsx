@@ -6,8 +6,8 @@ import { api } from '../../api/client';
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB, same limit as the backend
 
-const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: '#0c232f', marginBottom: '6px' };
-const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', outline: 'none', backgroundColor: '#fff' };
+const labelStyle = { display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '6px' };
+const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', outline: 'none', backgroundColor: 'var(--bg-card)' };
 const ltrInput = { ...inputStyle, direction: 'ltr', textAlign: 'right' };
 const row = { display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '14px' };
 
@@ -18,11 +18,11 @@ function FileBox({ label, hint, accept, file, onPick, required, full }) {
       onClick={() => inputRef.current?.click()}
       style={{
         gridColumn: full ? '1 / -1' : 'auto',
-        border: `1.5px dashed ${file ? '#0d6e75' : '#cbd5e1'}`,
+        border: `1.5px dashed ${file ? '#0d6e75' : 'var(--border-strong)'}`,
         borderRadius: '10px',
         padding: '20px 14px',
         textAlign: 'center',
-        backgroundColor: file ? '#e6f4f5' : '#f8fafc',
+        backgroundColor: file ? 'var(--primary-light)' : 'var(--bg-muted)',
         cursor: 'pointer',
       }}
     >
@@ -34,10 +34,10 @@ function FileBox({ label, hint, accept, file, onPick, required, full }) {
         onChange={(e) => onPick(e.target.files?.[0] ?? null)}
       />
       <div style={{ fontSize: '20px', marginBottom: '6px' }}>{file ? '✅' : '⬆️'}</div>
-      <div style={{ fontSize: '12px', color: '#475569', fontWeight: '600' }}>
+      <div style={{ fontSize: '12px', color: 'var(--text-sub)', fontWeight: '600' }}>
         {label}{required && ' *'}
       </div>
-      <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', direction: 'ltr', wordBreak: 'break-all' }}>
+      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', direction: 'ltr', wordBreak: 'break-all' }}>
         {file ? file.name : hint}
       </div>
     </div>
@@ -112,31 +112,31 @@ export default function RegisterCompany() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#edf4f5', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-muted)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
 
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 20px' }}>
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '36px 44px', width: '100%', maxWidth: '680px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', padding: '36px 44px', width: '100%', maxWidth: '680px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)', border: '1px solid var(--border-color)' }}>
           <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-            <h1 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', marginBottom: '8px' }}>
+            <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '8px' }}>
               طلب إنشاء حساب مكتب هندسي
             </h1>
-            <p style={{ color: '#64748b', fontSize: '13px', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0, lineHeight: 1.6 }}>
               بعد إرسال الطلب، بيراجعه الأدمن، وبتوصلك رسالة بالقبول أو الرفض مع السبب. ما بتقدر تستقبل حجوزات قبل الموافقة.
             </p>
           </div>
 
-          <div style={{ backgroundColor: '#fef3c7', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px' }}>
-            <div style={{ fontSize: '13px', fontWeight: '800', color: '#b45309', marginBottom: '4px' }}>
+          <div style={{ backgroundColor: 'var(--warning-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px' }}>
+            <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--warning-text)', marginBottom: '4px' }}>
               هاد طلب مو تسجيل: ما بينفتح لك حساب فوراً.
             </div>
-            <p style={{ fontSize: '12px', color: '#92400e', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: '12px', color: 'var(--warning-text)', margin: 0, lineHeight: 1.6 }}>
               بعد ما يراجع الأدمن ترخيصك وبياناتك، بنرسل لك رابط على الإيميل لتعيين كلمة المرور، وبعدها بتضيف مهندسينك وأسعارك وأيام الدوام من لوحة التحكم.
             </p>
           </div>
 
           {error && (
-            <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+            <div style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
               {error}
             </div>
           )}
@@ -160,7 +160,7 @@ export default function RegisterCompany() {
               </div>
               <div>
                 <label style={labelStyle}>المدينة</label>
-                <select required value={city} onChange={(e) => setCity(e.target.value)} style={{ ...inputStyle, color: city ? '#1e293b' : '#94a3b8' }}>
+                <select required value={city} onChange={(e) => setCity(e.target.value)} style={{ ...inputStyle, color: city ? '#1e293b' : 'var(--text-faint)' }}>
                   <option value="">اختر المدينة</option>
                   <option value="عمّان">عمّان</option>
                   <option value="إربد">إربد</option>
@@ -207,9 +207,9 @@ export default function RegisterCompany() {
               {loading ? 'جارٍ إرسال الطلب...' : 'أرسل الطلب'}
             </button>
 
-            <div style={{ textAlign: 'center', fontSize: '13px', color: '#64748b' }}>
+            <div style={{ textAlign: 'center', fontSize: '13px', color: 'var(--text-muted)' }}>
               عندك حساب مكتب?{' '}
-              <Link to="/login" style={{ color: '#0d6e75', fontWeight: '700', textDecoration: 'none' }}>تسجيل الدخول</Link>
+              <Link to="/login" style={{ color: 'var(--primary-text)', fontWeight: '700', textDecoration: 'none' }}>تسجيل الدخول</Link>
             </div>
           </form>
         </div>

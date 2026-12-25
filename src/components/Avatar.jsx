@@ -6,7 +6,7 @@ import { AVATAR_PATH } from '../api/profile';
 //   <Avatar user={getUser()} size={34} />
 // user: { fullName, nickname, hasAvatar, avatarVersion }. A new avatarVersion loads the photo again.
 // letterStyle: colours of the letter circle. radius: '50%' (circle) or a number for rounded squares.
-export default function Avatar({ user, name, size = 34, radius = '50%', background = 'var(--primary-light)', color = 'var(--primary)', style }) {
+export default function Avatar({ user, name, size = 34, radius = '50%', background = 'var(--primary-light)', color = 'var(--primary-text)', style }) {
   const key = user?.hasAvatar ? `1|${user.avatarVersion ?? ''}` : null;
   const [photo, setPhoto] = useState({ key: null, url: null });
 

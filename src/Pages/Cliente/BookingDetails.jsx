@@ -25,11 +25,11 @@ const STEPS = [
 ];
 
 const circle = { width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px', fontSize: '13px', fontWeight: 'bold' };
-const card = { backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '20px 24px' };
+const card = { backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-color)', padding: '20px 24px' };
 
 function Step({ index, step, entry, active, rejected }) {
   const done = Boolean(entry);
-  let bubble = { ...circle, border: '1.5px solid #cbd5e1', color: '#94a3b8' };
+  let bubble = { ...circle, border: '1.5px solid var(--border-strong)', color: 'var(--text-faint)' };
   let content = index + 1;
   if (done) {
     bubble = { ...circle, backgroundColor: rejected ? '#ef4444' : '#10b981', color: '#ffffff', fontSize: '14px' };
@@ -38,12 +38,12 @@ function Step({ index, step, entry, active, rejected }) {
     bubble = { ...circle, backgroundColor: '#0d6e75', color: '#ffffff' };
   }
   return (
-    <div style={{ ...card, padding: '16px 10px', textAlign: 'center', borderRadius: '12px', border: active ? '2px solid #0d6e75' : '1px solid #e2e8f0' }}>
+    <div style={{ ...card, padding: '16px 10px', textAlign: 'center', borderRadius: '12px', border: active ? '2px solid #0d6e75' : '1px solid var(--border-color)' }}>
       <div style={bubble}>{content}</div>
-      <div style={{ fontSize: '13px', fontWeight: '700', color: active ? '#0d6e75' : done ? '#0c232f' : '#64748b', marginBottom: '3px' }}>
+      <div style={{ fontSize: '13px', fontWeight: '700', color: active ? 'var(--primary-text)' : done ? 'var(--text-main)' : 'var(--text-muted)', marginBottom: '3px' }}>
         {rejected ? (entry.changedBy === 'System' ? 'لم تردّ الشركة' : 'رفضت الشركة') : step.label}
       </div>
-      <div style={{ fontSize: '11px', color: active ? '#b45309' : '#64748b', fontWeight: active ? '700' : '400' }}>
+      <div style={{ fontSize: '11px', color: active ? 'var(--warning-text)' : 'var(--text-muted)', fontWeight: active ? '700' : '400' }}>
         {done ? formatUtcDate(entry.changedAt) : active ? step.waiting : '—'}
       </div>
     </div>
@@ -53,8 +53,8 @@ function Step({ index, step, entry, active, rejected }) {
 function InfoRow({ label, value }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-      <span style={{ color: '#64748b', flexShrink: 0 }}>{label}</span>
-      <span style={{ fontWeight: '600', color: '#0c232f', textAlign: 'left' }}>{value}</span>
+      <span style={{ color: 'var(--text-muted)', flexShrink: 0 }}>{label}</span>
+      <span style={{ fontWeight: '600', color: 'var(--text-main)', textAlign: 'left' }}>{value}</span>
     </div>
   );
 }
@@ -133,7 +133,7 @@ export default function BookingDetails() {
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#f5f9fa',
+      backgroundColor: 'var(--bg-page)',
       direction: 'rtl',
       fontFamily: 'var(--font-family)'
     }}>
@@ -150,20 +150,20 @@ export default function BookingDetails() {
       <div style={{ ...card, textAlign: 'center', padding: '40px 24px' }}>
         {error ? (
           <>
-            <p role="alert" style={{ color: '#b91c1c', fontSize: '14px', margin: '0 0 16px' }}>{bookingLoadErrorMessage(error)}</p>
+            <p role="alert" style={{ color: 'var(--danger-text)', fontSize: '14px', margin: '0 0 16px' }}>{bookingLoadErrorMessage(error)}</p>
             {error.status !== 404 && (
               <button
                 type="button"
                 onClick={() => setReloadKey((k) => k + 1)}
-                style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer', marginInlineEnd: '12px' }}
+                style={{ color: 'var(--primary-text)', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer', marginInlineEnd: '12px' }}
               >
                 إعادة المحاولة
               </button>
             )}
-            <Link to="/bookings" style={{ color: '#0d6e75', fontWeight: '700', fontSize: '14px' }}>العودة إلى حجوزاتي</Link>
+            <Link to="/bookings" style={{ color: 'var(--primary-text)', fontWeight: '700', fontSize: '14px' }}>العودة إلى حجوزاتي</Link>
           </>
         ) : (
-          <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>جارٍ تحميل الحجز…</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0 }}>جارٍ تحميل الحجز…</p>
         )}
       </div>
     );
@@ -174,24 +174,24 @@ export default function BookingDetails() {
   const closed = rejected || b.status === 'Cancelled' || b.status === 'Completed' || b.isExpired;
   const entryOf = (step) => b.history.find((h) => step.to.includes(h.toStatus));
   const activeKey = closed ? null : STEPS.find((s) => !entryOf(s))?.key;
-  const pill = b.canApprovePrice ? { text: 'بانتظار قرارك', bg: '#fef3c7', color: '#b45309' } : badge;
+  const pill = b.canApprovePrice ? { text: 'بانتظار قرارك', bg: 'var(--warning-bg)', color: 'var(--warning-text)' } : badge;
   const showTwoPrices = b.finalPrice != null;
   const waitingForOffice = !b.isExpired && (b.status === 'Requested' || b.status === 'Accepted');
 
   return shell(
     <>
       {/* Breadcrumb */}
-      <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '16px' }}>
-        <Link to="/bookings" style={{ color: '#0d6e75', fontWeight: '600' }}>
+      <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
+        <Link to="/bookings" style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
           حجوزاتي
         </Link>
         <span style={{ margin: '0 8px' }}>/</span>
-        <span style={{ color: '#0c232f', fontWeight: '600' }}>حجز رقم #{bookingNumber(b.id)}</span>
+        <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>حجز رقم #{bookingNumber(b.id)}</span>
       </div>
 
       {/* Title & Badge matching 11 Booking Details.png */}
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '28px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+        <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
           {propertyTypeLabel(b.property.type)} • {b.property.areaM2} م²
         </h1>
         <span style={{ backgroundColor: badge.bg, color: badge.color, fontSize: '12px', fontWeight: '700', padding: '4px 12px', borderRadius: '12px' }}>
@@ -200,7 +200,7 @@ export default function BookingDetails() {
       </div>
 
       {notice && (
-        <div role="status" style={{ backgroundColor: '#e6f9f0', border: '1px solid #bbf7d0', color: '#15803d', borderRadius: '10px', padding: '12px 18px', fontSize: '14px', fontWeight: '600', marginBottom: '20px' }}>
+        <div role="status" style={{ backgroundColor: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)', borderRadius: '10px', padding: '12px 18px', fontSize: '14px', fontWeight: '600', marginBottom: '20px' }}>
           {notice}
         </div>
       )}
@@ -223,9 +223,9 @@ export default function BookingDetails() {
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '24px', alignItems: 'start' }}>
         {/* Price and actions */}
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '16px',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--border-color)',
           padding: '28px 32px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
         }}>
@@ -233,7 +233,7 @@ export default function BookingDetails() {
             <span style={{ backgroundColor: pill.bg, color: pill.color, fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
               {pill.text}
             </span>
-            <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+            <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
               {showTwoPrices ? 'السعر النهائي من الشركة' : 'السعر'}
             </h2>
           </div>
@@ -242,26 +242,26 @@ export default function BookingDetails() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '20px' }}>
             {showTwoPrices ? (
               <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>السعر المبدئي</div>
-                <div style={{ fontSize: '20px', fontWeight: '700', color: '#64748b' }}>{formatPrice(b.initialPrice)}</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '2px' }}>السعر المبدئي</div>
+                <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-muted)' }}>{formatPrice(b.initialPrice)}</div>
               </div>
             ) : <span />}
 
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>{showTwoPrices ? 'السعر النهائي' : 'السعر المبدئي'}</div>
-              <div style={{ fontSize: '36px', fontWeight: '900', color: '#0d6e75', lineHeight: 1 }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '2px' }}>{showTwoPrices ? 'السعر النهائي' : 'السعر المبدئي'}</div>
+              <div style={{ fontSize: '36px', fontWeight: '900', color: 'var(--primary-text)', lineHeight: 1 }}>
                 {formatPrice(showTwoPrices ? b.finalPrice : b.initialPrice)}
               </div>
             </div>
           </div>
 
           {b.priceReason && (
-            <div style={{ backgroundColor: '#fef3c7', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: '#92400e', lineHeight: 1.6 }}>
+            <div style={{ backgroundColor: 'var(--warning-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: 'var(--warning-text)', lineHeight: 1.6 }}>
               سبب تعديل السعر من الشركة: {b.priceReason}
             </div>
           )}
                     {b.rejectionReason && (
-            <div style={{ backgroundColor: '#fee2e2', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: '#991b1b', lineHeight: 1.6 }}>
+            <div style={{ backgroundColor: 'var(--danger-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: '#991b1b', lineHeight: 1.6 }}>
               {isTimedOut(b) ? 'انتهت المهلة' : 'سبب رفض الشركة للطلب'}: {b.rejectionReason}
               {b.canRebook && (
                 <div style={{ marginTop: '12px' }}>
@@ -277,24 +277,24 @@ export default function BookingDetails() {
             </div>
           )}
           {b.isExpired && (
-            <div style={{ backgroundColor: '#f1f5f9', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: '#475569', lineHeight: 1.6 }}>
+            <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: 'var(--text-sub)', lineHeight: 1.6 }}>
               مرّ موعد الفحص قبل إتمام هذا الطلب، لذلك أُغلق ولا يمكن اتخاذ أي إجراء عليه.
             </div>
           )}
           {b.status === 'Cancelled' && b.cancelledBy && (
-            <div style={{ backgroundColor: '#f1f5f9', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: '#475569', lineHeight: 1.6 }}>
+            <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: 'var(--text-sub)', lineHeight: 1.6 }}>
               {b.cancelledBy === 'Office' ? (
-                <div style={{ fontWeight: '700', color: '#334155' }}>
+                <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>
                   ألغى المكتب الموعد{b.cancellationReason ? `: ${b.cancellationReason}` : ''}
                 </div>
               ) : b.cancelledBy === 'System' ? (
                 <>
-                  <div style={{ fontWeight: '700', color: '#334155' }}>انتهت المهلة، فأُلغي الحجز تلقائياً.</div>
+                  <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>انتهت المهلة، فأُلغي الحجز تلقائياً.</div>
                   {b.cancellationReason && <div>{b.cancellationReason} لم يُخصم أي مبلغ.</div>}
                 </>
               ) : (
                 <>
-                  <div style={{ fontWeight: '700', color: '#334155' }}>ألغى الحجز: {CANCELLED_BY_LABELS[b.cancelledBy] ?? b.cancelledBy}</div>
+                  <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>ألغى الحجز: {CANCELLED_BY_LABELS[b.cancelledBy] ?? b.cancelledBy}</div>
                   {b.cancellationReason && <div>السبب: {b.cancellationReason}</div>}
                 </>
               )}
@@ -302,13 +302,13 @@ export default function BookingDetails() {
             </div>
           )}
           {waitingForOffice && (
-            <div style={{ backgroundColor: '#e0f2fe', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px', fontSize: '13px', color: '#075985', lineHeight: 1.6 }}>
+            <div style={{ backgroundColor: 'var(--info-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px', fontSize: '13px', color: '#075985', lineHeight: 1.6 }}>
               الطلب بانتظار الشركة: ستحدد السعر النهائي وتعيّن المهندس.
             </div>
           )}
 
           {actionError && (
-            <div role="alert" style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', fontWeight: '600', marginBottom: '16px' }}>
+            <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', fontWeight: '600', marginBottom: '16px' }}>
               {actionError}
             </div>
           )}
@@ -323,7 +323,7 @@ export default function BookingDetails() {
                   onClick={() => { setCancelOpen((o) => !o); setActionError(''); }}
                   style={{
                     flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', border: '1.5px solid #ef4444',
-                    backgroundColor: '#ffffff', color: '#dc2626', fontSize: '14px', fontWeight: '700',
+                    backgroundColor: 'var(--bg-card)', color: 'var(--danger-text)', fontSize: '14px', fontWeight: '700',
                     cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1
                   }}
                 >
@@ -361,21 +361,21 @@ export default function BookingDetails() {
           )}
 
           {cancelOpen && b.canCancel && (
-            <div style={{ border: '1px solid #fecaca', backgroundColor: '#fff5f5', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+            <div style={{ border: '1px solid var(--danger-border)', backgroundColor: 'var(--danger-bg)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
               {b.refundPreview && (
                 <div
                   role="note"
                   style={{
                     marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', lineHeight: 1.6,
                     ...(b.refundPreview.percent >= 100
-                      ? { backgroundColor: '#e6f9f0', color: '#15803d', border: '1px solid #bbf7d0' }
-                      : { backgroundColor: '#fef3c7', color: '#b45309', border: '1px solid #fde68a' })
+                      ? { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', border: '1px solid var(--success-border)' }
+                      : { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1px solid var(--warning-border)' })
                   }}
                 >
                   {refundPreviewText(b.refundPreview)}
                 </div>
               )}
-              <label htmlFor="cancel-reason" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#0c232f', marginBottom: '8px' }}>
+              <label htmlFor="cancel-reason" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>
                 {b.canApprovePrice ? 'سبب رفض السعر (اختياري)' : 'سبب الإلغاء (اختياري)'}
               </label>
               <textarea
@@ -384,9 +384,9 @@ export default function BookingDetails() {
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={500}
                 rows={3}
-                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', resize: 'vertical' }}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', resize: 'vertical' }}
               />
-              <div style={{ fontSize: '11px', color: '#64748b', margin: '4px 0 12px' }}>{reason.length} / 500</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0 12px' }}>{reason.length} / 500</div>
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button
                   type="button"
@@ -403,7 +403,7 @@ export default function BookingDetails() {
                   type="button"
                   disabled={disabled}
                   onClick={() => setCancelOpen(false)}
-                  style={{ padding: '9px 20px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                  style={{ padding: '9px 20px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
                 >
                   تراجع
                 </button>
@@ -412,7 +412,7 @@ export default function BookingDetails() {
           )}
 
           {b.canApprovePrice && (
-            <div style={{ fontSize: '11px', color: '#64748b', textAlign: 'center', lineHeight: 1.5 }}>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5 }}>
               لن يتم الدفع إلا بعد موافقتك على السعر.
             </div>
           )}
@@ -431,16 +431,16 @@ export default function BookingDetails() {
                   {b.engineer.fullName.replace(/^م\.\s*/, '').charAt(0)}
                 </div>
                 <div>
-                  <div style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>{b.engineer.fullName}</div>
-                  <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>{b.engineer.fullName}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                     {b.engineer.specialty} • {b.engineer.yearsExperience} سنوات خبرة
                   </div>
                 </div>
               </div>
             ) : (
-              <div style={{ fontSize: '13px', color: '#64748b' }}>لم يُعيَّن مهندس بعد</div>
+              <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>لم يُعيَّن مهندس بعد</div>
             )}
-            <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>المهندس المعيّن</div>
+            <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>المهندس المعيّن</div>
           </div>
 
           {/* Card 2: الشركة */}
@@ -448,21 +448,21 @@ export default function BookingDetails() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
               <OfficeAvatar office={b.office} size={40} />
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>
-                  <Link to={`/company/${b.office.id}`} style={{ color: '#0c232f' }}>{b.office.name}</Link>
+                <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>
+                  <Link to={`/company/${b.office.id}`} style={{ color: 'var(--text-main)' }}>{b.office.name}</Link>
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                   {b.office.city}
                   {b.office.phone && <> • <span dir="ltr">{b.office.phone}</span></>}
                 </div>
               </div>
             </div>
-            <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>الشركة</div>
+            <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>الشركة</div>
           </div>
 
           {/* Card 3: بيانات العقار والموعد */}
           <div style={card}>
-            <h3 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', marginBottom: '14px', textAlign: 'right' }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>
               بيانات العقار والموعد
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
@@ -482,7 +482,7 @@ export default function BookingDetails() {
           {/* Payment (after paying) */}
           {b.payment && (
             <div style={card}>
-              <h3 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', marginBottom: '14px', textAlign: 'right' }}>الدفع</h3>
+              <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>الدفع</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
                 <InfoRow label="الحالة" value={paymentStatusLabel(b.payment.status)} />
                 <InfoRow label="المبلغ" value={formatPrice(b.payment.amount)} />
@@ -496,7 +496,7 @@ export default function BookingDetails() {
           {/* Report (once issued) */}
           {b.report && (
             <div style={card}>
-              <h3 style={{ fontSize: '14px', fontWeight: '800', color: '#0c232f', marginBottom: '14px', textAlign: 'right' }}>تقرير الفحص</h3>
+              <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>تقرير الفحص</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
                 <InfoRow label="رقم التقرير" value={b.report.reportNo} />
                 {b.report.overallScore != null && <InfoRow label="التقييم العام" value={`${b.report.overallScore} / 100`} />}
@@ -518,25 +518,25 @@ export default function BookingDetails() {
 
       {/* History timeline */}
       <div style={{ ...card, marginTop: '24px', padding: '24px 28px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: '0 0 16px' }}>سجل الحجز</h2>
+        <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 16px' }}>سجل الحجز</h2>
         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
           {b.history.map((h, index) => {
             const note = historyNote(h);
             return (
               <li
                 key={`${h.changedAt}-${index}`}
-                style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid #f1f5f9' : 'none' }}
+                style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid var(--border-light)' : 'none' }}
               >
                 <div>
-                  <div style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
+                  <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
                     {historyLabel(h)}
-                    <span style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', marginInlineStart: '10px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginInlineStart: '10px' }}>
                       ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
                     </span>
                   </div>
-                  {note && <div style={{ fontSize: '12px', color: '#475569', marginTop: '3px' }}>{note}</div>}
+                  {note && <div style={{ fontSize: '12px', color: 'var(--text-sub)', marginTop: '3px' }}>{note}</div>}
                 </div>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>{formatUtcDateTime(h.changedAt)}</span>
+                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{formatUtcDateTime(h.changedAt)}</span>
               </li>
             );
           })}

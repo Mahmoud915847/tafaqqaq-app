@@ -3,6 +3,7 @@
   --primary-hover: #095459;
   --primary-light: #e6f4f5;
   --primary-border: #bce3e5;
+  --primary-text: #0d6e75;   /* teal used as text or link colour (lighter in dark mode) */
 
   --bg-page: #f5f9fa;
   --bg-card: #ffffff;
@@ -12,9 +13,11 @@
   --text-main: #0c232f;
   --text-muted: #64748b;
   --text-sub: #475569;
+  --text-faint: #94a3b8;
 
   --border-color: #e2e8f0;
   --border-light: #f1f5f9;
+  --border-strong: #cbd5e1;
 
   --success-bg: #e6f9f0;
   --success-text: #15803d;
@@ -28,10 +31,54 @@
   --danger-text: #b91c1c;
   --danger-border: #fecaca;
 
+  --info-bg: #e0f2fe;
+  --info-text: #0369a1;
+
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.06);
 
   --font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Dark theme: only on the client pages (ThemeSync sets data-theme="dark" there). Same variable names, other values. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --primary-hover: #12868f;
+  --primary-light: #12363a;
+  --primary-border: #1f5459;
+  --primary-text: #4fc3cb;
+
+  --bg-page: #0e1a20;
+  --bg-card: #16252d;
+  --bg-muted: #1c2f38;
+  --bg-dark: #07161d;
+
+  --text-main: #e6eef1;
+  --text-muted: #9db0b9;
+  --text-sub: #b9c8ce;
+  --text-faint: #7d919b;
+
+  --border-color: #2a3e48;
+  --border-light: #22343d;
+  --border-strong: #3d5460;
+
+  --success-bg: #12301f;
+  --success-text: #4ade80;
+  --success-border: #1d5a36;
+
+  --warning-bg: #3a2e0e;
+  --warning-text: #fbbf24;
+  --warning-border: #5c4a14;
+
+  --danger-bg: #3b1618;
+  --danger-text: #f87171;
+  --danger-border: #5c2326;
+
+  --info-bg: #0e2f3f;
+  --info-text: #38bdf8;
+
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -141,7 +188,7 @@ input, select, textarea {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--bg-muted);
 }
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;

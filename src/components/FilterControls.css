@@ -11,9 +11,9 @@
   gap: 10px;
   padding: 10px 14px;
   border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  background-color: #ffffff;
-  color: #1e293b;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-card);
+  color: var(--text-main);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -40,7 +40,7 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   box-shadow: 0 14px 30px -12px rgba(12, 35, 47, 0.3);
@@ -60,7 +60,7 @@
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--text-main);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -88,7 +88,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 3px solid var(--primary);
   box-shadow: 0 2px 6px rgba(12, 35, 47, 0.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -97,7 +97,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 3px solid var(--primary);
   box-shadow: 0 2px 6px rgba(12, 35, 47, 0.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -128,16 +128,16 @@
   width: 100%;
   padding: 12px 44px 12px 40px;   /* room for the magnifier (right) and the clear button (left) */
   border-radius: 12px;
-  border: 1px solid #cbd5e1;
-  background-color: #ffffff;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-card);
   font-size: 14px;
-  color: #0c232f;
+  color: var(--text-main);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.tq-search__input::placeholder { color: #94a3b8; }
+.tq-search__input::placeholder { color: var(--text-faint); }
 .tq-search__input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13, 110, 117, 0.15); }
-.tq-search__icon { position: absolute; inset-inline-start: 14px; color: #94a3b8; pointer-events: none; }
+.tq-search__icon { position: absolute; inset-inline-start: 14px; color: var(--text-faint); pointer-events: none; }
 .tq-search__clear {
   position: absolute;
   inset-inline-end: 8px;
@@ -147,7 +147,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  color: #64748b;
+  color: var(--text-muted);
 }
 .tq-search__clear:hover { background-color: var(--bg-muted); color: var(--primary); }
 .tq-search__clear:focus-visible { outline: 2px solid var(--primary); }

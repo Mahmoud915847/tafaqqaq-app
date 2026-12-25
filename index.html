@@ -9,6 +9,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script>
+      // Apply the saved theme before the page paints (no white flash). ThemeSync (src/hooks/useTheme.js) keeps it up to date.
+      try {
+        var t = localStorage.getItem('tafaqqad_theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var p = location.pathname;
+        var lightOnly = /^\/(admin|engineer)(\/|$)|^\/company\/(dashboard|orders|prices|schedule|engineers|reviews|account|profile|info|add-engineer)(\/|$)/.test(p);
+        document.documentElement.dataset.theme = lightOnly ? 'light' : t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

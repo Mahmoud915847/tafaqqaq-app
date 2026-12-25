@@ -60,11 +60,11 @@ export const CLIENT_TABS = [
 ];
 
 const BADGES = {
-  blue: { bg: '#e0f2fe', color: '#0369a1' },
-  amber: { bg: '#fef3c7', color: '#b45309' },
-  green: { bg: '#e6f9f0', color: '#15803d' },
-  red: { bg: '#fee2e2', color: '#b91c1c' },
-  grey: { bg: '#f1f5f9', color: '#475569' },
+  blue: { bg: 'var(--info-bg)', color: 'var(--info-text)' },
+  amber: { bg: 'var(--warning-bg)', color: 'var(--warning-text)' },
+  green: { bg: 'var(--success-bg)', color: 'var(--success-text)' },
+  red: { bg: 'var(--danger-bg)', color: 'var(--danger-text)' },
+  grey: { bg: 'var(--bg-muted)', color: 'var(--text-sub)' },
 };
 
 // True when the system closed the booking because nobody replied in time (details only: it needs the history)

@@ -12,22 +12,22 @@ import { getOfficeReviews } from '../../api/reviews';
 import { useCompare, MAX_COMPARE } from '../../hooks/useCompare';
 
 const cardStyle = {
-  backgroundColor: '#ffffff',
+  backgroundColor: 'var(--bg-card)',
   borderRadius: '14px',
-  border: '1px solid #e2e8f0',
+  border: '1px solid var(--border-color)',
   padding: '24px'
 };
 
 const metricCard = {
-  backgroundColor: '#ffffff',
+  backgroundColor: 'var(--bg-card)',
   borderRadius: '14px',
-  border: '1px solid #e2e8f0',
+  border: '1px solid var(--border-color)',
   padding: '20px',
   textAlign: 'center'
 };
 
-const metricLabel = { fontSize: '12px', color: '#64748b', marginBottom: '6px' };
-const metricValue = { fontSize: '20px', fontWeight: '800', color: '#0d6e75' };
+const metricLabel = { fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' };
+const metricValue = { fontSize: '20px', fontWeight: '800', color: 'var(--primary-text)' };
 
 // Joins days in a row that have the same hours:
 // [Sat closed, Sun 9-15, Mon 9-15, ...] -> [{ label: 'الأحد - الأربعاء', hours: '9:00 ص - 3:00 م' }, ...]
@@ -49,8 +49,8 @@ function groupWorkingHours(days) {
 function MessageCard({ title, text, children }) {
   return (
     <div style={{ ...cardStyle, padding: '48px 24px', textAlign: 'center' }}>
-      <div style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', marginBottom: text ? '6px' : 0 }}>{title}</div>
-      {text && <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 18px' }}>{text}</p>}
+      <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: text ? '6px' : 0 }}>{title}</div>
+      {text && <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 18px' }}>{text}</p>}
       {children}
     </div>
   );
@@ -102,7 +102,7 @@ export default function CompanyDetails() {
     content = (
       <MessageCard title={officeErrorMessage(error)}>
         <button type="button" onClick={() => setReloadKey((k) => k + 1)}
-          style={{ backgroundColor: '#ffffff', color: '#0d6e75', padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', border: '1.5px solid #0d6e75' }}>
+          style={{ backgroundColor: 'var(--bg-card)', color: 'var(--primary-text)', padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', border: '1.5px solid #0d6e75' }}>
           إعادة المحاولة
         </button>
       </MessageCard>
@@ -116,9 +116,9 @@ export default function CompanyDetails() {
       <>
         {/* Top Header Card matching 03 Office Profile.png */}
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '16px',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--border-color)',
           padding: '32px 36px',
           marginBottom: '24px',
           display: 'flex',
@@ -128,8 +128,8 @@ export default function CompanyDetails() {
         }}>
           {/* Left Price and Book button */}
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>ابتداءً من</div>
-            <div style={{ fontSize: '32px', fontWeight: '800', color: '#0d6e75', marginBottom: '12px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '2px' }}>ابتداءً من</div>
+            <div style={{ fontSize: '32px', fontWeight: '800', color: 'var(--primary-text)', marginBottom: '12px' }}>
               {formatPricePerM2(office.startingPricePerM2)}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -153,8 +153,8 @@ export default function CompanyDetails() {
                 type="button"
                 onClick={toggleCompare}
                 style={{
-                  backgroundColor: isCompared ? '#e0f0f2' : '#ffffff',
-                  color: '#0d6e75',
+                  backgroundColor: isCompared ? 'var(--primary-light)' : 'var(--bg-card)',
+                  color: 'var(--primary-text)',
                   padding: '8px 20px',
                   borderRadius: '8px',
                   fontSize: '13px',
@@ -173,8 +173,8 @@ export default function CompanyDetails() {
             <div style={{ textAlign: 'right' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
                 <span style={{
-                  backgroundColor: '#e6f9f0',
-                  color: '#15803d',
+                  backgroundColor: 'var(--success-bg)',
+                  color: 'var(--success-text)',
                   fontSize: '12px',
                   fontWeight: '700',
                   padding: '3px 10px',
@@ -182,12 +182,12 @@ export default function CompanyDetails() {
                 }}>
                   موثّقة من الأدمن
                 </span>
-                <span style={{ fontSize: '13px', color: '#64748b' }}>{office.city}، الأردن</span>
-                <h1 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+                <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{office.city}، الأردن</span>
+                <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
                   {office.name}
                 </h1>
               </div>
-              <div style={{ fontSize: '13px', color: '#64748b' }}>
+              <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 {year ? `عضو في تفقّد منذ ${year}` : 'عضو في تفقّد'} • ترخيص تمت مراجعته من إدارة تفقّد
               </div>
             </div>
@@ -197,7 +197,7 @@ export default function CompanyDetails() {
         </div>
 
         {compareMsg && (
-          <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+          <div style={{ backgroundColor: 'var(--warning-bg)', border: '1px solid var(--warning-border)', color: 'var(--warning-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
             {compareMsg}
           </div>
         )}
@@ -207,13 +207,13 @@ export default function CompanyDetails() {
           <div style={metricCard}>
             <div style={metricLabel}>التقييم</div>
             {office.ratingCount > 0 ? (
-              <div style={{ fontSize: '20px', fontWeight: '800', color: '#0c232f', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                 <span>({office.ratingCount})</span>
                 <span>{Number(office.ratingAvg).toFixed(1)}</span>
                 <span style={{ color: '#d97706' }}>★</span>
               </div>
             ) : (
-              <div style={{ fontSize: '15px', fontWeight: '700', color: '#64748b', paddingTop: '4px' }}>لا تقييمات بعد</div>
+              <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-muted)', paddingTop: '4px' }}>لا تقييمات بعد</div>
             )}
           </div>
 
@@ -239,26 +239,26 @@ export default function CompanyDetails() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Card: عن الشركة */}
             <div style={cardStyle}>
-              <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '10px' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '10px' }}>
                 عن الشركة
               </h2>
-              <p style={{ fontSize: '13px', color: office.description ? '#475569' : '#94a3b8', lineHeight: 1.8, margin: 0, whiteSpace: 'pre-line' }}>
+              <p style={{ fontSize: '13px', color: office.description ? 'var(--text-sub)' : 'var(--text-faint)', lineHeight: 1.8, margin: 0, whiteSpace: 'pre-line' }}>
                 {office.description || 'لم تضف الشركة وصفاً بعد.'}
               </p>
             </div>
 
             {/* Card: أيام الدوام */}
             <div style={cardStyle}>
-              <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '14px' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px' }}>
                 أيام الدوام
               </h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
                 {hourGroups.map((g) => (
-                  <div key={g.label} style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
+                  <div key={g.label} style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-sub)' }}>
                     <span>{g.label}</span>
                     {g.hours
-                      ? <span style={{ fontWeight: '600', color: '#0c232f' }}>{g.hours}</span>
-                      : <span style={{ fontWeight: '700', color: '#dc2626' }}>إجازة</span>}
+                      ? <span style={{ fontWeight: '600', color: 'var(--text-main)' }}>{g.hours}</span>
+                      : <span style={{ fontWeight: '700', color: 'var(--danger-text)' }}>إجازة</span>}
                   </div>
                 ))}
               </div>
@@ -267,22 +267,22 @@ export default function CompanyDetails() {
 
           {/* Left Column: قائمة الأسعار (Child 2 in RTL) */}
           <div style={cardStyle}>
-            <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '16px', textAlign: 'right' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '16px', textAlign: 'right' }}>
               قائمة الأسعار
             </h2>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
               {office.prices.map((p) => (
                 <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
-                  <span style={{ fontWeight: '800', color: '#0d6e75' }}>{formatPricePerM2(p.pricePerM2)}</span>
-                  <span style={{ color: '#334155', fontWeight: '500' }}>
+                  <span style={{ fontWeight: '800', color: 'var(--primary-text)' }}>{formatPricePerM2(p.pricePerM2)}</span>
+                  <span style={{ color: 'var(--text-sub)', fontWeight: '500' }}>
                     {propertyTypeLabel(p.propertyType)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <p style={{ fontSize: '11px', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
               السعر المبدئي = سعر المتر المربع × مساحة العقار. السعر النهائي بتحدده الشركة بعد مراجعة تفاصيل العقار، وبتوصلك إشعار للموافقة عليه قبل الدفع.
             </p>
           </div>
@@ -290,7 +290,7 @@ export default function CompanyDetails() {
 
         {/* Reviews (public list, GET /offices/{id}/reviews) */}
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0c232f', marginBottom: '18px' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '18px' }}>
             آراء العملاء
           </h2>
           <ReviewList fetchPage={fetchReviews} emptyText="لا توجد آراء بعد. ستظهر آراء العملاء هنا بعد أول فحص مكتمل." />
@@ -300,17 +300,17 @@ export default function CompanyDetails() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
 
       <main style={{ maxWidth: '1100px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1 }}>
         {/* Breadcrumb */}
-        <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '24px' }}>
-          <Link to="/companies" style={{ color: '#0d6e75', fontWeight: '600' }}>
+        <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '24px' }}>
+          <Link to="/companies" style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
             الشركات
           </Link>
           <span style={{ margin: '0 8px' }}>/</span>
-          <span style={{ color: '#0c232f', fontWeight: '600' }}>{office?.name ?? '…'}</span>
+          <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>{office?.name ?? '…'}</span>
         </div>
 
         {content}

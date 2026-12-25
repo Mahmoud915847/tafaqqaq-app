@@ -12,8 +12,8 @@ import {
 const PAGE_SIZE = 10;
 
 const pagerButton = (disabled) => ({
-  padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
-  color: disabled ? '#94a3b8' : '#0d6e75', fontSize: '13px', fontWeight: '700',
+  padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)',
+  color: disabled ? 'var(--text-faint)' : 'var(--primary-text)', fontSize: '13px', fontWeight: '700',
   cursor: disabled ? 'not-allowed' : 'pointer'
 });
 
@@ -78,7 +78,7 @@ export default function MyBookings() {
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#f5f9fa',
+      backgroundColor: 'var(--bg-page)',
       direction: 'rtl',
       fontFamily: 'var(--font-family)'
     }}>
@@ -103,7 +103,7 @@ export default function MyBookings() {
             حجز جديد
           </button>
 
-          <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#0c232f', margin: 0 }}>
+          <h1 style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
             حجوزاتي
           </h1>
         </div>
@@ -122,9 +122,9 @@ export default function MyBookings() {
                   padding: '6px 14px',
                   borderRadius: '16px',
                   border: '1px solid',
-                  borderColor: isSel ? '#0d6e75' : '#e2e8f0',
-                  backgroundColor: isSel ? '#e0f0f2' : '#ffffff',
-                  color: isSel ? '#0d6e75' : '#475569',
+                  borderColor: isSel ? '#0d6e75' : 'var(--border-color)',
+                  backgroundColor: isSel ? 'var(--primary-light)' : 'var(--bg-card)',
+                  color: isSel ? 'var(--primary-text)' : 'var(--text-sub)',
                   fontSize: '13px',
                   fontWeight: '700',
                   cursor: 'pointer'
@@ -137,12 +137,12 @@ export default function MyBookings() {
         </div>
 
         {error && (
-          <div role="alert" style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #fecaca', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+          <div role="alert" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--danger-border)', padding: '24px', color: 'var(--danger-text)', fontSize: '14px' }}>
             <p style={{ margin: '0 0 12px' }}>{myBookingsErrorMessage(error)}</p>
             <button
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
-              style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
+              style={{ color: 'var(--primary-text)', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
             >
               إعادة المحاولة
             </button>
@@ -150,17 +150,17 @@ export default function MyBookings() {
         )}
 
         {!error && loading && !data && (
-          <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-color)', padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
             جارٍ تحميل حجوزاتك…
           </div>
         )}
 
         {!error && data && items.length === 0 && (
-          <div style={{ backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '40px 24px', textAlign: 'center', opacity: loading ? 0.6 : 1 }}>
-            <p style={{ fontSize: '15px', color: '#475569', margin: '0 0 16px' }}>
+          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-color)', padding: '40px 24px', textAlign: 'center', opacity: loading ? 0.6 : 1 }}>
+            <p style={{ fontSize: '15px', color: 'var(--text-sub)', margin: '0 0 16px' }}>
               {tab === 'all' ? 'لا توجد لديك حجوزات بعد.' : 'لا توجد حجوزات في هذا التصنيف.'}
             </p>
-            <Link to="/companies" style={{ fontSize: '14px', fontWeight: '700', color: '#0d6e75' }}>
+            <Link to="/companies" style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary-text)' }}>
               تصفّح الشركات واحجز فحصاً
             </Link>
           </div>
@@ -176,9 +176,9 @@ export default function MyBookings() {
                 <div
                   key={b.id}
                   style={{
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'var(--bg-card)',
                     borderRadius: '14px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid var(--border-color)',
                     padding: '20px 28px',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
                     display: 'flex',
@@ -195,8 +195,8 @@ export default function MyBookings() {
                       padding: '9px 24px',
                       borderRadius: '8px',
                       border: action.primary ? 'none' : '1.5px solid #0d6e75',
-                      backgroundColor: action.primary ? '#0d6e75' : '#ffffff',
-                      color: action.primary ? '#ffffff' : '#0d6e75',
+                      backgroundColor: action.primary ? '#0d6e75' : 'var(--bg-card)',
+                      color: action.primary ? '#ffffff' : 'var(--primary-text)',
                       fontSize: '13px',
                       fontWeight: '700',
                       cursor: 'pointer'
@@ -218,11 +218,11 @@ export default function MyBookings() {
                       {badge.text}
                     </span>
                     {b.reportIssued && (
-                      <span style={{ backgroundColor: '#e6f9f0', color: '#15803d', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
+                      <span style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
                         التقرير جاهز
                       </span>
                     )}
-                    <span style={{ fontSize: '13px', color: '#1e293b', fontWeight: '600' }}>
+                    <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '600' }}>
                       {priceText(b)}
                     </span>
                   </div>
@@ -231,19 +231,19 @@ export default function MyBookings() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'right', minWidth: 0 }}>
                     <OfficeAvatar office={{ name: b.officeName, logoUrl: b.officeLogoUrl }} size={46} />
                     <div style={{ minWidth: 0 }}>
-                      <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', margin: '0 0 4px' }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
                         {propertyTypeLabel(b.propertyType)} • {b.areaM2} م²
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginInlineStart: '10px' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-faint)', marginInlineStart: '10px' }}>
                           #{bookingNumber(b.id)}
                         </span>
                       </h3>
-                      <div style={{ fontSize: '13px', color: '#475569', marginBottom: '3px' }}>
+                      <div style={{ fontSize: '13px', color: 'var(--text-sub)', marginBottom: '3px' }}>
                         {b.officeName}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '3px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '3px' }}>
                         {b.address}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         المهندس: {b.engineerName ?? 'لم يُعيَّن بعد'} • {formatAppointment(b)}
                       </div>
                     </div>
@@ -258,7 +258,7 @@ export default function MyBookings() {
                 <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} style={pagerButton(page <= 1 || loading)}>
                   السابق
                 </button>
-                <span style={{ fontSize: '13px', color: '#475569', fontWeight: '600' }}>
+                <span style={{ fontSize: '13px', color: 'var(--text-sub)', fontWeight: '600' }}>
                   صفحة {page} من {totalPages}
                 </span>
                 <button type="button" disabled={page >= totalPages || loading} onClick={() => setPage((p) => p + 1)} style={pagerButton(page >= totalPages || loading)}>

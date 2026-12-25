@@ -17,8 +17,8 @@ const monthIndex = ({ y, m }) => y * 12 + (m - 1);
 const pad = (n) => String(n).padStart(2, '0');
 
 const arrowStyle = (disabled) => ({
-  width: '34px', height: '34px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
-  color: '#0d6e75', fontSize: '18px', fontWeight: '800', lineHeight: 1,
+  width: '34px', height: '34px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)',
+  color: 'var(--primary-text)', fontSize: '18px', fontWeight: '800', lineHeight: 1,
   cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.35 : 1,
 });
 
@@ -31,7 +31,7 @@ export default function BookingCalendar({ dates, fullDates = [], value, onChange
 
   if (!first || !last) {
     return (
-      <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: '#f8fafc', color: '#64748b', fontSize: '13px', textAlign: 'center' }}>
+      <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: 'var(--bg-muted)', color: 'var(--text-muted)', fontSize: '13px', textAlign: 'center' }}>
         لا توجد أيام متاحة للحجز حالياً.
       </div>
     );
@@ -51,11 +51,11 @@ export default function BookingCalendar({ dates, fullDates = [], value, onChange
   const cells = [...Array(lead).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
 
   return (
-    <div style={{ border: '1px solid #cbd5e1', borderRadius: '12px', padding: '14px', backgroundColor: '#ffffff', width: '100%', boxSizing: 'border-box' }}>
+    <div style={{ border: '1px solid var(--border-strong)', borderRadius: '12px', padding: '14px', backgroundColor: 'var(--bg-card)', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
         <button type="button" aria-label="الشهر السابق" disabled={current <= minMonth} onClick={() => goTo(current - 1)}
           style={arrowStyle(current <= minMonth)}>›</button>
-        <div aria-live="polite" style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>
+        <div aria-live="polite" style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>
           {monthName.format(new Date(Date.UTC(shown.y, shown.m - 1, 1)))}
         </div>
         <button type="button" aria-label="الشهر التالي" disabled={current >= maxMonth} onClick={() => goTo(current + 1)}
@@ -64,7 +64,7 @@ export default function BookingCalendar({ dates, fullDates = [], value, onChange
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', textAlign: 'center' }}>
         {DAY_HEADERS.map((h) => (
-          <div key={h} style={{ fontSize: '11px', fontWeight: '700', color: '#64748b', padding: '4px 0' }}>{h}</div>
+          <div key={h} style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', padding: '4px 0' }}>{h}</div>
         ))}
 
         {cells.map((day, i) => {
@@ -81,8 +81,8 @@ export default function BookingCalendar({ dates, fullDates = [], value, onChange
               style={{
                 height: '38px', borderRadius: '8px', fontSize: '13px', fontWeight: selected ? '800' : '600', fontFamily: 'inherit',
                 border: selected ? '1.5px solid #0d6e75' : '1px solid transparent',
-                backgroundColor: selected ? '#0d6e75' : isOpen ? '#e6f4f5' : 'transparent',
-                color: selected ? '#ffffff' : isOpen ? '#0d6e75' : '#cbd5e1',
+                backgroundColor: selected ? '#0d6e75' : isOpen ? 'var(--primary-light)' : 'transparent',
+                color: selected ? '#ffffff' : isOpen ? 'var(--primary-text)' : 'var(--border-strong)',
                 textDecoration: isFull ? 'line-through' : 'none',
                 cursor: isOpen ? 'pointer' : 'not-allowed',
               }}>
@@ -92,10 +92,10 @@ export default function BookingCalendar({ dates, fullDates = [], value, onChange
         })}
       </div>
 
-      <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '12px', fontSize: '11px', color: '#64748b' }}>
-        <span><span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '3px', backgroundColor: '#e6f4f5', border: '1px solid #0d6e75', marginInlineEnd: '5px' }} />يوم متاح</span>
+      <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '12px', fontSize: '11px', color: 'var(--text-muted)' }}>
+        <span><span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '3px', backgroundColor: 'var(--primary-light)', border: '1px solid #0d6e75', marginInlineEnd: '5px' }} />يوم متاح</span>
         <span><span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '3px', backgroundColor: '#0d6e75', marginInlineEnd: '5px' }} />اليوم المختار</span>
-        <span style={{ color: '#94a3b8' }}>الأيام الرمادية غير متاحة (إجازة الشركة أو خارج المدة)</span>
+        <span style={{ color: 'var(--text-faint)' }}>الأيام الرمادية غير متاحة (إجازة الشركة أو خارج المدة)</span>
       </div>
     </div>
   );

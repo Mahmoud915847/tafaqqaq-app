@@ -104,30 +104,30 @@ function ProfileHeader({ profile, onChange }) {
 
       <div style={{ flex: 1, minWidth: '220px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '4px' }}>
-          <h1 style={{ fontSize: '26px', fontWeight: '800', color: '#0c232f', margin: 0 }}>{shown}</h1>
-          <span style={{ backgroundColor: '#e0f0f2', color: '#0d6e75', fontSize: '12px', fontWeight: '700', padding: '3px 12px', borderRadius: '12px' }}>
+          <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>{shown}</h1>
+          <span style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary-text)', fontSize: '12px', fontWeight: '700', padding: '3px 12px', borderRadius: '12px' }}>
             {ROLE_LABEL[profile.role] ?? profile.role}
           </span>
         </div>
-        {profile.nickname && <div style={{ fontSize: '13px', color: '#64748b' }}>{profile.fullName}</div>}
-        <div style={{ fontSize: '13px', color: '#64748b', marginTop: '2px', direction: 'ltr', textAlign: 'right' }}>{profile.email}</div>
-        <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>عضو منذ {formatProfileDate(profile.createdAt)}</div>
-        {profile.bio && <p style={{ margin: '12px 0 0', fontSize: '14px', color: '#334155', lineHeight: 1.8, maxWidth: '560px' }}>{profile.bio}</p>}
+        {profile.nickname && <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{profile.fullName}</div>}
+        <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px', direction: 'ltr', textAlign: 'right' }}>{profile.email}</div>
+        <div style={{ fontSize: '12px', color: 'var(--text-faint)', marginTop: '4px' }}>عضو منذ {formatProfileDate(profile.createdAt)}</div>
+        {profile.bio && <p style={{ margin: '12px 0 0', fontSize: '14px', color: 'var(--text-sub)', lineHeight: 1.8, maxWidth: '560px' }}>{profile.bio}</p>}
 
         <div style={{ display: 'flex', gap: '10px', marginTop: '14px', flexWrap: 'wrap' }}>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg" hidden onChange={pick} aria-label="اختيار صورة شخصية" />
           <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}
-            style={{ ...small, border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', color: '#0d6e75' }}>
+            style={{ ...small, border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)', color: 'var(--primary-text)' }}>
             {busy ? 'جارٍ الرفع…' : profile.hasAvatar ? 'تغيير الصورة' : 'إضافة صورة'}
           </button>
           {profile.hasAvatar && (
             <button type="button" disabled={busy} onClick={remove}
-              style={{ ...small, border: '1px solid #e2e8f0', backgroundColor: '#ffffff', color: '#64748b' }}>
+              style={{ ...small, border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
               إزالة الصورة
             </button>
           )}
         </div>
-        <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '6px' }}>JPG أو PNG. تختار منطقة الصورة بعد اختيارها.</div>
+        <div style={{ fontSize: '11px', color: 'var(--text-faint)', marginTop: '6px' }}>JPG أو PNG. تختار منطقة الصورة بعد اختيارها.</div>
         {error && <div role="alert" style={{ ...errorBox, marginTop: '10px', marginBottom: 0 }}>{error}</div>}
       </div>
     </div>
@@ -157,7 +157,7 @@ function ProfileBody() {
             <button key={t.key} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.key)}
               style={{
                 padding: '9px 20px', borderRadius: '20px', border: '1px solid', fontSize: '14px', fontWeight: '700', cursor: 'pointer',
-                borderColor: on ? '#0d6e75' : '#e2e8f0', backgroundColor: on ? '#0d6e75' : '#ffffff', color: on ? '#ffffff' : '#475569',
+                borderColor: on ? '#0d6e75' : 'var(--border-color)', backgroundColor: on ? '#0d6e75' : 'var(--bg-card)', color: on ? '#ffffff' : 'var(--text-sub)',
               }}>
               {t.label}
             </button>
@@ -185,7 +185,7 @@ export default function ProfilePage({ portal = false }) {
     );
   }
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
       <main style={{ flex: 1, width: '100%', maxWidth: '920px', margin: '0 auto', padding: '40px 24px 56px' }}>
         <ProfileBody />

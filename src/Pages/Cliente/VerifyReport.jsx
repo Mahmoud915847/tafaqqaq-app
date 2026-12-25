@@ -7,7 +7,7 @@ import { verifyReport, verifyErrorMessage } from '../../api/reportView';
 // so it has its own small header instead of the site's navbar.
 
 const card = {
-  backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '28px 22px',
+  backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '28px 22px',
   boxShadow: '0 1px 3px rgba(0,0,0,0.03)', textAlign: 'center',
 };
 const button = {
@@ -30,7 +30,7 @@ function Mark({ ok }) {
     <div aria-hidden="true" style={{
       width: '64px', height: '64px', borderRadius: '50%', margin: '0 auto 16px', display: 'flex', alignItems: 'center',
       justifyContent: 'center', fontSize: '30px', fontWeight: '800',
-      backgroundColor: ok ? '#e6f9f0' : '#fee2e2', color: ok ? '#15803d' : '#b91c1c',
+      backgroundColor: ok ? 'var(--success-bg)' : 'var(--danger-bg)', color: ok ? 'var(--success-text)' : 'var(--danger-text)',
     }}>
       {ok ? '✓' : '✕'}
     </div>
@@ -39,9 +39,9 @@ function Mark({ ok }) {
 
 function Row({ label, children }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', padding: '12px 0', borderTop: '1px solid #f1f5f9', fontSize: '14px' }}>
-      <dt style={{ color: '#64748b', flexShrink: 0 }}>{label}</dt>
-      <dd style={{ margin: 0, fontWeight: '700', color: '#0c232f', textAlign: 'left' }}>{children}</dd>
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', padding: '12px 0', borderTop: '1px solid var(--border-light)', fontSize: '14px' }}>
+      <dt style={{ color: 'var(--text-muted)', flexShrink: 0 }}>{label}</dt>
+      <dd style={{ margin: 0, fontWeight: '700', color: 'var(--text-main)', textAlign: 'left' }}>{children}</dd>
     </div>
   );
 }
@@ -50,8 +50,8 @@ function GenuineReport({ report }) {
   return (
     <div style={card}>
       <Mark ok />
-      <h1 style={{ fontSize: '21px', fontWeight: '800', color: '#15803d', margin: '0 0 6px' }}>تقرير أصلي</h1>
-      <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 20px', lineHeight: 1.7 }}>
+      <h1 style={{ fontSize: '21px', fontWeight: '800', color: 'var(--success-text)', margin: '0 0 6px' }}>تقرير أصلي</h1>
+      <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 20px', lineHeight: 1.7 }}>
         هذا التقرير صادر عن منصة تفقّد.
       </p>
 
@@ -64,7 +64,7 @@ function GenuineReport({ report }) {
         <Row label="نوع العقار">{propertyTypeLabel(report.propertyType)}</Row>
       </dl>
 
-      <div role="note" style={{ backgroundColor: '#fef3c7', color: '#92400e', borderRadius: '10px', padding: '12px 14px', marginTop: '16px', fontSize: '13px', lineHeight: 1.7, textAlign: 'right' }}>
+      <div role="note" style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', borderRadius: '10px', padding: '12px 14px', marginTop: '16px', fontSize: '13px', lineHeight: 1.7, textAlign: 'right' }}>
         قارن هذه البيانات مع التقرير الذي بين يديك. إذا اختلف الرقم أو الدرجة أو التاريخ، فالنسخة التي معك معدّلة.
       </div>
     </div>
@@ -75,8 +75,8 @@ function UnknownReport() {
   return (
     <div style={card}>
       <Mark />
-      <h1 style={{ fontSize: '21px', fontWeight: '800', color: '#b91c1c', margin: '0 0 8px' }}>التقرير غير موجود</h1>
-      <p style={{ fontSize: '14px', color: '#475569', margin: 0, lineHeight: 1.8 }}>
+      <h1 style={{ fontSize: '21px', fontWeight: '800', color: 'var(--danger-text)', margin: '0 0 8px' }}>التقرير غير موجود</h1>
+      <p style={{ fontSize: '14px', color: 'var(--text-sub)', margin: 0, lineHeight: 1.8 }}>
         لا يوجد تقرير صادر عن تفقّد بهذا الرمز. امسح رمز QR مرة أخرى من التقرير نفسه. إذا تكررت النتيجة، فلا تعتمد على هذه النسخة.
       </p>
     </div>
@@ -100,7 +100,7 @@ export default function VerifyReport() {
 
   let content;
   if (loading) {
-    content = <div role="status" style={{ ...card, color: '#64748b', fontSize: '14px' }}>جارٍ التحقق من التقرير…</div>;
+    content = <div role="status" style={{ ...card, color: 'var(--text-muted)', fontSize: '14px' }}>جارٍ التحقق من التقرير…</div>;
   } else if (result.data) {
     content = <GenuineReport report={result.data} />;
   } else if (result.error.status === 404) {
@@ -109,20 +109,20 @@ export default function VerifyReport() {
     // no answer at all: never say the report is fake here
     content = (
       <div role="alert" style={card}>
-        <p style={{ fontSize: '14px', color: '#475569', margin: '0 0 18px', lineHeight: 1.8 }}>{verifyErrorMessage(result.error)}</p>
+        <p style={{ fontSize: '14px', color: 'var(--text-sub)', margin: '0 0 18px', lineHeight: 1.8 }}>{verifyErrorMessage(result.error)}</p>
         <button type="button" onClick={() => setReloadKey((k) => k + 1)} style={button}>إعادة المحاولة</button>
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <main style={{ maxWidth: '460px', margin: '0 auto', padding: '28px 16px 48px' }}>
         <div style={{ textAlign: 'center', marginBottom: '22px' }}>
           <Link to="/" aria-label="تفقّد، الصفحة الرئيسية">
             <img src="/tafaqqad-logo.svg" alt="" style={{ height: '38px' }} />
           </Link>
-          <div style={{ fontSize: '13px', fontWeight: '600', color: '#64748b', marginTop: '8px' }}>التحقق من تقرير الفحص</div>
+          <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', marginTop: '8px' }}>التحقق من تقرير الفحص</div>
         </div>
         {content}
       </main>

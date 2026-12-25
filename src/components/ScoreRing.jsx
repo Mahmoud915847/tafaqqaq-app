@@ -53,8 +53,8 @@ export default function ScoreRing({ score }) {
         )}
       </svg>
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <span style={{ fontSize: '20px', fontWeight: '800', color: '#0c232f', lineHeight: 1 }}>{Math.round(value)}</span>
-        <span style={{ fontSize: '9px', color: '#64748b' }}>من 100</span>
+        <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', lineHeight: 1 }}>{Math.round(value)}</span>
+        <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>من 100</span>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ import {
 import { useCompare, removeManyFromCompare, MIN_COMPARE, MAX_COMPARE } from '../../hooks/useCompare';
 
 const badgeBest = {
-  backgroundColor: '#e6f9f0', color: '#15803d', fontSize: '11px', fontWeight: '700',
+  backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', fontSize: '11px', fontWeight: '700',
   padding: '2px 8px', borderRadius: '10px', marginLeft: '6px'
 };
 
@@ -29,9 +29,9 @@ const lower = (a, b) => a < b;
 
 function MessageCard({ title, text, children }) {
   return (
-    <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '48px 24px', textAlign: 'center' }}>
-      <div style={{ fontSize: '18px', fontWeight: '800', color: '#0c232f', marginBottom: text ? '6px' : 0 }}>{title}</div>
-      {text && <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 18px' }}>{text}</p>}
+    <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '48px 24px', textAlign: 'center' }}>
+      <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', marginBottom: text ? '6px' : 0 }}>{title}</div>
+      {text && <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 18px' }}>{text}</p>}
       {children}
     </div>
   );
@@ -89,7 +89,7 @@ export default function CompareCompanies() {
     content = (
       <MessageCard title={officeErrorMessage(error)}>
         <button type="button" onClick={() => setReloadKey((k) => k + 1)}
-          style={{ ...primaryButton, backgroundColor: '#ffffff', color: '#0d6e75', border: '1.5px solid #0d6e75' }}>
+          style={{ ...primaryButton, backgroundColor: 'var(--bg-card)', color: 'var(--primary-text)', border: '1.5px solid #0d6e75' }}>
           إعادة المحاولة
         </button>
       </MessageCard>
@@ -128,9 +128,9 @@ export default function CompareCompanies() {
 
     content = (
       <div style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--bg-card)',
         borderRadius: '16px',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--border-color)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
         overflow: 'hidden'
       }}>
@@ -138,7 +138,7 @@ export default function CompareCompanies() {
         <div style={{
           display: 'grid',
           gridTemplateColumns: columns,
-          borderBottom: '1px solid #e2e8f0',
+          borderBottom: '1px solid var(--border-color)',
           padding: '28px 20px 24px',
           alignItems: 'center'
         }}>
@@ -146,7 +146,7 @@ export default function CompareCompanies() {
           {offices.map((o) => (
             <div key={o.id} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
               <OfficeAvatar office={o} size={42} />
-              <Link to={`/company/${o.id}`} style={{ fontSize: '15px', fontWeight: '800', color: '#0c232f' }}>
+              <Link to={`/company/${o.id}`} style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>
                 {o.name}
               </Link>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -170,7 +170,7 @@ export default function CompareCompanies() {
                   type="button"
                   onClick={() => compare.remove(o.id)}
                   title="إزالة من المقارنة"
-                  style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                 >
                   إزالة
                 </button>
@@ -186,12 +186,12 @@ export default function CompareCompanies() {
               display: 'grid',
               gridTemplateColumns: columns,
               padding: '16px 20px',
-              borderBottom: i === rows.length - 1 ? 'none' : '1px solid #f1f5f9',
+              borderBottom: i === rows.length - 1 ? 'none' : '1px solid var(--border-light)',
               alignItems: 'center',
               fontSize: '14px'
             }}
           >
-            <div style={{ textAlign: 'right', fontWeight: '600', color: '#64748b' }}>{row.label}</div>
+            <div style={{ textAlign: 'right', fontWeight: '600', color: 'var(--text-muted)' }}>{row.label}</div>
             {offices.map((o) => {
               const isBest = row.best.has(o.id);
               return (
@@ -199,7 +199,7 @@ export default function CompareCompanies() {
                   {isBest && <span style={badgeBest}>الأفضل</span>}
                   <span style={{
                     fontWeight: isBest ? '800' : '400',
-                    color: isBest ? (row.price ? '#0d6e75' : '#0c232f') : '#334155'
+                    color: isBest ? (row.price ? 'var(--primary-text)' : 'var(--text-main)') : 'var(--text-sub)'
                   }}>
                     {row.show(o)}
                   </span>
@@ -213,17 +213,17 @@ export default function CompareCompanies() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
 
       <main style={{ maxWidth: '1080px', margin: '0 auto', padding: '36px 24px 80px', width: '100%', flex: 1 }}>
         {/* Header matching 04 Compare.png */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px' }}>
           <div>
-            <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>
+            <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>
               مقارنة الشركات
             </h1>
-            <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0 }}>
               القيمة الأفضل بكل صف عليها علامة
             </p>
           </div>
@@ -233,7 +233,7 @@ export default function CompareCompanies() {
               <button
                 type="button"
                 onClick={compare.clear}
-                style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: 'transparent', color: '#64748b', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: 'transparent', color: 'var(--text-muted)', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}
               >
                 مسح المقارنة
               </button>
@@ -246,8 +246,8 @@ export default function CompareCompanies() {
                   padding: '8px 20px',
                   borderRadius: '8px',
                   border: '1.5px solid #0d6e75',
-                  backgroundColor: '#ffffff',
-                  color: '#0d6e75',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--primary-text)',
                   fontSize: '14px',
                   fontWeight: '700',
                   cursor: 'pointer'

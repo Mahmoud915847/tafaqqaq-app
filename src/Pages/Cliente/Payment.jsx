@@ -15,7 +15,7 @@ const METHODS = [
   { key: 'cliq', title: 'CliQ', hint: 'تحويل فوري عبر كليك' },
 ];
 
-const panel = { backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' };
+const panel = { backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' };
 
 // why the client cannot pay, in Arabic (the API flag canPay decides; this only explains it)
 function notPayableText(b) {
@@ -93,7 +93,7 @@ export default function Payment() {
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#f5f9fa',
+      backgroundColor: 'var(--bg-page)',
       direction: 'rtl',
       fontFamily: 'var(--font-family)'
     }}>
@@ -101,24 +101,24 @@ export default function Payment() {
 
       <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1 }}>
         {/* Breadcrumb matching 12 Payment.png */}
-        <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '28px' }}>
-          <Link to={`/booking/${id}`} style={{ color: '#0d6e75', fontWeight: '600' }}>
+        <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '28px' }}>
+          <Link to={`/booking/${id}`} style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
             حجز رقم #{bookingNumber(id)}
           </Link>
           <span style={{ margin: '0 8px' }}>/</span>
-          <span style={{ color: '#0c232f', fontWeight: '600' }}>الدفع</span>
+          <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>الدفع</span>
         </div>
 
         {error && (
-          <div role="alert" style={{ ...panel, border: '1px solid #fecaca', padding: '24px', color: '#b91c1c', fontSize: '14px' }}>
+          <div role="alert" style={{ ...panel, border: '1px solid var(--danger-border)', padding: '24px', color: 'var(--danger-text)', fontSize: '14px' }}>
             <p style={{ margin: '0 0 12px' }}>{bookingLoadErrorMessage(error)}</p>
             {error.status === 404 ? (
-              <Link to="/bookings" style={{ color: '#0d6e75', fontWeight: '700' }}>العودة إلى حجوزاتي</Link>
+              <Link to="/bookings" style={{ color: 'var(--primary-text)', fontWeight: '700' }}>العودة إلى حجوزاتي</Link>
             ) : (
               <button
                 type="button"
                 onClick={() => setReloadKey((k) => k + 1)}
-                style={{ color: '#0d6e75', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
+                style={{ color: 'var(--primary-text)', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)', borderRadius: '8px', padding: '8px 18px', fontWeight: '700', cursor: 'pointer' }}
               >
                 إعادة المحاولة
               </button>
@@ -127,7 +127,7 @@ export default function Payment() {
         )}
 
         {!error && !b && (
-          <div style={{ ...panel, padding: '32px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+          <div style={{ ...panel, padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
             جارٍ تحميل بيانات الدفع…
           </div>
         )}
@@ -137,8 +137,8 @@ export default function Payment() {
             <div style={{
               width: '64px',
               height: '64px',
-              backgroundColor: '#e6f9f0',
-              color: '#15803d',
+              backgroundColor: 'var(--success-bg)',
+              color: 'var(--success-text)',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
@@ -149,13 +149,13 @@ export default function Payment() {
             }}>
               ✓
             </div>
-            <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0c232f', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '8px' }}>
               تم الدفع بنجاح!
             </h2>
-            <p style={{ color: '#64748b', fontSize: '13px', margin: '0 0 12px' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 12px' }}>
               تم تأكيد حجزك، وسنعيدك إلى صفحة الحجز.
             </p>
-            <Link to={`/booking/${id}`} style={{ color: '#0d6e75', fontWeight: '700', fontSize: '13px' }}>
+            <Link to={`/booking/${id}`} style={{ color: 'var(--primary-text)', fontWeight: '700', fontSize: '13px' }}>
               الذهاب إلى الحجز الآن
             </Link>
           </div>
@@ -163,13 +163,13 @@ export default function Payment() {
 
         {!error && b && !paid && !b.canPay && (
           <div style={{ ...panel, padding: '32px', textAlign: 'center', maxWidth: '520px', margin: '40px auto' }}>
-            <p style={{ fontSize: '15px', color: '#0c232f', fontWeight: '700', margin: '0 0 8px' }}>
+            <p style={{ fontSize: '15px', color: 'var(--text-main)', fontWeight: '700', margin: '0 0 8px' }}>
               {notPayableText(b)}
             </p>
             {payError && (
-              <p role="alert" style={{ fontSize: '13px', color: '#b91c1c', margin: '0 0 8px' }}>{payError}</p>
+              <p role="alert" style={{ fontSize: '13px', color: 'var(--danger-text)', margin: '0 0 8px' }}>{payError}</p>
             )}
-            <Link to={`/booking/${id}`} style={{ color: '#0d6e75', fontWeight: '700', fontSize: '14px' }}>
+            <Link to={`/booking/${id}`} style={{ color: 'var(--primary-text)', fontWeight: '700', fontSize: '14px' }}>
               العودة إلى تفاصيل الحجز
             </Link>
           </div>
@@ -179,10 +179,10 @@ export default function Payment() {
           <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '28px', alignItems: 'start' }}>
             {/* Form Column on Right (Child 1 in RTL) matching 12 Payment.png */}
             <div style={{ ...panel, padding: '32px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0c232f', marginBottom: '8px', textAlign: 'right' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '8px', textAlign: 'right' }}>
                 الدفع الإلكتروني
               </h2>
-              <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 20px' }}>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 20px' }}>
                 اختر طريقة الدفع. لا نطلب بيانات بطاقتك في هذه الصفحة.
               </p>
 
@@ -195,8 +195,8 @@ export default function Payment() {
                         key={m.key}
                         style={{
                           display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', borderRadius: '10px',
-                          border: selected ? '2px solid #0d6e75' : '1px solid #cbd5e1',
-                          backgroundColor: selected ? '#e0f0f2' : '#ffffff',
+                          border: selected ? '2px solid #0d6e75' : '1px solid var(--border-strong)',
+                          backgroundColor: selected ? 'var(--primary-light)' : 'var(--bg-card)',
                           cursor: paying ? 'not-allowed' : 'pointer'
                         }}
                       >
@@ -209,20 +209,20 @@ export default function Payment() {
                           onChange={() => setMethod(m.key)}
                         />
                         <span>
-                          <span style={{ display: 'block', fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>{m.title}</span>
-                          <span style={{ display: 'block', fontSize: '12px', color: '#64748b' }}>{m.hint}</span>
+                          <span style={{ display: 'block', fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{m.title}</span>
+                          <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)' }}>{m.hint}</span>
                         </span>
                       </label>
                     );
                   })}
                 </div>
 
-                <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', borderRadius: '10px', padding: '12px 14px', fontSize: '12px', lineHeight: 1.7 }}>
+                <div style={{ backgroundColor: 'var(--warning-bg)', border: '1px solid var(--warning-border)', color: 'var(--warning-text)', borderRadius: '10px', padding: '12px 14px', fontSize: '12px', lineHeight: 1.7 }}>
                   هذه عملية دفع تجريبية: لا يتم خصم أي مبلغ حقيقي.
                 </div>
 
                 {payError && (
-                  <div role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '10px', padding: '12px 14px', fontSize: '13px' }}>
+                  <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '12px 14px', fontSize: '13px' }}>
                     {payError}
                   </div>
                 )}
@@ -251,7 +251,7 @@ export default function Payment() {
                     type="button"
                     disabled={paying}
                     onClick={() => pay('test-decline')}
-                    style={{ width: '100%', border: '1.5px dashed #b91c1c', color: '#b91c1c', backgroundColor: '#ffffff', padding: '10px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: paying ? 'not-allowed' : 'pointer' }}
+                    style={{ width: '100%', border: '1.5px dashed #b91c1c', color: 'var(--danger-text)', backgroundColor: 'var(--bg-card)', padding: '10px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: paying ? 'not-allowed' : 'pointer' }}
                   >
                     تجربة رفض الدفع (للتطوير فقط)
                   </button>
@@ -261,36 +261,36 @@ export default function Payment() {
 
             {/* Left Summary Card (Child 2 in RTL) matching 12 Payment.png */}
             <div style={{ ...panel, padding: '24px 28px' }}>
-              <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0c232f', marginBottom: '20px' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '20px' }}>
                 ملخص الحجز
               </h2>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px', marginBottom: '24px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                  <span style={{ fontWeight: '700', color: '#0c232f' }}>{b.office.name}</span>
-                  <span style={{ color: '#64748b' }}>الشركة</span>
+                  <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{b.office.name}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>الشركة</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                  <span style={{ fontWeight: '700', color: '#0c232f' }}>{propertyTypeLabel(b.property.type)} • {b.property.areaM2} م²</span>
-                  <span style={{ color: '#64748b' }}>العقار</span>
+                  <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{propertyTypeLabel(b.property.type)} • {b.property.areaM2} م²</span>
+                  <span style={{ color: 'var(--text-muted)' }}>العقار</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                  <span style={{ fontWeight: '700', color: '#0c232f' }}>{formatAppointment(b)}</span>
-                  <span style={{ color: '#64748b' }}>الموعد</span>
+                  <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{formatAppointment(b)}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>الموعد</span>
                 </div>
                 {b.engineer && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                    <span style={{ fontWeight: '700', color: '#0c232f' }}>{b.engineer.fullName}</span>
-                    <span style={{ color: '#64748b' }}>المهندس</span>
+                    <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{b.engineer.fullName}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>المهندس</span>
                   </div>
                 )}
               </div>
 
-              <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '24px', fontWeight: '900', color: '#0d6e75' }}>
+              <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '24px', fontWeight: '900', color: 'var(--primary-text)' }}>
                   {formatPrice(b.finalPrice)}
                 </span>
-                <span style={{ fontSize: '14px', fontWeight: '700', color: '#0c232f' }}>
+                <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
                   الإجمالي
                 </span>
               </div>

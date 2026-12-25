@@ -13,8 +13,8 @@ import {
 
 const card = reportCard;
 const outlineBtn = {
-  padding: '8px 18px', borderRadius: '8px', border: '1.5px solid #0d6e75', backgroundColor: '#ffffff',
-  color: '#0d6e75', fontSize: '13px', fontWeight: '700', textDecoration: 'none', cursor: 'pointer',
+  padding: '8px 18px', borderRadius: '8px', border: '1.5px solid #0d6e75', backgroundColor: 'var(--bg-card)',
+  color: 'var(--primary-text)', fontSize: '13px', fontWeight: '700', textDecoration: 'none', cursor: 'pointer',
 };
 
 export default function InspectionReport() {
@@ -66,7 +66,7 @@ export default function InspectionReport() {
   );
 
   const shell = (children) => (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f9fa', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
       <Navbar />
       <main style={{ maxWidth: '1040px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1 }}>
         {children}
@@ -76,13 +76,13 @@ export default function InspectionReport() {
   );
 
   if (loading) {
-    return shell(<div style={{ ...card, textAlign: 'center', color: '#64748b' }}>جارٍ تحميل التقرير...</div>);
+    return shell(<div style={{ ...card, textAlign: 'center', color: 'var(--text-muted)' }}>جارٍ تحميل التقرير...</div>);
   }
 
   if (error || !report) {
     return shell(
       <div style={{ ...card, textAlign: 'center' }}>
-        <p role="alert" style={{ color: '#475569', fontSize: '14px', margin: '0 0 16px' }}>
+        <p role="alert" style={{ color: 'var(--text-sub)', fontSize: '14px', margin: '0 0 16px' }}>
           {reportViewErrorMessage(error)}
         </p>
         {backLink}
@@ -96,8 +96,8 @@ export default function InspectionReport() {
     <>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap', marginBottom: '28px' }}>
         <div>
-          <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#0c232f', margin: '0 0 6px' }}>تقرير فحص عقار</h1>
-          <p style={{ color: '#64748b', fontSize: '13px', margin: 0 }}>
+          <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>تقرير فحص عقار</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0 }}>
             {propertyTypeLabel(p.type)} • {p.address}
             {report.issuedAt && ` • صدر بتاريخ ${formatUtcDate(report.issuedAt)}`} • {report.reportNo}
           </p>
@@ -114,14 +114,14 @@ export default function InspectionReport() {
       </div>
 
       {pdfError && (
-        <div role="alert" style={{ backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+        <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
           {pdfError}
         </div>
       )}
 
       <ReportBody report={report} />
 
-      <div style={{ fontSize: '11px', color: '#64748b', textAlign: 'center' }}>
+      <div style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'center' }}>
         أعدّ هذا التقرير المهندس المسؤول عن الفحص، وهو المسؤول عن التقييم الفني.
       </div>
     </>

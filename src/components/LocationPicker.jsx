@@ -23,7 +23,7 @@ function KeepPinVisible({ value }) {
 }
 
 const smallButton = {
-  border: '1.5px solid var(--primary)', color: 'var(--primary)', backgroundColor: '#fff', borderRadius: '8px',
+  border: '1.5px solid var(--primary)', color: 'var(--primary-text)', backgroundColor: 'var(--bg-card)', borderRadius: '8px',
   padding: '7px 14px', fontWeight: '700', fontSize: '12px', cursor: 'pointer',
 };
 
@@ -53,7 +53,7 @@ export default function LocationPicker({ value, onChange }) {
 
   return (
     <div>
-      <div dir="ltr" style={{ height: '280px', borderRadius: '10px', overflow: 'hidden', border: '1px solid #cbd5e1', isolation: 'isolate' }}>
+      <div dir="ltr" style={{ height: '280px', borderRadius: '10px', overflow: 'hidden', border: '1px solid var(--border-strong)', isolation: 'isolate' }}>
         <MapContainer center={value ? [value.lat, value.lng] : DEFAULT_CENTER} zoom={value ? 16 : 12}
           style={{ height: '100%', width: '100%' }} scrollWheelZoom>
           <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
@@ -77,15 +77,15 @@ export default function LocationPicker({ value, onChange }) {
         </button>
         {value && (
           <button type="button" onClick={() => { setMessage(''); onChange(null); }}
-            style={{ ...smallButton, borderColor: '#cbd5e1', color: '#64748b' }}>
+            style={{ ...smallButton, borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}>
             إزالة الدبوس
           </button>
         )}
-        <span style={{ fontSize: '12px', color: value ? '#047857' : '#64748b' }}>
+        <span style={{ fontSize: '12px', color: value ? '#047857' : 'var(--text-muted)' }}>
           {value ? 'تم تحديد الموقع. يمكنك سحب الدبوس لتعديله.' : 'اضغط على الخريطة لوضع الدبوس.'}
         </span>
       </div>
-      {message && <div role="alert" style={{ fontSize: '12px', color: '#b45309', marginTop: '6px' }}>{message}</div>}
+      {message && <div role="alert" style={{ fontSize: '12px', color: 'var(--warning-text)', marginTop: '6px' }}>{message}</div>}
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default function ResetLinkInvalid() {
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#edf4f5',
+      backgroundColor: 'var(--bg-muted)',
       direction: 'rtl',
       fontFamily: 'var(--font-family)'
     }}>
@@ -33,13 +33,13 @@ export default function ResetLinkInvalid() {
         padding: '40px 20px'
       }}>
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '20px',
           padding: '36px 36px 28px',
           width: '100%',
           maxWidth: '440px',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--border-color)',
           textAlign: 'center'
         }}>
           {/* Icon */}
@@ -47,7 +47,7 @@ export default function ResetLinkInvalid() {
             width: '52px',
             height: '52px',
             borderRadius: '50%',
-            backgroundColor: '#fef3c7',
+            backgroundColor: 'var(--warning-bg)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -60,7 +60,7 @@ export default function ResetLinkInvalid() {
           <h1 style={{
             fontSize: '22px',
             fontWeight: '800',
-            color: '#0c232f',
+            color: 'var(--text-main)',
             marginBottom: '20px'
           }}>
             الرابط غير صالح أو منتهي
@@ -89,12 +89,12 @@ export default function ResetLinkInvalid() {
 
           {/* Notice Box */}
           <div style={{
-            backgroundColor: '#f8fafc',
-            border: '1px solid #f1f5f9',
+            backgroundColor: 'var(--bg-muted)',
+            border: '1px solid var(--border-light)',
             borderRadius: '8px',
             padding: '12px 14px',
             fontSize: '11.5px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             lineHeight: 1.6,
             marginBottom: '18px'
           }}>
@@ -103,7 +103,7 @@ export default function ResetLinkInvalid() {
 
           {/* Return to Login Link */}
           <div style={{ fontSize: '12.5px' }}>
-            <Link to="/login" style={{ color: '#0d6e75', fontWeight: '600' }}>
+            <Link to="/login" style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
               العودة لتسجيل الدخول
             </Link>
           </div>

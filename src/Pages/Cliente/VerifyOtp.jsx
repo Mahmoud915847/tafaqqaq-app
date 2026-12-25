@@ -7,7 +7,7 @@ import { safeFrom } from '../../api/redirect';
 import { clearRegisterDraft } from '../../api/registerDraft';
 
 const MailIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a939f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-faint)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <rect x="2" y="4" width="20" height="16" rx="2" />
     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
   </svg>
@@ -149,7 +149,7 @@ export default function VerifyOtp() {
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#edf4f5',
+      backgroundColor: 'var(--bg-muted)',
       direction: 'rtl',
       fontFamily: 'var(--font-family)'
     }}>
@@ -163,13 +163,13 @@ export default function VerifyOtp() {
         padding: '40px 20px'
       }}>
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '20px',
           padding: '36px 36px 28px',
           width: '100%',
           maxWidth: '440px',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--border-color)',
           textAlign: 'center'
         }}>
           {/* Icon */}
@@ -177,7 +177,7 @@ export default function VerifyOtp() {
             width: '52px',
             height: '52px',
             borderRadius: '50%',
-            backgroundColor: '#e6eff2',
+            backgroundColor: 'var(--primary-light)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -190,7 +190,7 @@ export default function VerifyOtp() {
           <h1 style={{
             fontSize: '22px',
             fontWeight: '800',
-            color: '#0c232f',
+            color: 'var(--text-main)',
             marginBottom: '8px'
           }}>
             تحقق من بريدك الإلكتروني
@@ -198,12 +198,12 @@ export default function VerifyOtp() {
 
           {/* Subtitle */}
           <p style={{
-            color: '#64748b',
+            color: 'var(--text-muted)',
             fontSize: '13px',
             marginBottom: '22px'
           }}>
             أرسلنا رمزاً من 6 أرقام إلى{' '}
-            <span style={{ fontWeight: '700', color: '#0c232f', direction: 'ltr', display: 'inline-block' }}>
+            <span style={{ fontWeight: '700', color: 'var(--text-main)', direction: 'ltr', display: 'inline-block' }}>
               {email}
             </span>
           </p>
@@ -237,9 +237,9 @@ export default function VerifyOtp() {
                     fontSize: '20px',
                     fontWeight: '700',
                     borderRadius: '8px',
-                    border: focusedIndex === i ? '1.5px solid #0d6e75' : '1.5px solid #cbd5e1',
+                    border: focusedIndex === i ? '1.5px solid #0d6e75' : '1.5px solid var(--border-strong)',
                     outline: 'none',
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'var(--bg-card)',
                     transition: 'border-color 0.15s'
                   }}
                 />
@@ -247,12 +247,12 @@ export default function VerifyOtp() {
             </div>
 
             {error && (
-              <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', marginBottom: '14px' }}>
+              <div style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', marginBottom: '14px' }}>
                 {error}
               </div>
             )}
             {info && (
-              <div style={{ backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', marginBottom: '14px' }}>
+              <div style={{ backgroundColor: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', marginBottom: '14px' }}>
                 {info}
               </div>
             )}
@@ -283,19 +283,19 @@ export default function VerifyOtp() {
           {/* Resend text with live countdown from 1 minute to 0 */}
           <p style={{
             fontSize: '12px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             marginBottom: '16px'
           }}>
             لم يصلك الرمز؟{' '}
             {timeLeft > 0 ? (
-              <span style={{ color: '#0d6e75', fontWeight: '700' }}>
+              <span style={{ color: 'var(--primary-text)', fontWeight: '700' }}>
                 إعادة الإرسال بعد {formatTime(timeLeft)}
               </span>
             ) : (
               <span
                 onClick={handleResend}
                 style={{
-                  color: '#0d6e75',
+                  color: 'var(--primary-text)',
                   fontWeight: '700',
                   cursor: resending ? 'wait' : 'pointer',
                   textDecoration: 'underline'
@@ -308,12 +308,12 @@ export default function VerifyOtp() {
 
           {/* Notice Box */}
           <div style={{
-            backgroundColor: '#f8fafc',
-            border: '1px solid #f1f5f9',
+            backgroundColor: 'var(--bg-muted)',
+            border: '1px solid var(--border-light)',
             borderRadius: '8px',
             padding: '12px 14px',
             fontSize: '11.5px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             lineHeight: 1.6,
             marginBottom: '20px'
           }}>
@@ -327,10 +327,10 @@ export default function VerifyOtp() {
             alignItems: 'center',
             fontSize: '12.5px'
           }}>
-            <Link to="/login" state={{ from }} style={{ color: '#0d6e75', fontWeight: '600' }}>
+            <Link to="/login" state={{ from }} style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
               العودة لتسجيل الدخول
             </Link>
-            <Link to="/register" state={{ from, editing: true }} style={{ color: '#0d6e75', fontWeight: '600' }}>
+            <Link to="/register" state={{ from, editing: true }} style={{ color: 'var(--primary-text)', fontWeight: '600' }}>
               تعديل البريد الإلكتروني
             </Link>
           </div>
