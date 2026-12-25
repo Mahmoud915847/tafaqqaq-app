@@ -206,3 +206,16 @@ input, select, textarea {
 :root[data-theme='dark'] .tq-logo-adaptive {
   filter: invert(1) hue-rotate(180deg) brightness(1.1);
 }
+
+/* The top header (all pages, all portals): its text and logo can't be highlighted or dragged */
+.tq-nav,
+.tq-nav *,
+.portal-header,
+.portal-header * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tq-nav img,
+.portal-header img {
+  -webkit-user-drag: none;
+}

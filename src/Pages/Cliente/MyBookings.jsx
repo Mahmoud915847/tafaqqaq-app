@@ -5,7 +5,7 @@ import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
-  listMyBookings, CLIENT_TABS, clientStatusBadge, formatAppointment, bookingNumber, myBookingsErrorMessage,
+  listMyBookings, CLIENT_TABS, clientStatusBadge, formatAppointment, bookingNumber, myBookingsErrorMessage, formatUtcDateTime,
 } from '../../api/bookings';
 
 // GET /client/bookings?tab=&page=&pageSize=
@@ -66,6 +66,10 @@ export default function MyBookings() {
   const data = loading ? lastData : result.data;
   const error = loading ? null : result.error;
   const items = data?.items ?? [];
+  // the most recently made booking (only judged on the first page of «الكل», where it is certain)
+  const latestId = tab === 'all' && page === 1 && items.length > 1
+    ? items.reduce((a, b) => (new Date(b.createdAt) > new Date(a.createdAt) ? b : a)).id
+    : null;
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   const chooseTab = (key) => {
@@ -170,6 +174,7 @@ export default function MyBookings() {
         {!error && items.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', opacity: loading ? 0.6 : 1, transition: 'opacity 0.15s' }}>
             {items.map((b) => {
+              const isLatest = b.id === latestId;
               const badge = clientStatusBadge(b);
               const action = actionOf(b);
               return (
@@ -236,6 +241,11 @@ export default function MyBookings() {
                         <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-faint)', marginInlineStart: '10px' }}>
                           #{bookingNumber(b.id)}
                         </span>
+                        {isLatest && (
+                          <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--primary-text)', backgroundColor: 'var(--primary-light)', border: '1px solid var(--primary)', borderRadius: '10px', padding: '2px 10px', marginInlineStart: '10px' }}>
+                            الأحدث
+                          </span>
+                        )}
                       </h3>
                       <div style={{ fontSize: '13px', color: 'var(--text-sub)', marginBottom: '3px' }}>
                         {b.officeName}
@@ -246,6 +256,11 @@ export default function MyBookings() {
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         المهندس: {b.engineerName ?? 'لم يُعيَّن بعد'} • {formatAppointment(b)}
                       </div>
+                      {b.createdAt && (
+                        <div style={{ fontSize: '12px', color: 'var(--text-faint)', marginTop: '3px' }}>
+                          أُرسل الطلب: {formatUtcDateTime(b.createdAt)}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -7,7 +7,9 @@ import Companies from './Pages/Cliente/Companies';
 import CompanyDetails from './Pages/Cliente/CompanyDetails';
 import CompareCompanies from './Pages/Cliente/CompareCompanies';
 import BookInspection from './Pages/Cliente/BookInspection';
+import AdvertiseWithUs from './Pages/Cliente/AdvertiseWithUs';
 import MyBookings from './Pages/Cliente/MyBookings';
+import MyProperties from './Pages/Cliente/MyProperties';
 import BookingDetails from './Pages/Cliente/BookingDetails';
 import Payment from './Pages/Cliente/Payment';
 import InspectionReport from './Pages/Cliente/InspectionReport';
@@ -48,6 +50,9 @@ import AdminRequests from './Pages/admin/AdminRequests';
 import AdminRequestDetails from './Pages/admin/AdminRequestDetails';
 import AdminOffices from './Pages/admin/AdminOffices';
 import AdminReviews from './Pages/admin/AdminReviews';
+import AdminAdRequests from './Pages/admin/AdminAdRequests';
+import AdminAdRequestDetails from './Pages/admin/AdminAdRequestDetails';
+import AdminAds from './Pages/admin/AdminAds';
 import AdminCommission from './Pages/admin/AdminCommission';
 import ProfilePage from './Pages/Profile/ProfilePage';
 import Notifications from './Pages/Cliente/Notifications';
@@ -68,11 +73,13 @@ function App() {
         <Route path="/compare" element={<CompareCompanies />} />
         {/* The QR on a report opens this page. Public: a buyer who was handed the PDF has no account */}
         <Route path="/verify/:token" element={<VerifyReport />} />
+        <Route path="/advertise" element={<AdvertiseWithUs />} />
 
         {/* Client Booking & Inspection Pages */}
         <Route element={<RequireRole roles={['Client']} />}>
           <Route path="/book-inspection" element={<BookInspection />} />
           <Route path="/bookings" element={<MyBookings />} />
+          <Route path="/my-properties" element={<MyProperties />} />
           <Route path="/booking/:id" element={<BookingDetails />} />
           <Route path="/payment/:id" element={<Payment />} />
           <Route path="/report/:id" element={<InspectionReport />} />
@@ -103,6 +110,7 @@ function App() {
             <Route path="/company/engineers" element={<OfficeEngineers />} />
             <Route path="/company/engineers/add" element={<AddEngineer />} />
             <Route path="/company/reviews" element={<OfficeReviews />} />
+            <Route path="/company/advertise" element={<AdvertiseWithUs portal />} />
             <Route path="/company/account" element={<ProfilePage portal />} />
           </Route>
           {/* old addresses */}
@@ -129,6 +137,9 @@ function App() {
             <Route path="/admin/request/:id" element={<AdminRequestDetails />} />
             <Route path="/admin/offices" element={<AdminOffices />} />
             <Route path="/admin/reviews" element={<AdminReviews />} />
+            <Route path="/admin/ad-requests" element={<AdminAdRequests />} />
+            <Route path="/admin/ad-request/:id" element={<AdminAdRequestDetails />} />
+            <Route path="/admin/ads" element={<AdminAds />} />
             <Route path="/admin/commission" element={<AdminCommission />} />
             <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
             <Route path="/admin/account" element={<ProfilePage portal />} />

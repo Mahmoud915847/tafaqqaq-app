@@ -225,6 +225,13 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
     setConfirming(true);
   };
 
+  // after issuing: a confirmation over the page, then back to the engineer's inspections after 3 seconds
+  useEffect(() => {
+    if (!issued) return undefined;
+    const timer = setTimeout(() => navigate('/engineer/inspections'), 3000);
+    return () => clearTimeout(timer);
+  }, [issued, navigate]);
+
   const doIssue = async () => {
     setIssuing(true);
     setError('');
@@ -245,6 +252,18 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
 
   return (
     <div style={{ maxWidth: '1060px' }}>
+      {issued && (
+        <div role="status" aria-live="polite"
+          style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', backgroundColor: 'rgba(7, 22, 29, 0.6)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+          <div style={{ width: '100%', maxWidth: '400px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '32px 24px', textAlign: 'center', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}>
+            <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', fontWeight: '800', margin: '0 auto 14px' }}>✓</div>
+            <h2 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: '800', color: 'var(--text-main)' }}>تم إصدار التقرير</h2>
+            <p style={{ margin: '0 0 16px', fontSize: '14px', lineHeight: 1.7, color: 'var(--text-sub)' }}>أُرسل إشعار للعميل. سيتم تحويلك إلى فحوصاتي خلال 3 ثوانٍ…</p>
+            <Link to="/engineer/inspections" style={{ color: 'var(--primary-text)', fontWeight: '800', fontSize: '14px' }}>العودة الآن</Link>
+          </div>
+        </div>
+      )}
+
       {/* Page Header */}
       <div style={{ marginBottom: '28px' }}>
         <h1 style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>

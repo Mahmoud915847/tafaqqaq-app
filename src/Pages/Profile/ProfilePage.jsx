@@ -167,7 +167,7 @@ function ProfileBody() {
 
       <div role="tabpanel">
         {current === 'info' && <ProfileInfoForm profile={profile} onSaved={(next) => setData((old) => ({ ...old, ...next }))} />}
-        {current === 'office' && <><OfficeProfileCard /><OfficeSealCard /></>}
+        {current === 'office' && <><OfficeSealCard /><OfficeProfileCard /></>}
         {current === 'reviews' && <ProfileReviews />}
         {current === 'favorites' && <ProfileFavorites />}
         {current === 'security' && <ProfilePasswordForm />}

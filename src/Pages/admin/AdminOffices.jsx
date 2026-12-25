@@ -257,7 +257,7 @@ export default function AdminOffices() {
           })}
         </div>
         <form onSubmit={submitSearch} role="search" style={{ display: 'flex', gap: '8px' }}>
-          <input type="search" aria-label="بحث عن مكتب" placeholder="الاسم أو المدينة أو رقم الترخيص" value={searchText}
+          <input type="search" autoComplete="off" aria-label="بحث عن مكتب" placeholder="الاسم أو المدينة أو رقم الترخيص" value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             style={{ width: '240px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px' }} />
           <button type="submit" style={outlineButton}>بحث</button>

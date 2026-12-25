@@ -9,6 +9,93 @@ import FeaturedOfficeCard from '../../components/FeaturedOfficeCard';
 import { listOffices, listFeaturedOffices, formatPricePerM2 } from '../../api/offices';
 import './Home.css';
 
+// One office card of the moving strip
+function TopCard({ c, navigate }) {
+  return (
+      <div
+        className="home-card"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderRadius: '16px',
+          border: '1px solid var(--border-color)',
+          padding: '24px',
+          boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px'
+        }}
+      >
+        {/* Header row */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <OfficeAvatar office={c} size={46} />
+            <div>
+              <h3 style={{ fontSize: '16px', fontWeight: '800', margin: '0 0 3px' }}>
+                <Link to={`/company/${c.id}`} style={{ color: 'var(--text-main)' }}>{c.name}</Link>
+              </h3>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                {c.city}، الأردن
+              </div>
+            </div>
+          </div>
+
+          <span style={{
+            backgroundColor: 'var(--success-bg)',
+            color: 'var(--success-text)',
+            fontSize: '12px',
+            fontWeight: '700',
+            padding: '3px 10px',
+            borderRadius: '12px'
+          }}>
+            موثّقة
+          </span>
+        </div>
+
+        {/* Rating */}
+        <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? 'var(--warning-text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+          {c.ratingCount > 0 ? (
+            <>
+              <span>★</span>
+              <span>{Number(c.ratingAvg).toFixed(1)} ({c.ratingCount} تقييم)</span>
+            </>
+          ) : (
+            <span>جديد · لا تقييمات بعد</span>
+          )}
+        </div>
+
+        {/* Stats */}
+        <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+          {c.engineerCount} مهندس • {c.dailyCapacity} فحوصات يومياً
+        </div>
+
+        {/* Price and CTA */}
+        <div style={{ marginTop: 'auto', paddingTop: '8px' }}>
+          <div style={{ fontSize: '14px', color: 'var(--text-main)', marginBottom: '10px' }}>
+            ابتداءً من <span style={{ fontWeight: '800', color: 'var(--primary-text)', fontSize: '18px' }}>{formatPricePerM2(c.startingPricePerM2)}</span>
+          </div>
+
+          <button
+            type="button"
+            className="home-btn home-btn--solid home-btn--wide"
+            onClick={() => navigate(`/book-inspection?company=${c.id}`)}
+            style={{
+              width: '100%',
+              backgroundColor: '#0d6e75',
+              color: '#ffffff',
+              padding: '10px',
+              borderRadius: '8px',
+              fontWeight: '700',
+              fontSize: '14px',
+              cursor: 'pointer'
+            }}
+          >
+            احجز فحص
+          </button>
+        </div>
+      </div>
+  );
+}
+
 export default function Home() {
   const navigate = useNavigate();
 
@@ -18,11 +105,24 @@ export default function Home() {
 
   useEffect(() => {
     let ignore = false;
-    listOffices({ sort: 'rating', pageSize: 3, minReviews: 3 })   // top rated needs at least 3 reviews
-      .then((res) => { if (!ignore) setTop({ status: 'ok', items: res.items }); })
+    // Offices with at least 3 reviews come first (best rated first). While there are fewer than 3 of them,
+    // the rest of the places are filled with the next best rated offices, so the section is never empty.
+    listOffices({ sort: 'rating', pageSize: 5, minReviews: 3 })
+      .then(async (res) => {
+        let items = res.items ?? [];
+        if (items.length < 5) {
+          const more = await listOffices({ sort: 'rating', pageSize: 10 });
+          const have = new Set(items.map((o) => o.id));
+          items = [...items, ...(more.items ?? []).filter((o) => !have.has(o.id))].slice(0, 5);
+        }
+        if (!ignore) setTop({ status: 'ok', items });
+      })
       .catch(() => { if (!ignore) setTop({ status: 'error', items: [] }); });
     return () => { ignore = true; };
   }, []);
+
+  // With fewer than 5 offices the row is repeated so the moving strip is always full
+  const marqueeItems = top.items.length === 0 ? [] : Array.from({ length: Math.max(top.items.length, 5) }, (_, i) => top.items[i % top.items.length]);
 
   // Featured (paid) offices: an extra section that stays hidden when there are none or the request fails
   const [featured, setFeatured] = useState([]);
@@ -317,93 +417,26 @@ export default function Home() {
               {top.status === 'ok' && 'لا توجد شركات بتقييمات كافية بعد.'}
             </div>
           ) : (
+          top.items.length <= 3 ? (
+          // 3 offices or fewer: shown side by side, nothing moves
           <div className="tq-r-many" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
-            {top.items.map((c, idx) => (
-              <Reveal key={c.id} fill delay={idx * 120}>
-              <div
-                className="home-card"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  borderRadius: '16px',
-                  border: '1px solid var(--border-color)',
-                  padding: '24px',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '16px'
-                }}
-              >
-                {/* Header row */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <OfficeAvatar office={c} size={46} />
-                    <div>
-                      <h3 style={{ fontSize: '16px', fontWeight: '800', margin: '0 0 3px' }}>
-                        <Link to={`/company/${c.id}`} style={{ color: 'var(--text-main)' }}>{c.name}</Link>
-                      </h3>
-                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        {c.city}، الأردن
-                      </div>
-                    </div>
-                  </div>
-
-                  <span style={{
-                    backgroundColor: 'var(--success-bg)',
-                    color: 'var(--success-text)',
-                    fontSize: '12px',
-                    fontWeight: '700',
-                    padding: '3px 10px',
-                    borderRadius: '12px'
-                  }}>
-                    موثّقة
-                  </span>
-                </div>
-
-                {/* Rating */}
-                <div style={{ fontSize: '13px', fontWeight: '700', color: c.ratingCount > 0 ? 'var(--warning-text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  {c.ratingCount > 0 ? (
-                    <>
-                      <span>★</span>
-                      <span>{Number(c.ratingAvg).toFixed(1)} ({c.ratingCount} تقييم)</span>
-                    </>
-                  ) : (
-                    <span>جديد · لا تقييمات بعد</span>
-                  )}
-                </div>
-
-                {/* Stats */}
-                <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                  {c.engineerCount} مهندس • {c.dailyCapacity} فحوصات يومياً
-                </div>
-
-                {/* Price and CTA */}
-                <div style={{ marginTop: 'auto', paddingTop: '8px' }}>
-                  <div style={{ fontSize: '14px', color: 'var(--text-main)', marginBottom: '10px' }}>
-                    ابتداءً من <span style={{ fontWeight: '800', color: 'var(--primary-text)', fontSize: '18px' }}>{formatPricePerM2(c.startingPricePerM2)}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="home-btn home-btn--solid home-btn--wide"
-                    onClick={() => navigate(`/book-inspection?company=${c.id}`)}
-                    style={{
-                      width: '100%',
-                      backgroundColor: '#0d6e75',
-                      color: '#ffffff',
-                      padding: '10px',
-                      borderRadius: '8px',
-                      fontWeight: '700',
-                      fontSize: '14px',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    احجز فحص
-                  </button>
-                </div>
-              </div>
-              </Reveal>
-            ))}
+            {top.items.map((c) => <TopCard key={c.id} c={c} navigate={navigate} />)}
           </div>
+          ) : (
+          <div className="tq-marquee" dir="ltr" aria-label="شركات الأعلى تقييماً">
+            <div className="tq-marquee__track">
+              {[0, 1].map((copy) => (
+                <div key={copy} className="tq-marquee__set" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1}>
+                  {marqueeItems.map((c, idx) => (
+                    <div key={`${c.id}-${idx}`} className="tq-marquee__item">
+                      <TopCard c={c} navigate={navigate} />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          )
           )}
         </section>
 

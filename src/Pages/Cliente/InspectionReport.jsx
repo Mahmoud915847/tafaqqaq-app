@@ -45,6 +45,7 @@ export default function InspectionReport() {
   const report = loading ? null : result.data;
   const error = loading ? null : result.error;
 
+
   const downloadPdf = async () => {
     setPdfBusy(true);
     setPdfError('');

@@ -1,6 +1,7 @@
 /* Phone and tablet layouts. The pages use inline styles, so these classes override their grids with !important. */
 
-html, body { overflow-x: hidden; }
+html { overflow-x: hidden; }
+body { overflow-x: clip; } /* clip, not hidden: hidden makes body a scroll container and breaks position: sticky */
 img, svg, video { max-width: 100%; }
 
 /* two columns (main + side card) become one column */
@@ -64,3 +65,46 @@ img, svg, video { max-width: 100%; }
   main td[data-label=""]::before { display: none; }
   main td[data-label=""] { display: block; }
 }
+
+/* Moving strip of company cards on the home page: runs left to right, stops under the mouse */
+.tq-marquee { overflow: hidden; padding: 6px 0; -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); }
+.tq-marquee__track { display: flex; width: max-content; animation: tq-marquee-ltr 45s linear infinite; }
+.tq-marquee:hover .tq-marquee__track, .tq-marquee:focus-within .tq-marquee__track { animation-play-state: paused; }
+.tq-marquee__set { display: flex; gap: 24px; padding-right: 24px; }
+.tq-marquee__item { width: 300px; flex-shrink: 0; display: flex; direction: rtl; }
+.tq-marquee__item > * { width: 100%; }
+@keyframes tq-marquee-ltr { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .tq-marquee { overflow-x: auto; }
+  .tq-marquee__track { animation: none; }
+}
+
+/* Masonry: cards of different heights fill two columns with no big empty gaps (booking details) */
+.tq-mason { column-count: 2; column-gap: 24px; }
+.tq-mason > div > * { break-inside: avoid; margin-bottom: 16px; }
+@media (max-width: 900px) { .tq-mason { column-count: 1; } }
+
+/* Bento grid of the admin commission page: one big tile with smaller ones around it */
+.tq-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.tq-bento__big { grid-column: span 2; grid-row: span 2; }
+.tq-bento__wide { grid-column: span 2; }
+.tq-bento__full { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  .tq-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tq-bento__wide { grid-column: span 2; }
+}
+@media (max-width: 560px) {
+  .tq-bento { grid-template-columns: minmax(0, 1fr); }
+  .tq-bento__big, .tq-bento__wide, .tq-bento__full { grid-column: auto; grid-row: auto; }
+}
+
+/* Two columns that always end at the same line: the last card of each column grows to fill the space (booking details) */
+.tq-eqcols > div > :last-child { flex: 1 1 auto; }
+
+/* Ads of the booking page: in the empty space right of the 1080px page when the screen is wide enough, otherwise above the cards */
+.tq-ads-gutter { margin-bottom: 20px; }
+.tq-ads-gutter__inner { position: sticky; top: 96px; max-height: calc(100vh - 116px); overflow-y: auto; }
+@media (min-width: 1720px) {
+  .tq-ads-gutter { position: absolute; top: 32px; bottom: 80px; left: calc(100% + 16px); width: 300px; margin: 0; }
+}
+#root main.tq-main-visible:not(.portal-main) { overflow-x: visible; } /* lets the ads column sit outside the page width */

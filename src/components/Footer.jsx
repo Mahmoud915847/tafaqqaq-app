@@ -96,6 +96,9 @@ export default function Footer({ showCompanyBanner = false }) {
           <Link to="/register-company" style={{ textDecoration: 'none', color: '#cbd5e1', transition: 'color 0.2s' }}>
             طلب حساب مكتب
           </Link>
+          <Link to="/advertise" style={{ textDecoration: 'none', color: '#cbd5e1', transition: 'color 0.2s' }}>
+            أعلن معنا
+          </Link>
         </div>
 
         {/* Project note matching Footer.png */}

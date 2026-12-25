@@ -4,6 +4,9 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import ReviewCard from '../../components/ReviewCard';
+import SectionAds from '../../components/SectionAds';
+import { getAds } from '../../api/ads';
+import { getClientReport } from '../../api/reportView';
 import LocationView from '../../components/LocationView';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
@@ -99,6 +102,28 @@ export default function BookingDetails() {
   const b = loading ? (lastData?.id === id ? lastData : null) : result.data;
   const error = loading ? null : result.error;
 
+  // «شركات قد تحتاجها»: once the report is issued, ads for the report sections that are not fine (GET /ads is public).
+  // Any failure just means no ads.
+  const reportIssued = Boolean(b?.report);
+  const bookingId = b?.id;
+  const [adsResult, setAdsResult] = useState({ key: null, ads: [], sections: [] });
+  useEffect(() => {
+    if (!reportIssued || !bookingId) return undefined;
+    let ignore = false;
+    getClientReport(bookingId)
+      .then((report) => {
+        const sections = [...report.sections].sort((a, b2) => a.sortOrder - b2.sortOrder);
+        const needWork = sections.filter((s) => s.rating === 'NeedsMaintenance' || s.rating === 'Bad');
+        if (needWork.length === 0) return null;
+        return getAds(needWork.map((s) => s.sectionTypeId)).then((ads) => ({ ads, sections: needWork }));
+      })
+      .then((found) => { if (!ignore && found) setAdsResult({ key: bookingId, ...found }); })
+      .catch(() => {});
+    return () => { ignore = true; };
+  }, [reportIssued, bookingId]);
+  const adsShown = adsResult.key === bookingId ? adsResult : { ads: [], sections: [] };
+  const hasAds = adsShown.ads.length > 0;
+
   // approve / cancel, then reload the booking; successText may be a function of the response
   const run = async (call, successText) => {
     setBusy(true);
@@ -138,7 +163,7 @@ export default function BookingDetails() {
       fontFamily: 'var(--font-family)'
     }}>
       <Navbar />
-      <main style={{ maxWidth: '1080px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1 }}>
+      <main className="tq-main-visible" style={{ maxWidth: '1080px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1, position: 'relative' }}>
         {children}
       </main>
       <Footer />
@@ -177,6 +202,34 @@ export default function BookingDetails() {
   const pill = b.canApprovePrice ? { text: 'بانتظار قرارك', bg: 'var(--warning-bg)', color: 'var(--warning-text)' } : badge;
   const showTwoPrices = b.finalPrice != null;
   const waitingForOffice = !b.isExpired && (b.status === 'Requested' || b.status === 'Accepted');
+
+  const historyCard = (
+  <div style={{ ...card, padding: '24px 28px' }}>
+    <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 16px' }}>سجل الحجز</h2>
+    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
+      {b.history.map((h, index) => {
+        const note = historyNote(h);
+        return (
+          <li
+            key={`${h.changedAt}-${index}`}
+            style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid var(--border-light)' : 'none' }}
+          >
+            <div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
+                {historyLabel(h)}
+                <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginInlineStart: '10px' }}>
+                  ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
+                </span>
+              </div>
+              {note && <div style={{ fontSize: '12px', color: 'var(--text-sub)', marginTop: '3px' }}>{note}</div>}
+            </div>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{formatUtcDateTime(h.changedAt)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+  );
 
   return shell(
     <>
@@ -220,206 +273,215 @@ export default function BookingDetails() {
       </div>
 
       {/* 2-Column Layout matching 11 Booking Details.png */}
-      <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '24px', alignItems: 'start' }}>
-        {/* Price and actions */}
-        <div style={{
-          backgroundColor: 'var(--bg-card)',
-          borderRadius: '16px',
-          border: '1px solid var(--border-color)',
-          padding: '28px 32px',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-            <span style={{ backgroundColor: pill.bg, color: pill.color, fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
-              {pill.text}
-            </span>
-            <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
-              {showTwoPrices ? 'السعر النهائي من الشركة' : 'السعر'}
-            </h2>
+      {/* «شركات قد تحتاجها»: on a wide screen it sits in the empty space right of the page and follows the scroll;
+          on a narrower one it is the first thing under the steps. No ads = nothing is drawn. */}
+      {hasAds && (
+        <aside className="tq-ads-gutter">
+          <div className="tq-ads-gutter__inner">
+            <SectionAds ads={adsShown.ads} sections={adsShown.sections} />
           </div>
+        </aside>
+      )}
 
-          {/* Price Row */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '20px' }}>
-            {showTwoPrices ? (
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '2px' }}>السعر المبدئي</div>
-                <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-muted)' }}>{formatPrice(b.initialPrice)}</div>
-              </div>
-            ) : <span />}
-
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '2px' }}>{showTwoPrices ? 'السعر النهائي' : 'السعر المبدئي'}</div>
-              <div style={{ fontSize: '36px', fontWeight: '900', color: 'var(--primary-text)', lineHeight: 1 }}>
-                {formatPrice(showTwoPrices ? b.finalPrice : b.initialPrice)}
+      <div className="tq-r-stack tq-eqcols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', alignItems: 'stretch' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{
+            backgroundColor: 'var(--bg-card)',
+            borderRadius: '16px',
+            border: '1px solid var(--border-color)',
+            padding: '28px 32px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <span style={{ backgroundColor: pill.bg, color: pill.color, fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '12px' }}>
+                {pill.text}
+              </span>
+              <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+                {showTwoPrices ? 'السعر النهائي من الشركة' : 'السعر'}
+              </h2>
+            </div>
+  
+            {/* Price Row */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '20px' }}>
+              {showTwoPrices ? (
+                <div style={{ textAlign: 'left' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '2px' }}>السعر المبدئي</div>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-muted)' }}>{formatPrice(b.initialPrice)}</div>
+                </div>
+              ) : <span />}
+  
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '2px' }}>{showTwoPrices ? 'السعر النهائي' : 'السعر المبدئي'}</div>
+                <div style={{ fontSize: '36px', fontWeight: '900', color: 'var(--primary-text)', lineHeight: 1 }}>
+                  {formatPrice(showTwoPrices ? b.finalPrice : b.initialPrice)}
+                </div>
               </div>
             </div>
-          </div>
-
-          {b.priceReason && (
-            <div style={{ backgroundColor: 'var(--warning-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: 'var(--warning-text)', lineHeight: 1.6 }}>
-              سبب تعديل السعر من الشركة: {b.priceReason}
-            </div>
-          )}
-                    {b.rejectionReason && (
-            <div style={{ backgroundColor: 'var(--danger-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: 'var(--danger-text)', lineHeight: 1.6 }}>
-              {isTimedOut(b) ? 'انتهت المهلة' : 'سبب رفض الشركة للطلب'}: {b.rejectionReason}
-              {b.canRebook && (
-                <div style={{ marginTop: '12px' }}>
+  
+            {b.priceReason && (
+              <div style={{ backgroundColor: 'var(--warning-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: 'var(--warning-text)', lineHeight: 1.6 }}>
+                سبب تعديل السعر من الشركة: {b.priceReason}
+              </div>
+            )}
+                      {b.rejectionReason && (
+              <div style={{ backgroundColor: 'var(--danger-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '24px', fontSize: '13px', color: 'var(--danger-text)', lineHeight: 1.6 }}>
+                {isTimedOut(b) ? 'انتهت المهلة' : 'سبب رفض الشركة للطلب'}: {b.rejectionReason}
+                {b.canRebook && (
+                  <div style={{ marginTop: '12px' }}>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/book-inspection?company=${b.office.id}`)}
+                      style={{ border: 'none', backgroundColor: '#0d6e75', color: '#ffffff', padding: '9px 18px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                    >
+                      اختر موعداً آخر لدى نفس المكتب
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            {b.isExpired && (
+              <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: 'var(--text-sub)', lineHeight: 1.6 }}>
+                مرّ موعد الفحص قبل إتمام هذا الطلب، لذلك أُغلق ولا يمكن اتخاذ أي إجراء عليه.
+              </div>
+            )}
+            {b.status === 'Cancelled' && b.cancelledBy && (
+              <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: 'var(--text-sub)', lineHeight: 1.6 }}>
+                {b.cancelledBy === 'Office' ? (
+                  <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>
+                    ألغى المكتب الموعد{b.cancellationReason ? `: ${b.cancellationReason}` : ''}
+                  </div>
+                ) : b.cancelledBy === 'System' ? (
+                  <>
+                    <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>انتهت المهلة، فأُلغي الحجز تلقائياً.</div>
+                    {b.cancellationReason && <div>{b.cancellationReason} لم يُخصم أي مبلغ.</div>}
+                  </>
+                ) : (
+                  <>
+                    <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>ألغى الحجز: {CANCELLED_BY_LABELS[b.cancelledBy] ?? b.cancelledBy}</div>
+                    {b.cancellationReason && <div>السبب: {b.cancellationReason}</div>}
+                  </>
+                )}
+                {b.payment?.refundAmount != null && <div>المبلغ المسترد: {formatPrice(b.payment.refundAmount)}</div>}
+              </div>
+            )}
+            {waitingForOffice && (
+              <div style={{ backgroundColor: 'var(--info-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px', fontSize: '13px', color: 'var(--info-text)', lineHeight: 1.6 }}>
+                الطلب بانتظار الشركة: ستحدد السعر النهائي وتعيّن المهندس.
+              </div>
+            )}
+  
+            {actionError && (
+              <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', fontWeight: '600', marginBottom: '16px' }}>
+                {actionError}
+              </div>
+            )}
+  
+            {/* Action Buttons: only what the backend allows */}
+            {(b.canApprovePrice || b.canPay || b.canCancel) && (
+              <div style={{ display: 'flex', gap: '14px', marginBottom: '16px', flexWrap: 'wrap' }}>
+                {b.canCancel && (
                   <button
                     type="button"
-                    onClick={() => navigate(`/book-inspection?company=${b.office.id}`)}
-                    style={{ border: 'none', backgroundColor: '#0d6e75', color: '#ffffff', padding: '9px 18px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                    disabled={disabled}
+                    onClick={() => { setCancelOpen((o) => !o); setActionError(''); }}
+                    style={{
+                      flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', border: '1.5px solid #ef4444',
+                      backgroundColor: 'var(--bg-card)', color: 'var(--danger-text)', fontSize: '14px', fontWeight: '700',
+                      cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1
+                    }}
                   >
-                    اختر موعداً آخر لدى نفس المكتب
+                    {b.canApprovePrice ? 'أرفض وألغي الحجز' : 'إلغاء الطلب'}
+                  </button>
+                )}
+  
+                {b.canApprovePrice && (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => run(() => approvePrice(b.id), 'تمت الموافقة على السعر. يمكنك الآن إتمام الدفع.')}
+                    style={{
+                      flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', backgroundColor: '#0d6e75',
+                      color: '#ffffff', fontSize: '14px', fontWeight: '700',
+                      cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1
+                    }}
+                  >
+                    {busy && !cancelOpen ? 'جارٍ الإرسال…' : 'أوافق على السعر'}
+                  </button>
+                )}
+  
+                {b.canPay && (
+                  <Link
+                    to={`/payment/${b.id}`}
+                    style={{
+                      flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', backgroundColor: '#0d6e75',
+                      color: '#ffffff', fontSize: '14px', fontWeight: '700', textAlign: 'center'
+                    }}
+                  >
+                    ادفع الآن
+                  </Link>
+                )}
+              </div>
+            )}
+  
+            {cancelOpen && b.canCancel && (
+              <div style={{ border: '1px solid var(--danger-border)', backgroundColor: 'var(--danger-bg)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+                {b.refundPreview && (
+                  <div
+                    role="note"
+                    style={{
+                      marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', lineHeight: 1.6,
+                      ...(b.refundPreview.percent >= 100
+                        ? { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', border: '1px solid var(--success-border)' }
+                        : { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1px solid var(--warning-border)' })
+                    }}
+                  >
+                    {refundPreviewText(b.refundPreview)}
+                  </div>
+                )}
+                <label htmlFor="cancel-reason" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>
+                  {b.canApprovePrice ? 'سبب رفض السعر (اختياري)' : 'سبب الإلغاء (اختياري)'}
+                </label>
+                <textarea
+                  id="cancel-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', resize: 'vertical' }}
+                />
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0 12px' }}>{reason.length} / 500</div>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => run(
+                      () => cancelBooking(b.id, reason),
+                      (res) => (res?.refund ? `تم إلغاء الحجز واسترجاع ${formatPrice(res.refund.amount)}` : 'تم إلغاء الحجز.'),
+                    )}
+                    style={{ padding: '9px 20px', borderRadius: '8px', backgroundColor: '#dc2626', color: '#ffffff', fontSize: '13px', fontWeight: '700', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1 }}
+                  >
+                    {busy ? 'جارٍ الإلغاء…' : 'تأكيد الإلغاء'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setCancelOpen(false)}
+                    style={{ padding: '9px 20px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                  >
+                    تراجع
                   </button>
                 </div>
-              )}
-            </div>
-          )}
-          {b.isExpired && (
-            <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: 'var(--text-sub)', lineHeight: 1.6 }}>
-              مرّ موعد الفحص قبل إتمام هذا الطلب، لذلك أُغلق ولا يمكن اتخاذ أي إجراء عليه.
-            </div>
-          )}
-          {b.status === 'Cancelled' && b.cancelledBy && (
-            <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '14px 18px', marginBottom: '8px', fontSize: '13px', color: 'var(--text-sub)', lineHeight: 1.6 }}>
-              {b.cancelledBy === 'Office' ? (
-                <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>
-                  ألغى المكتب الموعد{b.cancellationReason ? `: ${b.cancellationReason}` : ''}
-                </div>
-              ) : b.cancelledBy === 'System' ? (
-                <>
-                  <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>انتهت المهلة، فأُلغي الحجز تلقائياً.</div>
-                  {b.cancellationReason && <div>{b.cancellationReason} لم يُخصم أي مبلغ.</div>}
-                </>
-              ) : (
-                <>
-                  <div style={{ fontWeight: '700', color: 'var(--text-sub)' }}>ألغى الحجز: {CANCELLED_BY_LABELS[b.cancelledBy] ?? b.cancelledBy}</div>
-                  {b.cancellationReason && <div>السبب: {b.cancellationReason}</div>}
-                </>
-              )}
-              {b.payment?.refundAmount != null && <div>المبلغ المسترد: {formatPrice(b.payment.refundAmount)}</div>}
-            </div>
-          )}
-          {waitingForOffice && (
-            <div style={{ backgroundColor: 'var(--info-bg)', borderRadius: '10px', padding: '14px 18px', marginBottom: '16px', fontSize: '13px', color: 'var(--info-text)', lineHeight: 1.6 }}>
-              الطلب بانتظار الشركة: ستحدد السعر النهائي وتعيّن المهندس.
-            </div>
-          )}
-
-          {actionError && (
-            <div role="alert" style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', fontWeight: '600', marginBottom: '16px' }}>
-              {actionError}
-            </div>
-          )}
-
-          {/* Action Buttons: only what the backend allows */}
-          {(b.canApprovePrice || b.canPay || b.canCancel) && (
-            <div style={{ display: 'flex', gap: '14px', marginBottom: '16px', flexWrap: 'wrap' }}>
-              {b.canCancel && (
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => { setCancelOpen((o) => !o); setActionError(''); }}
-                  style={{
-                    flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', border: '1.5px solid #ef4444',
-                    backgroundColor: 'var(--bg-card)', color: 'var(--danger-text)', fontSize: '14px', fontWeight: '700',
-                    cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1
-                  }}
-                >
-                  {b.canApprovePrice ? 'أرفض وألغي الحجز' : 'إلغاء الطلب'}
-                </button>
-              )}
-
-              {b.canApprovePrice && (
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => run(() => approvePrice(b.id), 'تمت الموافقة على السعر. يمكنك الآن إتمام الدفع.')}
-                  style={{
-                    flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', backgroundColor: '#0d6e75',
-                    color: '#ffffff', fontSize: '14px', fontWeight: '700',
-                    cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1
-                  }}
-                >
-                  {busy && !cancelOpen ? 'جارٍ الإرسال…' : 'أوافق على السعر'}
-                </button>
-              )}
-
-              {b.canPay && (
-                <Link
-                  to={`/payment/${b.id}`}
-                  style={{
-                    flex: 1, minWidth: '150px', padding: '11px', borderRadius: '8px', backgroundColor: '#0d6e75',
-                    color: '#ffffff', fontSize: '14px', fontWeight: '700', textAlign: 'center'
-                  }}
-                >
-                  ادفع الآن
-                </Link>
-              )}
-            </div>
-          )}
-
-          {cancelOpen && b.canCancel && (
-            <div style={{ border: '1px solid var(--danger-border)', backgroundColor: 'var(--danger-bg)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
-              {b.refundPreview && (
-                <div
-                  role="note"
-                  style={{
-                    marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', lineHeight: 1.6,
-                    ...(b.refundPreview.percent >= 100
-                      ? { backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', border: '1px solid var(--success-border)' }
-                      : { backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1px solid var(--warning-border)' })
-                  }}
-                >
-                  {refundPreviewText(b.refundPreview)}
-                </div>
-              )}
-              <label htmlFor="cancel-reason" style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>
-                {b.canApprovePrice ? 'سبب رفض السعر (اختياري)' : 'سبب الإلغاء (اختياري)'}
-              </label>
-              <textarea
-                id="cancel-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                maxLength={500}
-                rows={3}
-                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', resize: 'vertical' }}
-              />
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0 12px' }}>{reason.length} / 500</div>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => run(
-                    () => cancelBooking(b.id, reason),
-                    (res) => (res?.refund ? `تم إلغاء الحجز واسترجاع ${formatPrice(res.refund.amount)}` : 'تم إلغاء الحجز.'),
-                  )}
-                  style={{ padding: '9px 20px', borderRadius: '8px', backgroundColor: '#dc2626', color: '#ffffff', fontSize: '13px', fontWeight: '700', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1 }}
-                >
-                  {busy ? 'جارٍ الإلغاء…' : 'تأكيد الإلغاء'}
-                </button>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => setCancelOpen(false)}
-                  style={{ padding: '9px 20px', borderRadius: '8px', border: '1px solid var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-sub)', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
-                >
-                  تراجع
-                </button>
               </div>
-            </div>
-          )}
+            )}
+  
+            {b.canApprovePrice && (
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5 }}>
+                لن يتم الدفع إلا بعد موافقتك على السعر.
+              </div>
+            )}
+          </div>
 
-          {b.canApprovePrice && (
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5 }}>
-              لن يتم الدفع إلا بعد موافقتك على السعر.
-            </div>
-          )}
-        </div>
 
-        {/* Info cards */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Card 1: المهندس المعيّن */}
           <div style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             {b.engineer ? (
@@ -460,25 +522,7 @@ export default function BookingDetails() {
             <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>الشركة</div>
           </div>
 
-          {/* Card 3: بيانات العقار والموعد */}
-          <div style={card}>
-            <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>
-              بيانات العقار والموعد
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-              <InfoRow label="العقار" value={`${propertyTypeLabel(b.property.type)} • ${b.property.areaM2} م²${b.property.floor != null ? ` • الطابق ${b.property.floor}` : ''}`} />
-              <InfoRow label="العنوان" value={b.property.address} />
-              {b.property.buildingAge != null && <InfoRow label="عمر البناء" value={`${b.property.buildingAge} سنة`} />}
-              {b.property.bedrooms != null && <InfoRow label="غرف النوم" value={b.property.bedrooms} />}
-              {b.property.bathrooms != null && <InfoRow label="الحمامات" value={b.property.bathrooms} />}
-              <InfoRow label="موقف سيارات" value={yesNo(b.property.hasParking)} />
-              <InfoRow label="مصعد" value={yesNo(b.property.hasElevator)} />
-              <InfoRow label="الموعد" value={formatAppointment(b)} />
-              <InfoRow label="تاريخ الطلب" value={formatUtcDateTime(b.createdAt)} />
-              <LocationView lat={b.property.lat} lng={b.property.lng} locationUrl={b.property.locationUrl} />
-            </div>
-          </div>
-
+          {!b.payment && historyCard}
           {/* Payment (after paying) */}
           {b.payment && (
             <div style={card}>
@@ -499,7 +543,7 @@ export default function BookingDetails() {
               <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>تقرير الفحص</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
                 <InfoRow label="رقم التقرير" value={b.report.reportNo} />
-                {b.report.overallScore != null && <InfoRow label="التقييم العام" value={`${b.report.overallScore} / 100`} />}
+                {b.report.overallScore != null && <InfoRow label="التقييم العام" value={<span dir="ltr">{b.report.overallScore} / 100</span>} />}
                 {b.report.issuedAt && <InfoRow label="تاريخ الإصدار" value={formatUtcDateTime(b.report.issuedAt)} />}
               </div>
               <Link
@@ -514,33 +558,28 @@ export default function BookingDetails() {
           {/* Rating of the office (after completion) */}
           <ReviewCard bookingId={b.id} canReview={b.canReview} review={b.review} onSaved={() => setReloadKey((k) => k + 1)} />
         </div>
-      </div>
 
-      {/* History timeline */}
-      <div style={{ ...card, marginTop: '24px', padding: '24px 28px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 16px' }}>سجل الحجز</h2>
-        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
-          {b.history.map((h, index) => {
-            const note = historyNote(h);
-            return (
-              <li
-                key={`${h.changedAt}-${index}`}
-                style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid var(--border-light)' : 'none' }}
-              >
-                <div>
-                  <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
-                    {historyLabel(h)}
-                    <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginInlineStart: '10px' }}>
-                      ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
-                    </span>
-                  </div>
-                  {note && <div style={{ fontSize: '12px', color: 'var(--text-sub)', marginTop: '3px' }}>{note}</div>}
-                </div>
-                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{formatUtcDateTime(h.changedAt)}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Card 3: بيانات العقار والموعد */}
+          <div style={card}>
+            <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>
+              بيانات العقار والموعد
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+              <InfoRow label="العقار" value={`${propertyTypeLabel(b.property.type)} • ${b.property.areaM2} م²${b.property.floor != null ? ` • الطابق ${b.property.floor}` : ''}`} />
+              <InfoRow label="العنوان" value={b.property.address} />
+              {b.property.buildingAge != null && <InfoRow label="عمر البناء" value={`${b.property.buildingAge} سنة`} />}
+              {b.property.bedrooms != null && <InfoRow label="غرف النوم" value={b.property.bedrooms} />}
+              {b.property.bathrooms != null && <InfoRow label="الحمامات" value={b.property.bathrooms} />}
+              <InfoRow label="موقف سيارات" value={yesNo(b.property.hasParking)} />
+              <InfoRow label="مصعد" value={yesNo(b.property.hasElevator)} />
+              <InfoRow label="الموعد" value={formatAppointment(b)} />
+              <InfoRow label="تاريخ الطلب" value={formatUtcDateTime(b.createdAt)} />
+              <LocationView lat={b.property.lat} lng={b.property.lng} locationUrl={b.property.locationUrl} />
+            </div>
+          </div>
+          {b.payment && historyCard}
+        </div>
       </div>
     </>
   );

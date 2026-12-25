@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Dropdown from '../../components/Dropdown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Stars } from '../../components/ReviewCard';
 import { listAdminOffices } from '../../api/admin';
@@ -132,11 +133,10 @@ export default function AdminReviews() {
             </button>
           ))}
         </div>
-        <select aria-label="المكتب" value={officeId} onChange={(e) => chooseOffice(e.target.value)}
-          style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', fontFamily: 'inherit', maxWidth: '260px' }}>
-          <option value="">كل المكاتب</option>
-          {offices.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-        </select>
+        <div style={{ width: '260px', maxWidth: '100%' }}>
+          <Dropdown label="المكتب" value={officeId} onChange={chooseOffice}
+            options={[{ value: '', label: 'كل المكاتب' }, ...offices.map((o) => ({ value: o.id, label: o.name }))]} />
+        </div>
       </div>
 
       {notice && (
