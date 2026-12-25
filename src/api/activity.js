@@ -74,6 +74,20 @@ const SENTENCES = {
     const reason = (r.newValue ?? '').replace(/^[0-9a-f-]{36}:\s*/i, '');
     return `أخفى الأدمن تعليقاً في تقييم لهذا المكتب${reason ? `، السبب: ${reason}` : ''}`;
   },
+  // ads: newValue is "<request no>: <cut-off time UTC>" (approve, duration) or "<request no>: <reason>" (reject)
+  AdApproved: (r) => {
+    const [no, ...cut] = (r.newValue ?? '').split(': ');
+    return `وافق الأدمن على إعلان (طلب ${no})${cut.length ? ` حتى ${formatLastFeaturedDay(cut.join(': '))}` : ''}`;
+  },
+  AdRequestRejected: (r) => {
+    const [no, ...reason] = (r.newValue ?? '').split(': ');
+    return `رفض الأدمن طلب إعلان ${no}${reason.length ? `، السبب: ${reason.join(': ')}` : ''}`;
+  },
+  AdDurationChanged: (r) => {
+    const [no, ...cut] = (r.newValue ?? '').split(': ');
+    return `غيّر الأدمن مدة الإعلان (طلب ${no})${cut.length ? ` ليعمل حتى ${formatLastFeaturedDay(cut.join(': '))}` : ''}`;
+  },
+  AdDeactivated: (r) => `أوقف الأدمن الإعلان (طلب ${r.newValue ?? ''})`,
 };
 
 // short names for the filter list
@@ -103,6 +117,10 @@ const LABELS = {
   BookingCancelledByOffice: 'إلغاء حجز من المكتب',
   ReportIssued: 'إصدار تقرير',
   ReviewCommentHidden: 'إخفاء تعليق تقييم',
+  AdApproved: 'الموافقة على إعلان',
+  AdRequestRejected: 'رفض طلب إعلان',
+  AdDurationChanged: 'تغيير مدة إعلان',
+  AdDeactivated: 'إيقاف إعلان',
 };
 
 export function actionLabel(action) {
