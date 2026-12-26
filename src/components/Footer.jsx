@@ -99,6 +99,9 @@ export default function Footer({ showCompanyBanner = false }) {
           <Link to="/advertise" style={{ textDecoration: 'none', color: '#cbd5e1', transition: 'color 0.2s' }}>
             أعلن معنا
           </Link>
+          <Link to="/about" style={{ textDecoration: 'none', color: '#cbd5e1', transition: 'color 0.2s' }}>
+            من نحن
+          </Link>
         </div>
 
         {/* Project note matching Footer.png */}

@@ -8,6 +8,7 @@ import CompanyDetails from './Pages/Cliente/CompanyDetails';
 import CompareCompanies from './Pages/Cliente/CompareCompanies';
 import BookInspection from './Pages/Cliente/BookInspection';
 import AdvertiseWithUs from './Pages/Cliente/AdvertiseWithUs';
+import AboutUs from './Pages/Cliente/AboutUs';
 import MyBookings from './Pages/Cliente/MyBookings';
 import MyProperties from './Pages/Cliente/MyProperties';
 import BookingDetails from './Pages/Cliente/BookingDetails';
@@ -74,6 +75,7 @@ function App() {
         {/* The QR on a report opens this page. Public: a buyer who was handed the PDF has no account */}
         <Route path="/verify/:token" element={<VerifyReport />} />
         <Route path="/advertise" element={<AdvertiseWithUs />} />
+        <Route path="/about" element={<AboutUs />} />
 
         {/* Client Booking & Inspection Pages */}
         <Route element={<RequireRole roles={['Client']} />}>
