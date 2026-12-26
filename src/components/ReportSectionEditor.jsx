@@ -53,6 +53,43 @@ function Photos({ photos, name, locked, onDelete, onAdd, uploading, disabled }) 
   );
 }
 
+// The engineer's rough repair cost of a section with a problem (optional, in dinars). Saved when a field loses focus.
+function RepairCost({ section, cost, locked, onChange, onBlur }) {
+  const field = (key, label) => (
+    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-sub)' }}>
+      {label}
+      <input
+        type="text"
+        inputMode="numeric"
+        dir="ltr"
+        maxLength={7}
+        aria-label={`${label} تكلفة الإصلاح ${section.nameAr}`}
+        value={cost[key]}
+        onChange={(e) => onChange({ [key]: e.target.value.replace(/\D/g, '') })}
+        onBlur={onBlur}
+        style={{ ...fieldStyle, width: '120px', textAlign: 'center' }}
+      />
+      د.أ
+    </label>
+  );
+  return (
+    <div style={{ borderTop: '1px solid var(--border-light)', padding: '14px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '700' }}>تكلفة الإصلاح التقريبية (اختياري)</span>
+      {locked ? (
+        <span style={{ fontSize: '14px', color: 'var(--text-main)' }}>من {section.repairCostMin} إلى {section.repairCostMax} د.أ</span>
+      ) : (
+        <>
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+            {field('min', 'من')}
+            {field('max', 'إلى')}
+          </div>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>تقدير تقريبي بالدينار، وليس عرض سعر. يراه العميل والمكتب في التقرير.</span>
+        </>
+      )}
+    </div>
+  );
+}
+
 function ItemRow({ item, value, locked, uploadingKey, busyUpload, onRate, onNotes, onNotesBlur, onAddPhoto, onDeletePhoto, onDeleteItem }) {
   const [opened, setOpened] = useState(false);          // note and photos opened by hand
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -146,8 +183,8 @@ function ItemRow({ item, value, locked, uploadingKey, busyUpload, onRate, onNote
 }
 
 export default function ReportSectionEditor({
-  section, open, onToggle, locked, valueOf, sectionNote, uploadingKey,
-  onRate, onNotes, onNotesBlur, onSectionNote, onSectionNoteBlur, onAddPhoto, onDeletePhoto, onDeleteItem, onAddProblem,
+  section, open, onToggle, locked, valueOf, sectionNote, uploadingKey, cost,
+  onRate, onNotes, onNotesBlur, onCost, onCostBlur, onSectionNote, onSectionNoteBlur, onAddPhoto, onDeletePhoto, onDeleteItem, onAddProblem,
 }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
@@ -208,6 +245,10 @@ export default function ReportSectionEditor({
               onDeleteItem={onDeleteItem}
             />
           ))}
+
+          {isProblem(section.rating) && (!locked || section.repairCostMin != null) && (
+            <RepairCost section={section} cost={cost} locked={locked} onChange={onCost} onBlur={onCostBlur} />
+          )}
 
           {(sectionNote || sectionPhotos.length > 0) && (
             <div style={{ borderTop: '1px solid var(--border-light)', padding: '14px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
