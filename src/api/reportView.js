@@ -9,6 +9,14 @@ import { RATINGS } from './engineerReport';
 //   sections: [{ sectionTypeId, nameAr, weight, sortOrder, rating: null | 'Ok' | 'NeedsMaintenance' | 'Bad', notes,
 //   photos: [{ id, url, caption, sortOrder }] }] }
 
+// Repair costs (K): each section may have repairCostMin / repairCostMax (whole dinars), and the report has
+// repairCost { min, max, isPartial, notice } or null. The notice already says it is an estimate (and the partial sentence).
+// "200 – 500 د.أ" (or "300 د.أ" when both are the same)
+export function formatRepairRange(min, max) {
+  const n = (v) => Number(v).toLocaleString('en-US');
+  return min === max ? `${n(min)} د.أ` : `${n(min)} – ${n(max)} د.أ`;
+}
+
 // GET /client/bookings/{bookingId}/report (only an issued report; 404 REPORT_NOT_READY before that)
 export function getClientReport(bookingId) {
   return api(`/client/bookings/${encodeURIComponent(bookingId)}/report`);

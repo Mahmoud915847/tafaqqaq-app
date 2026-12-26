@@ -2,7 +2,7 @@ import React from 'react';
 import AuthImage from './AuthImage';
 import { propertyTypeLabel } from '../api/offices';
 import { formatBookingDate } from '../api/bookings';
-import { ratingBadge, urgencyBadge, reportCard } from '../api/reportView';
+import { ratingBadge, urgencyBadge, reportCard, formatRepairRange } from '../api/reportView';
 
 // The read-only body of a report (score, summary, details, sections with photos).
 // Used by the client's report page and the office's report page. `report` is the API's report view.
@@ -170,6 +170,12 @@ function SectionCard({ section, explanation }) {
           {section.notes || 'لا توجد ملاحظات على هذا البند.'}
         </p>
       )}
+      {section.repairCostMin != null && section.repairCostMax != null && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', margin: '0 0 16px' }}>
+          <span style={{ fontWeight: '700' }}>تكلفة الإصلاح التقريبية</span>
+          <span style={{ fontWeight: '800' }}>{formatRepairRange(section.repairCostMin, section.repairCostMax)}</span>
+        </div>
+      )}
       <PhotoGrid photos={sectionPhotos} alt={`صورة من بند ${section.nameAr}`} style={{ marginBottom: '16px' }} />
       {items.length > 0 && (
         <div style={{ marginBottom: explanation ? '12px' : 0 }}>
@@ -223,6 +229,18 @@ export default function ReportBody({ report }) {
           />
         ))}
       </div>
+
+      {report.repairCost && (
+        <div style={{ ...reportCard, marginBottom: '20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>التكلفة التقريبية للإصلاحات</h3>
+            <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--primary-text)' }}>
+              {formatRepairRange(report.repairCost.min, report.repairCost.max)}
+            </span>
+          </div>
+          <p style={{ fontSize: '13px', color: 'var(--text-sub)', margin: '10px 0 0' }}>{report.repairCost.notice}</p>
+        </div>
+      )}
 
       {ai && (
         <p style={{ ...aiLabel, textAlign: 'center', margin: '0 0 12px' }}>
