@@ -71,6 +71,9 @@ My current job: **link the React pages to the backend endpoints that already exi
 - `src/api/redirect.js` – `safeFrom(from)`: only internal paths, used to return after login.
 - `src/hooks/useCompare.js` – compare selection in localStorage (`tafaqqad_compare`, 2–4 offices).
 - `src/hooks/useOffice.js` – office name shown in the portal header (`setOfficeName` after a rename).
+- `src/api/ads.js` – ad request form (`submitAdRequest`), public ads, admin ad calls; `components/SectionAds.jsx` shows the ads under a report section.
+- `src/api/properties.js` – the client's saved properties (`listMyProperties`). `src/api/profile.js` – account page calls. `src/api/notifications.js` + `hooks/useNotifications.js` – the bell (see Status). `src/api/theme.js` + `hooks/useTheme.js` – dark mode. `hooks/useFavorites.js` – favourite offices. `hooks/useLoad.js` – the loading pattern below as a hook.
+- Small shared components: `ConfirmDialog`, `Dropdown`, `Skeleton` (loading), `LoadError`, `Reveal` / `AutoReveal` (scroll animation), `FeaturedOfficeCard`, `Avatar` / `AvatarCropper`, `NotificationBell`. `src/responsive.css` and `src/tableLabels.js` make the portal tables work on phones.
 - **Portals (admin, office, engineer):** `components/PortalLayout` (`PortalHeader` + fixed right `PortalSidebar`,
   drawer under 900px). The menus are in `AdminLayout` / `OfficeLayout` / `EngineerLayout`; routes are nested under
   them in `App.jsx`, so a portal page renders only its own content (`components/OfficePage` gives title + width).
@@ -116,6 +119,24 @@ the PDF with it and emails the client afterwards. The report view has `aiStatus`
 and `aiExplanation` (only when Ready). `ReportBody` shows the overview, priorities and a box under each section with a
 «بمساعدة الذكاء الاصطناعي» label, and a "preparing" note while Pending. Engineer retry (None/Failed only):
 `POST /engineer/inspections/{id}/report/ai-explanation` (202). Not used by the frontend yet.
+
+**Added after the 28 screens (all merged, backend and frontend; API details are in the backend README and Swagger):**
+- **Account page «حسابي»** for every role (`/profile`, `/company/account`, `/engineer/account`, `/admin/account`; `ProfilePage`): info (avatar, nickname, bio), password, and for the office a «بيانات المكتب» tab (details + seal). The old «إدارة الملف» pages are gone (redirects). Client extras: favourite offices, and a notifications bell made **in the browser** from the client's bookings (no backend table; what was seen is kept in localStorage, a notification disappears after 5 days).
+- **Look:** dark mode on every page and portal (`useTheme`), mobile layouts for the portals, a sign-out confirmation, Home animations (`Home.css`: filling score ring, button hover fills), loading skeletons.
+- **Rejection reasons (R1):** the office picks one of 4 fixed codes (`DateUnavailable`, `ScheduleConflict`, `NoEngineerAvailable`, `Other`; `GET /office/orders/rejection-reasons`, `POST …/reject { code }`, else 400 `INVALID_REJECTION_CODE`). The client sees the fixed Arabic text; `canRebook` (first 3 codes, office still Active) shows «اختر موعداً آخر لدى نفس المكتب» (`/book-inspection?company=<officeId>`).
+- **Cancelling after payment (PC1, PC2):** the client can cancel a paid booking that has not started and gets a refund (see Booking rules; `refundPreview` in the details). The office can cancel an order (`PriceProposed`, `PriceApproved`, `Paid`) with a fixed reason (`GET /office/orders/cancel-reasons`, `POST …/cancel { code }`); a paid order is refunded in full.
+- **Time slot:** every booking has `timeSlot` `Morning` (9–13) or `Afternoon` (13–17), chosen on BookInspection; the office must be open during the slot. Older bookings have none (show only the date).
+- **Timed out:** an unpaid booking nobody answered within 48 hours is closed by the system and shown as «انتهت المهلة» (`isTimedOut` in `api/bookings.js`).
+- **Engineer daily capacity:** each engineer has `maxDailyInspections` 1–8 (default 3); the assign list shows the remaining inspections and a full-day message.
+- **Land (L1–L3):** a `Land` booking gets its own report sections and checklist, with a visual-inspection notice.
+- **Repair costs (K1–K3):** the engineer saves a rough min–max cost for a section with a problem; the client report and the PDF show each range and a total (with a notice that it is an estimate, and a partial notice when some problem sections have no cost). The AI never sees or makes costs.
+- **Verify a report (V1–V3):** the PDF has a QR and the syndicate number; the public page `/verify/:token` (`VerifyReport`, `GET /reports/verify/{token}`) confirms it. Reports issued before this have no token.
+- **Commission (CM1):** the platform takes `Commission:Percent` (10) of paid bookings, none on money refunded. Admin page `/admin/commission` (`GET /admin/commission`: earned, pending, per office); the office sees its net amount.
+- **Ads:** a public form `/advertise` (and `/company/advertise` in the office portal) sends `POST /ad-requests` (JPG/PNG ≤5 MB, description ≤300, a phone or a website is needed: `CONTACT_REQUIRED`). The admin reviews at `/admin/ad-requests`, approves, renews or stops ads at `/admin/ads` and sees the click counts. Approved ads show under report sections (`SectionAds`, `GET /ads?sectionTypeIds=`, `POST /ads/{id}/click`, only the ad and the time are stored).
+- **My properties (P1, P2):** `/my-properties` («عقاراتي», `GET /client/properties`) lists saved properties with their bookings and issued reports; «احجز مرة أخرى» books again with `propertyId`.
+- **Featured offices (F1–F5):** the admin features an office until a date (`POST /admin/offices/{id}/feature { until }`, `…/unfeature`; filter tab on `/admin/offices`); Home shows featured offices (`FeaturedOfficeCard`). The public offices list has `minReviews`; Home «الأعلى تقييماً» needs at least 3 reviews.
+- **Account lockout:** 5 wrong passwords lock the email for 15 minutes (the login message says so).
+- **Team tooling:** CI builds and runs every backend test on each pull request; demo scripts in the backend repo (`start-demo.cmd`, `backup-demo.cmd`, `restore-demo.cmd`) start everything in one click and share the demo data.
 
 **Cleanup (F7)** is done and merged (portals, logo, favicon, Arabic-only errors, lint; backend: removed
 `WeatherForecast.cs`, README section for `/client/bookings`).
@@ -197,6 +218,8 @@ and `aiExplanation` (only when Ready). `ReportBody` shows the overview, prioriti
   otherwise its unpaid bookings are cancelled and the clients are emailed.
 - **Deactivate an engineer:** refused with 409 `ENGINEER_HAS_BOOKINGS` (`count`, `nextDate`).
 - **Pay:** the method is `card` or `cliq` (`test-decline` works only in Development). Never send card data.
+- **Refund when the client cancels a paid booking:** 100% two or more days before the date, 50% the day before or on the day, 100% if the day has passed; the office cancelling always refunds 100%. If the gateway refuses: 409 `REFUND_FAILED` (nothing changes). No commission is kept on refunded money.
+- **Time slot:** send `timeSlot` (`Morning` or `Afternoon`) with the booking; a day also has to fit the office's hours and the engineers' daily capacity.
 - A 409 **without** a `code` on a booking action means someone changed the booking at the same moment (RowVersion):
   show «تم تحديث الحجز من طرف آخر، حدّث الصفحة» and reload the booking.
 - A report is complete when every item is rated, every item that needs maintenance or is bad has a note, at least one
@@ -229,8 +252,10 @@ Admin (User Secrets), office1 + office2 (Active, schedule; capacity and hours ge
 by the per-m² migration**, so each office must enter new prices before it is visible again),
 engineer1, client1 (plus more engineers and bookings created during the C tests; the old test bookings are in all
 states: cancelled, expired, paid, in progress, completed). Emails, OTP codes and set-password / reset links are printed in the API log.
+Test accounts seen in the local database: `client1@test.com`, `mahmoud@test.com` (a client with an issued report with its AI explanation). A database must be updated (`dotnet ef database update` in `Tafaqqad.Api`, API stopped) after every pull that adds a migration, or pages fail with `Invalid column name`.
 
 ## Next plan
 C1–C6, D1, E1, reviews (R1–R4), the per-m² pricing, the booking location (map pin + link), the booking calendar and
 the report checklist are all merged. Next: the user gives the changes one by one. Possible: a frontend button for the
 engineer's AI retry endpoint. Person B should be told about the checklist changes (reports are their part).
+The graduation presentation (English and Arabic decks) was made as two Slides artifacts; it is not in this repo.
