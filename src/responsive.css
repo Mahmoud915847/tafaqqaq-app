@@ -1,6 +1,7 @@
 /* Phone and tablet layouts. The pages use inline styles, so these classes override their grids with !important. */
 
-html, body { overflow-x: hidden; }
+html { overflow-x: hidden; }
+body { overflow-x: clip; } /* clip, not hidden: hidden makes body a scroll container and breaks position: sticky */
 img, svg, video { max-width: 100%; }
 
 /* two columns (main + side card) become one column */

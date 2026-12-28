@@ -67,11 +67,11 @@ function fromBooking(b) {
   }
 }
 
-// The things that need the client first, then the newest bookings
+// Newest first (the list has no time for each status change, so the booking's date is used)
 export function buildNotifications(bookings) {
   return bookings
     .map(fromBooking)
-    .sort((a, b) => Number(b.needsAction) - Number(a.needsAction) || String(b.createdAt).localeCompare(String(a.createdAt)));
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }
 
 // -> [notification]; the 50 newest bookings are enough for the bell and the page
