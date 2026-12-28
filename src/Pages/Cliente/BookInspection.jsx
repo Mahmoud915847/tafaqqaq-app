@@ -5,6 +5,7 @@ import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import BookingCalendar from '../../components/BookingCalendar';
 import { isAllowedMapLink, LOCATION_URL_MAX, LOCATION_LINK_MESSAGE, LOCATION_REQUIRED_MESSAGE } from '../../api/location';
+import { listMyProperties } from '../../api/properties';
 import { getOffice, formatPrice, formatPricePerM2, totalPrice, priceRowLabel, propertyTypeLabel, officeErrorMessage } from '../../api/offices';
 import {
   createBooking, bookableDates, formatBookingDate, bookingNumber, bookingErrorMessage, MAX_DAYS_AHEAD,
@@ -63,6 +64,7 @@ export default function BookInspection() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const officeId = searchParams.get('company');
+  const savedPropertyId = searchParams.get('property');   // book again for one of my saved properties (عقاراتي)
 
   // ----- office -----
   const [reloadKey, setReloadKey] = useState(0);
@@ -81,6 +83,24 @@ export default function BookInspection() {
 
   const office = loading ? null : result.office;
   const loadError = loading ? null : result.error;
+
+  // ----- saved property (P2): its details are used as they were saved, so the form only asks for the day -----
+  const [savedResult, setSavedResult] = useState({ id: null, property: null, failed: false });
+  useEffect(() => {
+    if (!savedPropertyId) return undefined;
+    let ignore = false;
+    listMyProperties({ page: 1, pageSize: 50 })
+      .then((list) => {
+        if (ignore) return;
+        const found = list.items.find((item) => item.id === savedPropertyId)?.property ?? null;
+        setSavedResult({ id: savedPropertyId, property: found, failed: !found });
+      })
+      .catch(() => { if (!ignore) setSavedResult({ id: savedPropertyId, property: null, failed: true }); });
+    return () => { ignore = true; };
+  }, [savedPropertyId]);
+  const savedLoading = Boolean(savedPropertyId) && savedResult.id !== savedPropertyId;
+  const saved = savedPropertyId && savedResult.id === savedPropertyId ? savedResult.property : null;
+  const savedFailed = Boolean(savedPropertyId) && savedResult.id === savedPropertyId && savedResult.failed;
 
   // ----- form -----
   const [propertyType, setPropertyType] = useState('');
@@ -104,9 +124,10 @@ export default function BookInspection() {
 
   const dates = useMemo(() => bookableDates(office?.workingHours), [office]);
   // A choice that is no longer offered (office reloaded) counts as not chosen
-  const selectedPrice = office?.prices.find((p) => p.propertyType === propertyType) ?? null;
+  const selectedPrice = office?.prices.find((p) => p.propertyType === (saved ? saved.type : propertyType)) ?? null;
   // live preview of the starting price (the server calculates the real one)
-  const previewTotal = selectedPrice ? totalPrice(selectedPrice.pricePerM2, area) : null;
+  const previewArea = saved ? saved.areaM2 : area;
+  const previewTotal = selectedPrice ? totalPrice(selectedPrice.pricePerM2, previewArea) : null;
   const selectedDate = dates.some((d) => d.value === date) && !fullDates.includes(date) ? date : '';
   // Only the parts of the day the office works in. With one option there is nothing to choose.
   const slots = openTimeSlots(office?.workingHours, selectedDate);
@@ -114,6 +135,12 @@ export default function BookInspection() {
   const isLand = selectedPrice?.propertyType === 'Land';
 
   const validate = () => {
+    if (saved) {
+      if (!selectedPrice) return 'هذه الشركة لا تفحص هذا النوع من العقارات. اختر شركة أخرى.';
+      if (!selectedDate) return 'اختر تاريخ الفحص.';
+      if (!selectedSlot) return 'اختر فترة الفحص: صباحاً أو مساءً.';
+      return { saved: true };
+    }
     if (!selectedPrice) return 'اختر نوع العقار من الأنواع التي تفحصها الشركة.';
     const values = { areaM2: parseNumber(area, false) };
     if (!isLand) {
@@ -148,7 +175,12 @@ export default function BookInspection() {
     }
 
     const { values, cleanAddress } = checked;
-    const body = {
+    const body = checked.saved ? {
+      officeId: office.id,
+      propertyId: savedPropertyId,
+      scheduledDate: selectedDate,
+      timeSlot: selectedSlot,
+    } : {
       officeId: office.id,
       propertyType: selectedPrice.propertyType,
       scheduledDate: selectedDate,
@@ -247,6 +279,14 @@ export default function BookInspection() {
         </div>
       </div>
     );
+  } else if (savedLoading) {
+    content = <MessageCard title="جارٍ تحميل بيانات عقارك…" />;
+  } else if (savedFailed) {
+    content = (
+      <MessageCard title="لم نجد هذا العقار" text="ربما انحذف أو ليس من عقاراتك. افتح «عقاراتي» واختر من جديد.">
+        <button type="button" onClick={() => navigate('/my-properties')} style={primaryButton}>عقاراتي</button>
+      </MessageCard>
+    );
   } else if (loading && !office) {
     content = <MessageCard title="جارٍ تحميل بيانات الشركة…" />;
   } else if (loadError?.status === 404) {
@@ -271,7 +311,28 @@ export default function BookInspection() {
       <form onSubmit={handleSubmit} noValidate className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '28px', alignItems: 'start' }}>
         {/* Main Form Cards on Right (Child 1 in RTL) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Saved property: shown as it was saved, nothing to fill in */}
+          {saved && (
+            <div style={cardStyle}>
+              <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px' }}>عقارك المحفوظ</h2>
+              <div style={{ backgroundColor: 'var(--bg-muted)', borderRadius: '10px', padding: '14px 16px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>النوع والمساحة</span>
+                  <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{propertyTypeLabel(saved.type)} · {saved.areaM2} م²</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>العنوان</span>
+                  <span style={{ fontWeight: '700', color: 'var(--text-main)', textAlign: 'start' }}>{saved.address}</span>
+                </div>
+              </div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                بنستخدم بيانات العقار وموقعه كما انحفظوا. اختر الموعد بس.
+              </div>
+            </div>
+          )}
+
           {/* Card 1: بيانات العقار */}
+          {!saved && (
           <div style={cardStyle}>
             <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '18px' }}>
               بيانات العقار
@@ -343,13 +404,16 @@ export default function BookInspection() {
             </div>
           </div>
 
+          )}
+
           {/* Card 2: الموقع والموعد */}
           <div style={cardStyle}>
             <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '18px' }}>
-              الموقع والموعد
+              {saved ? 'الموعد' : 'الموقع والموعد'}
             </h2>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {!saved && (<>
               <div>
                 <label style={labelStyle}>عنوان العقار</label>
                 <input type="text" maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)}
@@ -372,6 +436,7 @@ export default function BookInspection() {
                   يلزم تحديد الموقع على الخريطة أو لصق رابطه (أحدهما على الأقل، أو الاثنان معاً). الروابط المقبولة: خرائط جوجل أو Waze أو خرائط آبل أو OpenStreetMap.
                 </div>
               </div>
+              </>)}
 
               <div>
                 <label style={labelStyle}>تاريخ الفحص</label>
@@ -455,7 +520,7 @@ export default function BookInspection() {
             </div>
             <p style={{ fontSize: '12px', color: 'var(--text-sub)', margin: 0 }}>
               {selectedPrice
-                ? `${formatPricePerM2(selectedPrice.pricePerM2)}${previewTotal !== null ? ` × ${Number(area)} م²` : ' — أدخل المساحة لحساب السعر'}`
+                ? `${formatPricePerM2(selectedPrice.pricePerM2)}${previewTotal !== null ? ` × ${Number(previewArea)} م²` : ' — أدخل المساحة لحساب السعر'}`
                 : `من ${formatPricePerM2(office.startingPricePerM2)} — اختر نوع العقار والمساحة لحساب السعر`}
             </p>
             <p style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>

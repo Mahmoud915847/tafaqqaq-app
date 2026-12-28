@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import {
@@ -73,6 +73,7 @@ const pagerButton = (disabled) => ({
 
 export default function Companies() {
   const navigate = useNavigate();
+  const savedPropertyId = useSearchParams()[0].get('property');   // «احجز فحص لنفس العقار» from عقاراتي
   const compare = useCompare();
   const favorites = useFavorites();
   const role = getUser()?.role;                  // undefined = not logged in; only clients can have favourites
@@ -163,6 +164,12 @@ export default function Companies() {
       <Navbar/>
 
       <main style={{ maxWidth: '1240px', margin: '0 auto', padding: '36px 24px 80px', width: '100%', flex: 1 }}>
+        {savedPropertyId && (
+          <div role="status" style={{ backgroundColor: 'var(--info-bg)', color: 'var(--info-text)', borderRadius: '10px', padding: '12px 16px', fontSize: '13px', fontWeight: '700', marginBottom: '20px' }}>
+            اختر الشركة التي تريد أن تفحص عقارك المحفوظ، وبنستخدم بياناته بالحجز.
+          </div>
+        )}
+
         {/* Header row matching 02 Offices.png */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '28px' }}>
           <div>
@@ -291,7 +298,7 @@ export default function Companies() {
 
                     <button
                       type="button"
-                      onClick={() => navigate(`/book-inspection?company=${c.id}`)}
+                      onClick={() => navigate(`/book-inspection?company=${c.id}${savedPropertyId ? `&property=${encodeURIComponent(savedPropertyId)}` : ''}`)}
                       style={{
                         padding: '8px 20px',
                         borderRadius: '8px',
