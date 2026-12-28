@@ -4,7 +4,7 @@ import ReportSectionEditor from '../../components/ReportSectionEditor';
 import { propertyTypeLabel } from '../../api/offices';
 import { bookingNumber } from '../../api/bookings';
 import {
-  MAX_PHOTO_BYTES, MAX_SUMMARY, getInspection, getReport, openReport, saveReport, saveReportItem, deleteReportItem,
+  MAX_PHOTO_BYTES, MAX_SUMMARY, MAX_REPAIR_COST, getInspection, getReport, openReport, saveReport, saveReportItem, deleteReportItem, saveRepairCost,
   uploadPhoto, deletePhoto, issueReport, missingLines, reportErrorMessage, itemKey,
 } from '../../api/engineerReport';
 
@@ -50,7 +50,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
   const missing = missingLines(report.missing ?? []);
 
   // ---------- unsaved values ----------
-  // keys: 'summary', '<sectionId>|note', '<sectionId>|t:<itemTypeId>', '<sectionId>|i:<itemId>'
+  // keys: 'summary', '<sectionId>|note', '<sectionId>|cost', '<sectionId>|t:<itemTypeId>', '<sectionId>|i:<itemId>'
   const setEdit = (key, value) => {
     editsRef.current = { ...editsRef.current, [key]: value };
     setEdits(editsRef.current);
@@ -143,6 +143,29 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
     clearEdit(full, edit);
   });
 
+  // the engineer's rough repair cost of a section with a problem: both limits, or both empty to remove it
+  const saveCost = (sectionId) => enqueue(async () => {
+    const full = `${sectionId}|cost`;
+    const edit = editsRef.current[full];
+    const section = findSection(sectionId);
+    if (edit === undefined || !section) return;
+    if (section.rating !== 'NeedsMaintenance' && section.rating !== 'Bad') { clearEdit(full, edit); return; }   // the cost left with the problem
+    const min = edit.min.trim();
+    const max = edit.max.trim();
+    if (min === (section.repairCostMin?.toString() ?? '') && max === (section.repairCostMax?.toString() ?? '')) { clearEdit(full, edit); return; }
+    if (min === '' && max === '') {
+      applyReport(await saveRepairCost(bookingId, sectionId, { min: null, max: null }));
+    } else {
+      const low = Number(min);
+      const high = Number(max);
+      if (min === '' || max === '' || !Number.isInteger(low) || !Number.isInteger(high) || low < 1 || high > MAX_REPAIR_COST || low > high) {
+        throw { code: 'INVALID_COST' };
+      }
+      applyReport(await saveRepairCost(bookingId, sectionId, { min: low, max: high }));
+    }
+    clearEdit(full, edit);
+  });
+
   const saveSummary = () => enqueue(async () => {
     const edit = editsRef.current.summary;
     if (edit === undefined) return;
@@ -157,6 +180,7 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
       const cut = full.indexOf('|');
       if (full === 'summary') saveSummary();
       else if (full.slice(cut + 1) === 'note') saveSectionNote(full.slice(0, cut));
+      else if (full.slice(cut + 1) === 'cost') saveCost(full.slice(0, cut));
       else saveItem(full.slice(0, cut), full.slice(cut + 1));
     });
     return enqueue(async () => {});
@@ -307,6 +331,13 @@ function ReportEditor({ bookingId, initialReport, inspection }) {
                 onRate={(key, rating) => rate(id, key, rating)}
                 onNotes={(key, notes) => changeItem(id, key, { notes })}
                 onNotesBlur={(key) => saveItem(id, key)}
+                cost={edits[`${id}|cost`] ?? { min: sec.repairCostMin?.toString() ?? '', max: sec.repairCostMax?.toString() ?? '' }}
+                onCost={(change) => {
+                  if (locked) return;
+                  const costKey = `${id}|cost`;
+                  setEdit(costKey, { ...(editsRef.current[costKey] ?? { min: sec.repairCostMin?.toString() ?? '', max: sec.repairCostMax?.toString() ?? '' }), ...change });
+                }}
+                onCostBlur={() => { setError(''); saveCost(id); }}
                 onSectionNote={(text) => setEdit(noteKey, text)}
                 onSectionNoteBlur={() => saveSectionNote(id)}
                 onAddPhoto={(key, file) => addPhoto(id, key, file)}

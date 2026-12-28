@@ -9,6 +9,7 @@ export const MAX_PHOTOS_PER_ITEM = 3;
 export const MAX_ITEM_NAME = 150;
 export const MAX_NOTES = 2000;
 export const MAX_SUMMARY = 4000;
+export const MAX_REPAIR_COST = 1000000;   // dinars, same limit as the API
 
 // rating as the API names it -> Arabic label and colours
 export const RATINGS = [
@@ -60,6 +61,13 @@ export function saveReport(bookingId, body) {
 // Neither id + a name adds an extra problem. rating and notes replace what was saved.
 export function saveReportItem(bookingId, sectionTypeId, body) {
   return api(`${reportPath(bookingId)}/sections/${encodeURIComponent(sectionTypeId)}/items`, { method: 'PUT', body });
+}
+
+// PUT …/report/sections/{sectionTypeId}/repair-cost { min, max } -> the report
+// The engineer's rough repair cost of a section that has a problem, in whole dinars (1 to MAX_REPAIR_COST, min not above max).
+// { min: null, max: null } removes it. It also goes away by itself when the section has no problem any more.
+export function saveRepairCost(bookingId, sectionTypeId, body) {
+  return api(`${reportPath(bookingId)}/sections/${encodeURIComponent(sectionTypeId)}/repair-cost`, { method: 'PUT', body });
 }
 
 // DELETE …/report/items/{itemId}: an extra problem and its photos -> the report
@@ -128,6 +136,8 @@ export function reportErrorMessage(err) {
     case 'TOO_MANY_ITEMS': return 'وصلت للحد الأقصى من المشاكل الإضافية في هذا البند (10).';
     case 'SECTION_HAS_ITEMS': return 'تقييم هذا البند يُحسب من عناصره. أعد تحميل الصفحة.';
     case 'SECTION_NOT_SAVED': return 'قيّم هذا البند أولاً ثم أضف الصور.';
+    case 'INVALID_COST': return 'اكتب الحدّ الأدنى والحدّ الأعلى لتكلفة الإصلاح (أرقام صحيحة من 1 إلى 1,000,000 دينار) على ألا يزيد الأدنى على الأعلى، أو اترك الحقلين فارغين.';
+    case 'SECTION_HAS_NO_PROBLEM': return 'تكلفة الإصلاح للبنود التي فيها مشكلة فقط. أعد تحميل الصفحة.';
     case 'TOO_MANY_PHOTOS': return `يمكن إضافة ${MAX_PHOTOS_PER_ITEM} صور كحد أقصى لكل عنصر.`;
     case 'EMPTY_FILE': return 'الملف فارغ. اختر صورة أخرى.';
     case 'FILE_TOO_LARGE': return 'حجم الصورة أكبر من 5 ميغابايت.';
