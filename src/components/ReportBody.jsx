@@ -1,6 +1,5 @@
 import React from 'react';
 import AuthImage from './AuthImage';
-import SectionAds from './SectionAds';
 import { propertyTypeLabel } from '../api/offices';
 import { formatBookingDate } from '../api/bookings';
 import { ratingBadge, urgencyBadge, reportCard } from '../api/reportView';
@@ -155,7 +154,7 @@ function ItemLine({ item }) {
   );
 }
 
-function SectionCard({ section, explanation, ads }) {
+function SectionCard({ section, explanation }) {
   // a report written before the checklist has no items: only the section's note and photos
   const items = section.items ?? [];
   const itemPhotoIds = new Set(items.flatMap((i) => i.photos.map((p) => p.id)));
@@ -178,13 +177,11 @@ function SectionCard({ section, explanation, ads }) {
         </div>
       )}
       {explanation && <SectionExplanation explanation={explanation} />}
-      <SectionAds ads={ads} />
     </div>
   );
 }
 
-// ads (optional, the client's page only): [{ sectionTypeId, adId, ... }] from GET /ads
-export default function ReportBody({ report, ads = [] }) {
+export default function ReportBody({ report }) {
   const p = report.property;
   const sections = [...report.sections].sort((a, b) => a.sortOrder - b.sortOrder);
   const ai = report.aiStatus === 'Ready' ? report.aiExplanation : null;   // only when the API has it ready
@@ -223,7 +220,6 @@ export default function ReportBody({ report, ads = [] }) {
             key={s.sectionTypeId}
             section={s}
             explanation={ai?.sections.find((x) => x.sectionTypeId === s.sectionTypeId)}
-            ads={ads.filter((a) => a.sectionTypeId === s.sectionTypeId)}
           />
         ))}
       </div>

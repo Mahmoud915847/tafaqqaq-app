@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { clearSession } from '../api/client';
+import { clearSession, getUser } from '../api/client';
+import { getOfficeDashboard, getOfficeProfile, missingStepLabel } from '../api/officePortal';
 import ConfirmDialog from './ConfirmDialog';
 
 // The sidebar of every portal. It is placed and styled by PortalLayout (PortalLayout.css).
@@ -34,6 +35,26 @@ export default function PortalSidebar({ sections, bottom = [], open, onNavigate 
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [missing, setMissing] = useState([]);   // steps the office still has to finish before clients can see it
+
+  // An office manager is warned about the steps still missing (seal, engineer, prices...) before signing out
+  const askLogout = async () => {
+    setMissing([]);
+    if (getUser()?.role === 'Office') {
+      try {
+        const [dashboard, profile] = await Promise.all([getOfficeDashboard(), getOfficeProfile()]);
+        if (!dashboard.isLive && dashboard.status !== 'Suspended') {
+          const todo = (dashboard.checklist ?? []).filter((c) => !c.done).map((c) => c.label);
+          const hasSealStep = (dashboard.checklist ?? []).some((c) => c.key === 'SEAL');
+          if (!hasSealStep && profile.completeness?.hasSeal === false) todo.push(missingStepLabel('SEAL'));
+          setMissing(todo);
+        }
+      } catch {
+        // no warning if the profile can't be read: the normal question is shown
+      }
+    }
+    setConfirmLogout(true);
+  };
 
   const logout = () => {
     setConfirmLogout(false);
@@ -65,7 +86,7 @@ export default function PortalSidebar({ sections, bottom = [], open, onNavigate 
 
       <div className="portal-sidebar__group portal-sidebar__bottom">
         {bottom.map(item)}
-        <button type="button" onClick={() => setConfirmLogout(true)} className="portal-link portal-link--logout" style={{ width: '100%', textAlign: 'start' }}>
+        <button type="button" onClick={askLogout} className="portal-link portal-link--logout" style={{ width: '100%', textAlign: 'start' }}>
           {ICONS.logout}
           <span>تسجيل الخروج</span>
         </button>
@@ -74,9 +95,13 @@ export default function PortalSidebar({ sections, bottom = [], open, onNavigate 
       <ConfirmDialog
         open={confirmLogout}
         title="تسجيل الخروج"
-        message="هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟"
+        message={missing.length > 0
+          ? `ما زال مكتبك غير ظاهر للعملاء، بقيت هذه الخطوات:\n${missing.map((label) => `• ${label}`).join('\n')}\n\nهل تريد تسجيل الخروج الآن؟`
+          : 'هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟'}
         confirmLabel="تسجيل الخروج"
         cancelLabel="البقاء"
+        extraLabel={missing.length > 0 ? 'الذهاب إلى لوحة التحكم' : undefined}
+        onExtra={() => { setConfirmLogout(false); onNavigate?.(); navigate('/company/dashboard'); }}
         onConfirm={logout}
         onCancel={() => setConfirmLogout(false)}
       />

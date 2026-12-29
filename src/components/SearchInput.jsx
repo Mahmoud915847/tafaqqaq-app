@@ -11,6 +11,7 @@ export default function SearchInput({ value, onChange, placeholder, label }) {
       </svg>
       <input
         type="text"
+        autoComplete="off"
         className="tq-search__input"
         aria-label={label ?? placeholder}
         placeholder={placeholder}

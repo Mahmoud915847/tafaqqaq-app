@@ -4,6 +4,9 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import OfficeAvatar from '../../components/OfficeAvatar';
 import ReviewCard from '../../components/ReviewCard';
+import SectionAds from '../../components/SectionAds';
+import { getAds } from '../../api/ads';
+import { getClientReport } from '../../api/reportView';
 import LocationView from '../../components/LocationView';
 import { propertyTypeLabel, formatPrice } from '../../api/offices';
 import {
@@ -99,6 +102,28 @@ export default function BookingDetails() {
   const b = loading ? (lastData?.id === id ? lastData : null) : result.data;
   const error = loading ? null : result.error;
 
+  // «شركات قد تحتاجها»: once the report is issued, ads for the report sections that are not fine (GET /ads is public).
+  // Any failure just means no ads.
+  const reportIssued = Boolean(b?.report);
+  const bookingId = b?.id;
+  const [adsResult, setAdsResult] = useState({ key: null, ads: [], sections: [] });
+  useEffect(() => {
+    if (!reportIssued || !bookingId) return undefined;
+    let ignore = false;
+    getClientReport(bookingId)
+      .then((report) => {
+        const sections = [...report.sections].sort((a, b2) => a.sortOrder - b2.sortOrder);
+        const needWork = sections.filter((s) => s.rating === 'NeedsMaintenance' || s.rating === 'Bad');
+        if (needWork.length === 0) return null;
+        return getAds(needWork.map((s) => s.sectionTypeId)).then((ads) => ({ ads, sections: needWork }));
+      })
+      .then((found) => { if (!ignore && found) setAdsResult({ key: bookingId, ...found }); })
+      .catch(() => {});
+    return () => { ignore = true; };
+  }, [reportIssued, bookingId]);
+  const adsShown = adsResult.key === bookingId ? adsResult : { ads: [], sections: [] };
+  const hasAds = adsShown.ads.length > 0;
+
   // approve / cancel, then reload the booking; successText may be a function of the response
   const run = async (call, successText) => {
     setBusy(true);
@@ -138,7 +163,7 @@ export default function BookingDetails() {
       fontFamily: 'var(--font-family)'
     }}>
       <Navbar />
-      <main style={{ maxWidth: '1080px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1 }}>
+      <main className="tq-main-visible" style={{ maxWidth: '1080px', margin: '0 auto', padding: '32px 24px 80px', width: '100%', flex: 1, position: 'relative' }}>
         {children}
       </main>
       <Footer />
@@ -177,6 +202,34 @@ export default function BookingDetails() {
   const pill = b.canApprovePrice ? { text: 'بانتظار قرارك', bg: 'var(--warning-bg)', color: 'var(--warning-text)' } : badge;
   const showTwoPrices = b.finalPrice != null;
   const waitingForOffice = !b.isExpired && (b.status === 'Requested' || b.status === 'Accepted');
+
+  const historyCard = (
+  <div style={{ ...card, padding: '24px 28px' }}>
+    <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 16px' }}>سجل الحجز</h2>
+    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
+      {b.history.map((h, index) => {
+        const note = historyNote(h);
+        return (
+          <li
+            key={`${h.changedAt}-${index}`}
+            style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid var(--border-light)' : 'none' }}
+          >
+            <div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
+                {historyLabel(h)}
+                <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginInlineStart: '10px' }}>
+                  ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
+                </span>
+              </div>
+              {note && <div style={{ fontSize: '12px', color: 'var(--text-sub)', marginTop: '3px' }}>{note}</div>}
+            </div>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{formatUtcDateTime(h.changedAt)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+  );
 
   return shell(
     <>
@@ -220,8 +273,17 @@ export default function BookingDetails() {
       </div>
 
       {/* 2-Column Layout matching 11 Booking Details.png */}
-      <div className="tq-r-stack" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '24px', alignItems: 'start' }}>
-        {/* Price and actions */}
+      {/* «شركات قد تحتاجها»: on a wide screen it sits in the empty space right of the page and follows the scroll;
+          on a narrower one it is the first thing under the steps. No ads = nothing is drawn. */}
+      {hasAds && (
+        <aside className="tq-ads-gutter">
+          <div className="tq-ads-gutter__inner">
+            <SectionAds ads={adsShown.ads} sections={adsShown.sections} />
+          </div>
+        </aside>
+      )}
+
+      <div className="tq-r-stack tq-eqcols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', alignItems: 'stretch' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{
             backgroundColor: 'var(--bg-card)',
@@ -419,44 +481,7 @@ export default function BookingDetails() {
             )}
           </div>
 
-          {/* Payment (after paying) */}
-          {b.payment && (
-            <div style={card}>
-              <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>الدفع</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-                <InfoRow label="الحالة" value={paymentStatusLabel(b.payment.status)} />
-                <InfoRow label="المبلغ" value={formatPrice(b.payment.amount)} />
-                {b.payment.paidAt && <InfoRow label="تاريخ الدفع" value={formatUtcDateTime(b.payment.paidAt)} />}
-                {b.payment.refundAmount != null && <InfoRow label="المبلغ المسترد" value={formatPrice(b.payment.refundAmount)} />}
-                {b.payment.refundedAt && <InfoRow label="تاريخ الاسترجاع" value={formatUtcDateTime(b.payment.refundedAt)} />}
-              </div>
-            </div>
-          )}
 
-          {/* Report (once issued) */}
-          {b.report && (
-            <div style={card}>
-              <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>تقرير الفحص</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-                <InfoRow label="رقم التقرير" value={b.report.reportNo} />
-                {b.report.overallScore != null && <InfoRow label="التقييم العام" value={`${b.report.overallScore} / 100`} />}
-                {b.report.issuedAt && <InfoRow label="تاريخ الإصدار" value={formatUtcDateTime(b.report.issuedAt)} />}
-              </div>
-              <Link
-                to={`/report/${b.id}`}
-                style={{ display: 'block', marginTop: '16px', textAlign: 'center', padding: '10px', borderRadius: '8px', backgroundColor: '#0d6e75', color: '#ffffff', fontSize: '13px', fontWeight: '700' }}
-              >
-                عرض التقرير
-              </Link>
-            </div>
-          )}
-
-          {/* Rating of the office (after completion) */}
-          <ReviewCard bookingId={b.id} canReview={b.canReview} review={b.review} onSaved={() => setReloadKey((k) => k + 1)} />
-        </div>
-
-        {/* Info cards */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Card 1: المهندس المعيّن */}
           <div style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             {b.engineer ? (
@@ -497,6 +522,44 @@ export default function BookingDetails() {
             <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>الشركة</div>
           </div>
 
+          {!b.payment && historyCard}
+          {/* Payment (after paying) */}
+          {b.payment && (
+            <div style={card}>
+              <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>الدفع</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                <InfoRow label="الحالة" value={paymentStatusLabel(b.payment.status)} />
+                <InfoRow label="المبلغ" value={formatPrice(b.payment.amount)} />
+                {b.payment.paidAt && <InfoRow label="تاريخ الدفع" value={formatUtcDateTime(b.payment.paidAt)} />}
+                {b.payment.refundAmount != null && <InfoRow label="المبلغ المسترد" value={formatPrice(b.payment.refundAmount)} />}
+                {b.payment.refundedAt && <InfoRow label="تاريخ الاسترجاع" value={formatUtcDateTime(b.payment.refundedAt)} />}
+              </div>
+            </div>
+          )}
+
+          {/* Report (once issued) */}
+          {b.report && (
+            <div style={card}>
+              <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>تقرير الفحص</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                <InfoRow label="رقم التقرير" value={b.report.reportNo} />
+                {b.report.overallScore != null && <InfoRow label="التقييم العام" value={<span dir="ltr">{b.report.overallScore} / 100</span>} />}
+                {b.report.issuedAt && <InfoRow label="تاريخ الإصدار" value={formatUtcDateTime(b.report.issuedAt)} />}
+              </div>
+              <Link
+                to={`/report/${b.id}`}
+                style={{ display: 'block', marginTop: '16px', textAlign: 'center', padding: '10px', borderRadius: '8px', backgroundColor: '#0d6e75', color: '#ffffff', fontSize: '13px', fontWeight: '700' }}
+              >
+                عرض التقرير
+              </Link>
+            </div>
+          )}
+
+          {/* Rating of the office (after completion) */}
+          <ReviewCard bookingId={b.id} canReview={b.canReview} review={b.review} onSaved={() => setReloadKey((k) => k + 1)} />
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Card 3: بيانات العقار والموعد */}
           <div style={card}>
             <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', textAlign: 'right' }}>
@@ -515,32 +578,7 @@ export default function BookingDetails() {
               <LocationView lat={b.property.lat} lng={b.property.lng} locationUrl={b.property.locationUrl} />
             </div>
           </div>
-        {/* History timeline */}
-        <div style={{ ...card, marginTop: '24px', padding: '24px 28px' }}>
-          <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 16px' }}>سجل الحجز</h2>
-          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
-            {b.history.map((h, index) => {
-              const note = historyNote(h);
-              return (
-                <li
-                  key={`${h.changedAt}-${index}`}
-                  style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', padding: '12px 0', borderTop: index > 0 ? '1px solid var(--border-light)' : 'none' }}
-                >
-                  <div>
-                    <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
-                      {historyLabel(h)}
-                      <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginInlineStart: '10px' }}>
-                        ({ROLE_LABELS[h.changedBy] ?? h.changedBy})
-                      </span>
-                    </div>
-                    {note && <div style={{ fontSize: '12px', color: 'var(--text-sub)', marginTop: '3px' }}>{note}</div>}
-                  </div>
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{formatUtcDateTime(h.changedAt)}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+          {b.payment && historyCard}
         </div>
       </div>
     </>

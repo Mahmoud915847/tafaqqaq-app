@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import Dropdown from '../../components/Dropdown';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -35,7 +36,7 @@ function FileBox({ label, hint, accept, file, onPick, required, full }) {
       />
       <div style={{ fontSize: '20px', marginBottom: '6px' }}>{file ? '✅' : '⬆️'}</div>
       <div style={{ fontSize: '12px', color: 'var(--text-sub)', fontWeight: '600' }}>
-        {label}{required && ' *'}
+        {label}{required && <span style={{ color: 'var(--danger-text)' }}> *</span>}
       </div>
       <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', direction: 'ltr', wordBreak: 'break-all' }}>
         {file ? file.name : hint}
@@ -79,6 +80,7 @@ export default function RegisterCompany() {
     e.preventDefault();
     setError('');
 
+    if (!city) return fail('يرجى اختيار المدينة.');
     if (!licenseFile) return fail('يرجى رفع صورة أو ملف الترخيص.');
     if (!crFile) return fail('يرجى رفع صورة أو ملف السجل التجاري.');
     for (const f of [licenseFile, crFile, logoFile]) {
@@ -160,15 +162,8 @@ export default function RegisterCompany() {
               </div>
               <div>
                 <label style={labelStyle}>المدينة</label>
-                <select required value={city} onChange={(e) => setCity(e.target.value)} style={{ ...inputStyle, color: city ? 'var(--text-main)' : 'var(--text-faint)' }}>
-                  <option value="">اختر المدينة</option>
-                  <option value="عمّان">عمّان</option>
-                  <option value="إربد">إربد</option>
-                  <option value="الزرقاء">الزرقاء</option>
-                  <option value="العقبة">العقبة</option>
-                  <option value="السلط">السلط</option>
-                  <option value="مأدبا">مأدبا</option>
-                </select>
+                <Dropdown label="المدينة" value={city} onChange={setCity}
+                  options={[{ value: '', label: 'اختر المدينة' }, ...['عمّان', 'إربد', 'الزرقاء', 'العقبة', 'السلط', 'مأدبا'].map((c) => ({ value: c, label: c }))]} />
               </div>
             </div>
 

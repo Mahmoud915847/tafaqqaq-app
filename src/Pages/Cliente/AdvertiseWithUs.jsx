@@ -1,7 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import { getUser } from '../../api/client';
+import { getOfficeProfile } from '../../api/officePortal';
 import { submitAdRequest, adRequestErrorMessage, AD_IMAGE_MAX_BYTES, AD_DESCRIPTION_MAX } from '../../api/ads';
 
 // POST /ad-requests: a maintenance company (no account) applies to advertise under the report sections that need work.
@@ -12,11 +14,28 @@ const ltrInput = { ...inputStyle, direction: 'ltr', textAlign: 'right' };
 const cardStyle = { backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '28px 32px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' };
 const primaryButton = { backgroundColor: '#0d6e75', color: '#ffffff', padding: '11px 28px', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', border: 'none' };
 
-export default function AdvertiseWithUs() {
+// portal = inside the office portal (/company/advertise): no site header or footer, and the office's own
+// details are filled in. Without it, it is the public page (/advertise) for any company.
+export default function AdvertiseWithUs({ portal = false }) {
+  const user = portal ? getUser() : null;
   const [companyName, setCompanyName] = useState('');
-  const [contactName, setContactName] = useState('');
-  const [email, setEmail] = useState('');
+  const [contactName, setContactName] = useState(user?.fullName ?? '');
+  const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
+
+  useEffect(() => {
+    if (!portal) return undefined;
+    let ignore = false;
+    getOfficeProfile()
+      .then((p) => {
+        if (ignore) return;
+        setCompanyName((v) => v || p.name || '');
+        setPhone((v) => v || p.phone || '');
+      })
+      .catch(() => { /* the form just stays empty */ });
+    return () => { ignore = true; };
+  }, [portal]);
+
   const [websiteUrl, setWebsiteUrl] = useState('');
   const [description, setDescription] = useState('');
   const [image, setImage] = useState(null);
@@ -62,10 +81,10 @@ export default function AdvertiseWithUs() {
     }
   };
 
+  const Shell = portal ? PortalShell : PublicShell;
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
-      <Navbar />
-      <main style={{ maxWidth: '720px', margin: '0 auto', padding: '36px 24px 80px', width: '100%', flex: 1 }}>
+    <Shell>
+      <div style={{ maxWidth: '720px', width: '100%', ...(portal ? {} : { margin: '0 auto', padding: '36px 24px 80px', flex: 1 }) }}>
         {sent ? (
           <div style={{ ...cardStyle, textAlign: 'center', padding: '40px 32px' }}>
             <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', fontWeight: '800', margin: '0 auto 16px' }}>✓</div>
@@ -76,28 +95,28 @@ export default function AdvertiseWithUs() {
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.8, margin: '0 0 22px' }}>
               بنراجع الطلب وبنبعتلك النتيجة على بريدك الإلكتروني.
             </p>
-            <Link to="/" style={{ ...primaryButton, display: 'inline-block' }}>الرئيسية</Link>
+            <Link to={portal ? '/company/dashboard' : '/'} style={{ ...primaryButton, display: 'inline-block' }}>{portal ? 'لوحة التحكم' : 'الرئيسية'}</Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate style={cardStyle}>
-            <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>أعلن مع تفقّد</h1>
+            <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px' }}>{portal ? 'اطلب إعلاناً لمكتبك' : 'أعلن مع تفقّد'}</h1>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.8, margin: '0 0 22px' }}>
               لشركات الصيانة والإصلاح: إعلانك بيظهر للعميل تحت بنود تقرير الفحص اللي بتحتاج صيانة، يعني لما يكون محتاجك فعلاً. بعد مراجعة الطلب بنرد عليك على البريد.
             </p>
 
             <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
               <div>
-                <label style={labelStyle} htmlFor="ad-company">اسم الشركة *</label>
+                <label style={labelStyle} htmlFor="ad-company">اسم الشركة <span style={{ color: 'var(--danger-text)' }}>*</span></label>
                 <input id="ad-company" maxLength={200} value={companyName} onChange={(e) => setCompanyName(e.target.value)} style={inputStyle} />
               </div>
               <div>
-                <label style={labelStyle} htmlFor="ad-contact">اسم المسؤول *</label>
+                <label style={labelStyle} htmlFor="ad-contact">اسم المسؤول <span style={{ color: 'var(--danger-text)' }}>*</span></label>
                 <input id="ad-contact" maxLength={150} value={contactName} onChange={(e) => setContactName(e.target.value)} style={inputStyle} />
               </div>
             </div>
 
             <div style={{ marginBottom: '14px' }}>
-              <label style={labelStyle} htmlFor="ad-email">البريد الإلكتروني *</label>
+              <label style={labelStyle} htmlFor="ad-email">البريد الإلكتروني <span style={{ color: 'var(--danger-text)' }}>*</span></label>
               <input id="ad-email" type="email" maxLength={256} value={email} onChange={(e) => setEmail(e.target.value)} style={ltrInput} placeholder="name@example.com" />
             </div>
 
@@ -114,13 +133,13 @@ export default function AdvertiseWithUs() {
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '14px' }}>رقم الهاتف أو الرابط (واحد على الأقل).</div>
 
             <div style={{ marginBottom: '14px' }}>
-              <label style={labelStyle} htmlFor="ad-desc">وصف الإعلان * <span style={{ fontWeight: '400' }}>({description.length}/{AD_DESCRIPTION_MAX})</span></label>
+              <label style={labelStyle} htmlFor="ad-desc">وصف الإعلان <span style={{ color: 'var(--danger-text)' }}>*</span> <span style={{ fontWeight: '400' }}>({description.length}/{AD_DESCRIPTION_MAX})</span></label>
               <textarea id="ad-desc" rows={3} maxLength={AD_DESCRIPTION_MAX} value={description} onChange={(e) => setDescription(e.target.value)}
                 placeholder="مثال: صيانة وعزل أسطح ورطوبة، كشف مجاني وضمان سنتين" style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.7 }} />
             </div>
 
             <div style={{ marginBottom: '20px' }}>
-              <label style={labelStyle}>صورة الإعلان * (JPG أو PNG، حتى 5 ميغابايت)</label>
+              <label style={labelStyle}>صورة الإعلان <span style={{ color: 'var(--danger-text)' }}>*</span> (JPG أو PNG، حتى 5 ميغابايت)</label>
               <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style={{ display: 'none' }} onChange={(e) => setImage(e.target.files?.[0] ?? null)} />
               <button type="button" onClick={() => fileRef.current?.click()}
                 style={{ width: '100%', padding: '18px 14px', borderRadius: '10px', border: `1.5px dashed ${image ? '#0d6e75' : 'var(--border-strong)'}`, backgroundColor: image ? 'var(--primary-light)' : 'var(--bg-muted)', color: 'var(--text-sub)', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
@@ -139,8 +158,21 @@ export default function AdvertiseWithUs() {
             </button>
           </form>
         )}
-      </main>
+      </div>
+    </Shell>
+  );
+}
+
+function PublicShell({ children }) {
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', direction: 'rtl', fontFamily: 'var(--font-family)' }}>
+      <Navbar />
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</main>
       <Footer />
     </div>
   );
+}
+
+function PortalShell({ children }) {
+  return <>{children}</>;
 }

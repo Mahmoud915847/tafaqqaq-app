@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import Dropdown from '../../components/Dropdown';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -343,10 +344,8 @@ export default function BookInspection() {
               <div className="tq-r-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <div>
                   <label style={labelStyle}>نوع العقار</label>
-                  <select value={selectedPrice ? propertyType : ''} onChange={(e) => setPropertyType(e.target.value)} style={inputStyle}>
-                    <option value="">اختر نوع العقار</option>
-                    {office.prices.map((p) => <option key={p.id} value={p.propertyType}>{priceRowLabel(p)}</option>)}
-                  </select>
+                  <Dropdown label="نوع العقار" value={selectedPrice ? propertyType : ''} onChange={setPropertyType}
+                    options={[{ value: '', label: 'اختر نوع العقار' }, ...office.prices.map((p) => ({ value: p.propertyType, label: priceRowLabel(p) }))]} />
                 </div>
 
                 <div>

@@ -110,6 +110,7 @@ function App() {
             <Route path="/company/engineers" element={<OfficeEngineers />} />
             <Route path="/company/engineers/add" element={<AddEngineer />} />
             <Route path="/company/reviews" element={<OfficeReviews />} />
+            <Route path="/company/advertise" element={<AdvertiseWithUs portal />} />
             <Route path="/company/account" element={<ProfilePage portal />} />
           </Route>
           {/* old addresses */}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Dropdown from './Dropdown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { listAuditLogs, listAuditActions, adminErrorMessage } from '../api/admin';
 import { activityText, actionLabel, formatActivityTime } from '../api/activity';
@@ -83,16 +84,15 @@ export default function AdminAuditLog({ refreshKey }) {
       </h2>
 
       <form onSubmit={apply} aria-label="تصفية السجل" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '12px' }}>
-        <label style={labelStyle}>
+        <div style={{ ...labelStyle, minWidth: '200px' }}>
           نوع العملية
-          <select name="action" value={draft.action} onChange={set('action')} style={inputStyle}>
-            <option value="">كل العمليات</option>
-            {actions.map((a) => <option key={a} value={a}>{actionLabel(a)}</option>)}
-          </select>
-        </label>
+          <Dropdown label="نوع العملية" value={draft.action}
+            onChange={(v) => { setFormError(''); setDraft((d) => ({ ...d, action: v })); }}
+            options={[{ value: '', label: 'كل العمليات' }, ...actions.map((a) => ({ value: a, label: actionLabel(a) }))]} />
+        </div>
         <label style={labelStyle}>
           بحث في التفاصيل
-          <input name="search" type="search" value={draft.search} onChange={set('search')} style={inputStyle} />
+          <input name="search" type="search" autoComplete="off" value={draft.search} onChange={set('search')} style={inputStyle} />
         </label>
         <label style={labelStyle}>
           من تاريخ

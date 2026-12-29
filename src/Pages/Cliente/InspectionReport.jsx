@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import ReportBody from '../../components/ReportBody';
-import { getAds } from '../../api/ads';
 import { propertyTypeLabel } from '../../api/offices';
 import { formatUtcDate } from '../../api/bookings';
 import {
@@ -46,22 +45,6 @@ export default function InspectionReport() {
   const report = loading ? null : result.data;
   const error = loading ? null : result.error;
 
-  // Ads under the sections that need work (GET /ads is public). A failed call just means no ads.
-  const [adsResult, setAdsResult] = useState({ key: null, ads: [] });
-  useEffect(() => {
-    if (!report || report.isLand) return undefined;
-    const needWork = [...report.sections]
-      .sort((a, b) => a.sortOrder - b.sortOrder)
-      .filter((s) => s.rating === 'NeedsMaintenance' || s.rating === 'Bad')
-      .map((s) => s.sectionTypeId);
-    if (needWork.length === 0) return undefined;
-    let ignore = false;
-    getAds(needWork)
-      .then((ads) => { if (!ignore) setAdsResult({ key: report.id, ads }); })
-      .catch(() => {});
-    return () => { ignore = true; };
-  }, [report]);
-  const ads = report && adsResult.key === report.id ? adsResult.ads : [];
 
   const downloadPdf = async () => {
     setPdfBusy(true);
@@ -137,7 +120,7 @@ export default function InspectionReport() {
         </div>
       )}
 
-      <ReportBody report={report} ads={ads} />
+      <ReportBody report={report} />
 
       <div style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'center' }}>
         أعدّ هذا التقرير المهندس المسؤول عن الفحص، وهو المسؤول عن التقييم الفني.

@@ -18,6 +18,7 @@ export function NotificationItem({ notification, isNew, onOpen }) {
       <span className="tq-notif__body">
         <strong>{notification.title}</strong>
         <span>{notification.text}</span>
+        {notification.dateText && <span className="tq-notif__date">{notification.dateText}</span>}
       </span>
       {isNew && <span className="tq-sr-only">جديد</span>}
     </Link>

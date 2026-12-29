@@ -148,3 +148,9 @@
     width: auto;
   }
 }
+.tq-notif__body span.tq-notif__date {
+  display: block;
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 2px;
+}

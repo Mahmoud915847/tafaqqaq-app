@@ -1,4 +1,5 @@
 import React from 'react';
+import Dropdown from './Dropdown';
 import { SPECIALTIES, MAX_DAILY_OPTIONS } from '../api/officePortal';
 
 // The engineer inputs, shared by "إضافة مهندس" and the edit form on the company profile page.
@@ -23,12 +24,11 @@ export default function EngineerFields({ values, onChange, withEmail = false }) 
         <input name="fullName" type="text" maxLength={150} placeholder="مثال: م. أحمد" value={values.fullName}
           onChange={set('fullName')} style={inputStyle} />
       </label>
-      <label>
+      <div>
         <span style={labelStyle}>التخصص</span>
-        <select name="specialty" value={values.specialty} onChange={set('specialty')} style={inputStyle}>
-          {options.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-      </label>
+        <Dropdown label="التخصص" value={values.specialty} onChange={(v) => onChange('specialty', v)}
+          options={options.map((s) => ({ value: s, label: s }))} />
+      </div>
       <label>
         <span style={labelStyle}>رقم عضوية النقابة</span>
         <input name="syndicateNo" type="text" maxLength={30} placeholder="XXXX" value={values.syndicateNo}
@@ -39,12 +39,11 @@ export default function EngineerFields({ values, onChange, withEmail = false }) 
         <input name="yearsExperience" type="number" inputMode="numeric" min="0" max="60" placeholder="مثال: 10"
           value={values.yearsExperience} onChange={set('yearsExperience')} style={ltrInput} />
       </label>
-      <label>
+      <div>
         <span style={labelStyle}>أقصى عدد فحوصات باليوم</span>
-        <select name="maxDailyInspections" value={values.maxDailyInspections} onChange={set('maxDailyInspections')} style={inputStyle}>
-          {MAX_DAILY_OPTIONS.map((n) => <option key={n} value={String(n)}>{n}</option>)}
-        </select>
-      </label>
+        <Dropdown label="أقصى عدد فحوصات باليوم" value={String(values.maxDailyInspections)} onChange={(v) => onChange('maxDailyInspections', v)}
+          options={MAX_DAILY_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))} />
+      </div>
       <label>
         <span style={labelStyle}>رقم الهاتف</span>
         <input name="phone" type="tel" maxLength={30} placeholder="07X XXX XXXX" value={values.phone}
